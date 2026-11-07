@@ -1,0 +1,49 @@
+.taskRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-5);
+  align-items: center;
+}
+.taskTitle {
+  font-size: 1.15rem;
+}
+.taskTitle a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.taskTitle a:hover {
+  text-decoration: underline;
+}
+.taskSide {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: end;
+}
+.detail {
+  display: grid;
+  gap: var(--space-6);
+}
+.io {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.reqs {
+  display: grid;
+  gap: var(--space-2);
+}
+.reqs li::marker {
+  color: var(--ochre);
+  font-family: var(--font-mono);
+}
+@media (max-width: 700px) {
+  .taskRow {
+    grid-template-columns: 1fr;
+  }
+  .taskSide {
+    justify-items: start;
+  }
+  .io {
+    grid-template-columns: 1fr;
+  }
+}

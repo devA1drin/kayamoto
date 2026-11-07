@@ -1,0 +1,80 @@
+.body {
+  display: grid;
+  gap: var(--space-4);
+}
+.passage {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-left: 3px solid var(--rule-strong);
+  background: var(--surface);
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.passageLabel {
+  display: block;
+  margin-bottom: var(--space-2);
+}
+.prompt {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+.codeWrap {
+  display: grid;
+  gap: 4px;
+}
+
+.choices {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+.choice {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: var(--space-3);
+  align-items: start;
+  padding: 10px var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.letter {
+  font: 600 0.8125rem/1.9 var(--font-mono);
+  color: var(--ink-3);
+}
+.correct {
+  border-color: #9cc19a;
+  background: var(--good-wash);
+}
+.picked {
+  border-color: #dba79d;
+  background: var(--bad-wash);
+}
+.mark {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.9;
+}
+.markGood {
+  color: var(--good);
+}
+.markBad {
+  color: var(--bad);
+}
+
+.explain {
+  border-top: 1px solid var(--rule);
+  padding-top: var(--space-3);
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+.explain strong {
+  color: var(--ink);
+}

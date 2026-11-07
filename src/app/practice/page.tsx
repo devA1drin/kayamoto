@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import PracticeBuilder from "@/components/practice/PracticeBuilder";
+
+export const metadata: Metadata = {
+  title: "New practice set",
+  description: "Choose a track, subjects, length and timing for a practice set.",
+};
+
+export default function PracticePage() {
+  return (
+    <div className="page">
+      <header className="page-head">
+        <p className="eyebrow">Practice</p>
+        <h1>Build a practice set</h1>
+        <p className="lede">
+          Sets draw unique items from the bank, balanced across the subjects you pick. The set length you choose
+          is separate from the official exam length, which is shown for reference.
+        </p>
+      </header>
+      <Suspense fallback={<p className="muted">Loading options…</p>}>
+        <PracticeBuilder />
+      </Suspense>
+    </div>
+  );
+}

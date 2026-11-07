@@ -1,0 +1,81 @@
+.layout {
+  max-width: 1120px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 248px;
+  gap: var(--space-7);
+}
+.article {
+  min-width: 0;
+  max-width: 760px;
+}
+.sections {
+  display: grid;
+  gap: var(--space-6);
+}
+.section {
+  display: grid;
+  gap: var(--space-3);
+}
+.section h2 {
+  font-size: 1.2rem;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--rule);
+}
+.points {
+  display: grid;
+  gap: var(--space-2);
+}
+.points li::marker {
+  color: var(--ochre);
+}
+.example {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: var(--space-4) var(--space-5);
+  display: grid;
+  gap: var(--space-3);
+}
+.exProblem {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+}
+.steps {
+  display: grid;
+  gap: 4px;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+.exAnswer {
+  border-top: 1px dashed var(--rule-strong);
+  padding-top: var(--space-2);
+  font-weight: 500;
+}
+.aside {
+  min-width: 0;
+}
+.asideInner {
+  position: sticky;
+  top: var(--space-6);
+  display: grid;
+  gap: var(--space-3);
+  padding-left: var(--space-5);
+  border-left: 1px solid var(--rule);
+}
+.skillTable td {
+  font-size: 0.8125rem;
+  padding: 6px 0;
+}
+@media (max-width: 1000px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+  .asideInner {
+    position: static;
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--ink);
+    padding-top: var(--space-4);
+  }
+}

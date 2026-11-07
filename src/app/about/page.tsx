@@ -1,0 +1,67 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import DataControls from "@/components/DataControls";
+import { handsOnTasks } from "@/content/handson";
+import { lessons } from "@/content/lessons";
+import { questionBank } from "@/lib/bank";
+
+export const metadata: Metadata = { title: "About and your data" };
+
+export default function AboutPage() {
+  return (
+    <div className="page">
+      <header className="page-head">
+        <p className="eyebrow">Reference</p>
+        <h1>About this reviewer</h1>
+        <p className="lede">
+          Civil &amp; Code is an independent study aid for Filipino reviewees preparing for the Career Service
+          Examination and the DICT ICT Proficiency examination.
+        </p>
+      </header>
+
+      <section className="section prose" aria-labelledby="what-h">
+        <h2 id="what-h">What is here, and what is not</h2>
+        <ul>
+          <li>
+            {questionBank.length} hand-written practice items, {lessons.length} subject notes and{" "}
+            {handsOnTasks.length} hands-on programming briefs. All are original. None are actual or leaked CSC or
+            DICT questions — reproducing those is prohibited, and we do not try.
+          </li>
+          <li>
+            Exam formats and coverage come from the documents listed on the <Link href="/sources">Sources</Link>{" "}
+            page, each with the date we last checked it. Where a fact could not be verified, the site says so.
+          </li>
+          <li>
+            The bank is not yet large enough for a full-length CSE simulation, so the site offers shorter sets and
+            says so plainly rather than repeating items.
+          </li>
+          <li>
+            The hands-on section does not compile or run code. Its rubrics and self-checks are for honest
+            self-assessment only.
+          </li>
+          <li>
+            Civil &amp; Code is not affiliated with or endorsed by the Civil Service Commission or the Department of
+            Information and Communications Technology. Always rely on their official announcements for schedules,
+            fees and requirements.
+          </li>
+        </ul>
+      </section>
+
+      <section className="section" aria-labelledby="data-h">
+        <div className="section-head">
+          <h2 id="data-h">Your data</h2>
+        </div>
+        <div className="prose" style={{ maxWidth: "64ch" }}>
+          <p>
+            There are no accounts. Your sets, answers, bookmarks and hands-on checklists are saved in this
+            browser&apos;s local storage, on this device only. They are not uploaded or synced. Clearing your
+            browser data, using a private window, or switching devices will not carry them over.
+          </p>
+        </div>
+        <div style={{ marginTop: "var(--space-5)" }}>
+          <DataControls />
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,171 @@
+/**
+ * Local persistence. Everything is stored in this browser's localStorage under one
+ * versioned key; nothing is sent to a server. Reads are defensive: malformed or
+ * foreign data is dropped rather than crashing the app.
+ */
+import { isTrackId, findSubject } from "@/content/taxonomy";
+import type { SubjectId } from "@/content/types";
+import { resolveQuestion } from "./bank";
+import type { Session } from "./quiz";
+
+export const STORAGE_KEY = "civil-and-code:v1";
+export const MAX_STORED_SESSIONS = 150;
+
+export interface StoredState {
+  version: 1;
+  sessions: Session[];
+  bookmarks: string[];
+  /** Hands-on task id → indices of self-check items the user ticked. */
+  handsOn: Record<string, number[]>;
+}
+
+export const emptyState = (): StoredState => ({ version: 1, sessions: [], bookmarks: [], handsOn: {} });
+
+export interface KeyValueStore {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+const isNum = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+function sanitizeSession(raw: unknown): Session | null {
+  if (!raw || typeof raw !== "object") return null;
+  const s = raw as Record<string, unknown>;
+  if (typeof s.id !== "string" || !Array.isArray(s.questionIds)) return null;
+  if (!(s.track === "mixed" || isTrackId(s.track))) return null;
+  const ids = (s.questionIds as unknown[]).filter((x): x is string => typeof x === "string");
+  if (ids.length === 0 || ids.length !== s.questionIds.length) return null;
+  // A session referring to a question that no longer exists cannot be scored honestly.
+  if (!ids.every((id) => resolveQuestion(id))) return null;
+  const n = ids.length;
+  const answers = Array.isArray(s.answers) ? s.answers : [];
+  const flagged = Array.isArray(s.flagged) ? s.flagged : [];
+  const order = Array.isArray(s.order) ? s.order : [];
+  const cleanAnswers = ids.map((id, i) => {
+    const a = answers[i];
+    const q = resolveQuestion(id)!;
+    return isNum(a) && Number.isInteger(a) && a >= 0 && a < q.choices.length ? a : null;
+  });
+  const cleanOrder = ids.map((id, i) => {
+    const q = resolveQuestion(id)!;
+    const o = order[i];
+    const valid =
+      Array.isArray(o) &&
+      o.length === q.choices.length &&
+      [...o].sort((a, b) => a - b).every((v, j) => v === j);
+    return valid ? (o as number[]) : q.choices.map((_, j) => j);
+  });
+  if (!isNum(s.startedAt)) return null;
+  return {
+    id: s.id,
+    label: typeof s.label === "string" ? s.label : "Practice set",
+    track: s.track as Session["track"],
+    subjects: (Array.isArray(s.subjects) ? s.subjects : []).filter(
+      (x): x is SubjectId => typeof x === "string" && !!findSubject(x),
+    ),
+    questionIds: ids,
+    order: cleanOrder,
+    answers: cleanAnswers,
+    flagged: ids.map((_, i) => flagged[i] === true),
+    current: isNum(s.current) ? Math.max(0, Math.min(n - 1, Math.floor(s.current))) : 0,
+    startedAt: s.startedAt,
+    timeLimitSec: isNum(s.timeLimitSec) && s.timeLimitSec > 0 ? s.timeLimitSec : null,
+    submittedAt: isNum(s.submittedAt) ? s.submittedAt : null,
+    seed: isNum(s.seed) ? s.seed : 0,
+  };
+}
+
+export function parseState(raw: string | null): StoredState {
+  if (!raw) return emptyState();
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return emptyState();
+  }
+  if (!data || typeof data !== "object" || (data as { version?: unknown }).version !== 1) {
+    return emptyState();
+  }
+  const d = data as Record<string, unknown>;
+  const sessions = (Array.isArray(d.sessions) ? d.sessions : [])
+    .map(sanitizeSession)
+    .filter((s): s is Session => s !== null);
+  const seen = new Set<string>();
+  const uniqueSessions = sessions.filter((s) => (seen.has(s.id) ? false : (seen.add(s.id), true)));
+  const bookmarks = [
+    ...new Set(
+      (Array.isArray(d.bookmarks) ? d.bookmarks : []).filter(
+        (x): x is string => typeof x === "string" && !!resolveQuestion(x),
+      ),
+    ),
+  ];
+  const handsOn: Record<string, number[]> = {};
+  if (d.handsOn && typeof d.handsOn === "object") {
+    for (const [k, v] of Object.entries(d.handsOn as Record<string, unknown>)) {
+      if (Array.isArray(v)) handsOn[k] = [...new Set(v.filter((x): x is number => isNum(x) && x >= 0))];
+    }
+  }
+  return { version: 1, sessions: uniqueSessions, bookmarks, handsOn };
+}
+
+/** Keep every open session plus the most recent submitted ones. */
+export function prune(state: StoredState): StoredState {
+  const open = state.sessions.filter((s) => s.submittedAt === null);
+  const done = state.sessions
+    .filter((s) => s.submittedAt !== null)
+    .sort((a, b) => b.submittedAt! - a.submittedAt!)
+    .slice(0, MAX_STORED_SESSIONS);
+  return { ...state, sessions: [...open, ...done] };
+}
+
+export function loadState(store: KeyValueStore): StoredState {
+  try {
+    return parseState(store.getItem(STORAGE_KEY));
+  } catch {
+    return emptyState();
+  }
+}
+
+/** Returns false if the browser refused the write (quota, private mode). */
+export function saveState(store: KeyValueStore, state: StoredState): boolean {
+  try {
+    store.setItem(STORAGE_KEY, JSON.stringify(prune(state)));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearState(store: KeyValueStore): void {
+  try {
+    store.removeItem(STORAGE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+// ── State transitions (pure) ──────────────────────────────────────────
+
+export function upsertSession(state: StoredState, session: Session): StoredState {
+  const others = state.sessions.filter((s) => s.id !== session.id);
+  return { ...state, sessions: [session, ...others] };
+}
+
+export function removeSession(state: StoredState, id: string): StoredState {
+  return { ...state, sessions: state.sessions.filter((s) => s.id !== id) };
+}
+
+export function toggleBookmark(state: StoredState, questionId: string): StoredState {
+  const has = state.bookmarks.includes(questionId);
+  return {
+    ...state,
+    bookmarks: has ? state.bookmarks.filter((b) => b !== questionId) : [questionId, ...state.bookmarks],
+  };
+}
+
+export function toggleHandsOnCheck(state: StoredState, taskId: string, index: number): StoredState {
+  const current = state.handsOn[taskId] ?? [];
+  const next = current.includes(index) ? current.filter((i) => i !== index) : [...current, index].sort((a, b) => a - b);
+  return { ...state, handsOn: { ...state.handsOn, [taskId]: next } };
+}
