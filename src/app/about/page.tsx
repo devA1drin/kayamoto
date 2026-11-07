@@ -32,8 +32,9 @@ export default function AboutPage() {
             page, each with the date we last checked it. Where a fact could not be verified, the site says so.
           </li>
           <li>
-            The bank is not yet large enough for a full-length CSE simulation, so the site offers shorter sets and
-            says so plainly rather than repeating items.
+            The full-length CSE mock has the official number of scored items (150 or 145) and the official time
+            limit, with no repeated items. Its subject mix is our own, because CSC does not publish one, and it
+            does not reproduce the unscored EDQ questionnaire.
           </li>
           <li>
             The hands-on section does not compile or run code. Its rubrics and self-checks are for honest

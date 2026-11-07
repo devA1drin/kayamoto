@@ -18,6 +18,7 @@ export interface StartOptions {
   questionIds: string[];
   timeLimitSec: number | null;
   seed?: number;
+  kind?: "mock";
 }
 
 /** Create a session, persist it, and return its id. */
@@ -31,6 +32,7 @@ export function startSession(o: StartOptions): string {
     seed: o.seed ?? newSeed(),
     now: Date.now(),
     timeLimitSec: o.timeLimitSec,
+    kind: o.kind,
   });
   updateState((s) => upsertSession(s, session));
   return session.id;

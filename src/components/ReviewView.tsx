@@ -8,7 +8,7 @@ import { getSubject } from "@/content/taxonomy";
 import type { SubjectId } from "@/content/types";
 import { resolveQuestion, tracksForQuestion } from "@/lib/bank";
 import { plural } from "@/lib/format";
-import { mistakeIds, type SessionTrack } from "@/lib/quiz";
+import { displayOrder, mistakeIds, type SessionTrack } from "@/lib/quiz";
 import { startSession } from "@/lib/session-actions";
 import { toggleBookmark } from "@/lib/storage";
 import { updateState, useHydrated, useStoredState } from "@/lib/store";
@@ -38,7 +38,7 @@ function ItemList({ ids, bookmarks }: { ids: string[]; bookmarks: string[] }) {
               </summary>
               <div className="stack" style={{ padding: "var(--space-4) 0 0" }}>
                 <QuestionBody q={q} />
-                <ChoiceReview q={q} />
+                <ChoiceReview q={q} order={displayOrder(q)} />
                 <Explanation q={q} />
                 <div>
                   <button

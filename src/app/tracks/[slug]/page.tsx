@@ -179,19 +179,22 @@ async function TrackPageContent({ params }: { params: PageProps<"/tracks/[slug]"
       ) : (
         <section className="section" aria-labelledby="full-h">
           <div className="section-head">
-            <h2 id="full-h">Full-length practice</h2>
+            <h2 id="full-h">Full-length mock</h2>
           </div>
           <div className="stack">
             <p className="muted" style={{ maxWidth: "62ch" }}>
-              A real full-length rehearsal needs {level?.testProper} different items in the right mix. This bank has{" "}
-              {bankTotal} hand-written items for this level, so a full-length simulation is{" "}
-              <strong>not available yet</strong>. Use timed mixed sets instead: at the official pace that is about{" "}
-              {pace} seconds per item ({level?.timeLimit} for {level?.testProper} scored items; the limit also covers
-              the EDQ, so the real pace is slightly tighter).
+              {level?.testProper} different items in {level?.timeLimit}, the official scored count and time limit.
+              The booklet total of {level?.total} also includes {level?.edq} EDQ items, a questionnaire that is not
+              scored and is not simulated here. The bank has {bankTotal} hand-written items for this level, so each
+              mock is a fresh draw. For timed work on fewer items, the official pace is about {pace} seconds per
+              item.
             </p>
             <div className="row">
-              <Link className="btn btn--quiet" href={`/practice?track=${track.id}&count=all&timer=official`}>
-                Timed set with every item ({bankTotal})
+              <Link className="btn" href={`/mock#${track.id}-h`}>
+                Full-length mock
+              </Link>
+              <Link className="btn btn--quiet" href={`/practice?track=${track.id}&timer=official`}>
+                Timed set at the official pace
               </Link>
             </div>
           </div>

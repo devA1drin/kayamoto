@@ -3,6 +3,7 @@
  * unit tested directly. Answers are stored as indices into the question's ORIGINAL
  * choices; `order` only controls display order.
  */
+import { keepsOrder } from "@/content/choice-order";
 import { cseFormat } from "@/content/sources";
 import { getSubject, getTrack } from "@/content/taxonomy";
 import type { Question, SubjectId, TrackId } from "@/content/types";
@@ -28,6 +29,8 @@ export interface Session {
   timeLimitSec: number | null;
   submittedAt: number | null;
   seed: number;
+  /** "mock" for a full-length CSE mock; absent for ordinary practice sets (older saves have no kind). */
+  kind?: "mock";
 }
 
 export interface SelectOptions {
@@ -80,16 +83,102 @@ export function selectQuestions(opts: SelectOptions): string[] {
   return shuffle(rng, picked);
 }
 
-const KEEP_ORDER = /^\([A-E]\)|^none of|^no error|^walang mali|^all of the|^both /i;
+// ── Full-length CSE mock ─────────────────────────────────────────────────
+
+export type CseTrack = "cse-pro" | "cse-sub";
+
+export interface MockPart {
+  subject: SubjectId;
+  count: number;
+}
+
+/**
+ * Subject mix for the full-length mock. CSC does not publish per-subject item
+ * counts, so this is the site's own practice distribution, not the official one.
+ * Each blueprint totals the official number of scored items (test proper);
+ * the 20 EDQ items are a personal-data questionnaire and are not simulated.
+ */
+export const MOCK_BLUEPRINT: Record<CseTrack, MockPart[]> = {
+  "cse-pro": [
+    { subject: "verbal-en", count: 30 },
+    { subject: "verbal-fil", count: 25 },
+    { subject: "numerical", count: 30 },
+    { subject: "analytical", count: 30 },
+    { subject: "general-info", count: 35 },
+  ],
+  "cse-sub": [
+    { subject: "verbal-en", count: 30 },
+    { subject: "verbal-fil", count: 25 },
+    { subject: "numerical", count: 30 },
+    { subject: "clerical", count: 30 },
+    { subject: "general-info", count: 30 },
+  ],
+};
+
+export const isCseTrack = (t: string): t is CseTrack => t === "cse-pro" || t === "cse-sub";
+
+export function mockFormat(track: CseTrack) {
+  const level = cseFormat.levels.find((l) => l.track === track)!;
+  return {
+    items: level.testProper,
+    timeLimitSec: level.timeLimitMinutes * 60,
+    timeLimit: level.timeLimit,
+    edq: level.edq,
+    bookletTotal: level.total,
+  };
+}
+
+/** Subjects whose hand-written pool is smaller than the blueprint asks for. Empty = mock available. */
+export function mockShortfalls(track: CseTrack): { subject: SubjectId; need: number; have: number }[] {
+  return MOCK_BLUEPRINT[track]
+    .map((p) => ({ subject: p.subject, need: p.count, have: questionsForTrack(track, [p.subject]).length }))
+    .filter((x) => x.have < x.need);
+}
+
+/**
+ * Pick a full-length mock: exactly the blueprint count per subject, hand-written
+ * items only (no generated drills), no repeats. Items are grouped by part in
+ * blueprint order, and items that share a passage or table stay together.
+ */
+export function selectMockQuestions(track: CseTrack, seed: number): string[] {
+  if (mockShortfalls(track).length) throw new Error(`Not enough items for a ${track} mock`);
+  const rng = createRng(seed);
+  const out: string[] = [];
+  for (const part of MOCK_BLUEPRINT[track]) {
+    const picked = shuffle(rng, questionsForTrack(track, [part.subject])).slice(0, part.count);
+    const groupKey = (q: Question) => q.passage ?? q.code ?? q.id;
+    const firstSeen = new Map<string, number>();
+    picked.forEach((q, i) => {
+      if (!firstSeen.has(groupKey(q))) firstSeen.set(groupKey(q), i);
+    });
+    const ordered = picked
+      .map((q, i) => ({ q, i, g: firstSeen.get(groupKey(q))! }))
+      .sort((a, b) => a.g - b.g || a.i - b.i);
+    out.push(...ordered.map((x) => x.q.id));
+  }
+  return out;
+}
+
 
 /** Choices labelled (A)…(D), or "None of these"-style options, must keep their printed order. */
 export function keepsChoiceOrder(q: Question): boolean {
-  return q.choices.some((c) => KEEP_ORDER.test(c.trim()));
+  return keepsOrder(q.choices);
 }
 
 export function choiceOrder(q: Question, rng: () => number): number[] {
   const idx = q.choices.map((_, i) => i);
   return keepsChoiceOrder(q) || isGeneratedId(q.id) ? idx : shuffle(rng, idx);
+}
+
+/**
+ * Stable display order for browsing outside a session (bank, review lists).
+ * Items were often written with the answer in the same position; this keeps
+ * that pattern from showing while leaving stored answer indices untouched.
+ */
+export function displayOrder(q: Question): number[] {
+  let h = 0;
+  for (const ch of q.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return choiceOrder(q, createRng(h ^ 0x9e3779b9));
 }
 
 export interface CreateOptions {
@@ -101,6 +190,7 @@ export interface CreateOptions {
   seed: number;
   now: number;
   timeLimitSec: number | null;
+  kind?: "mock";
 }
 
 export function createSession(o: CreateOptions): Session {
@@ -120,6 +210,7 @@ export function createSession(o: CreateOptions): Session {
     timeLimitSec: o.timeLimitSec,
     submittedAt: null,
     seed: o.seed,
+    ...(o.kind ? { kind: o.kind } : {}),
   };
 }
 

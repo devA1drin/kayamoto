@@ -147,7 +147,7 @@ export const verbalEnglish: Question[] = [
     ],
     answer: 1,
     explanation:
-      "The other options contain dangling or misplaced modifiers: they make 'the rain' or 'my documents' the one walking. Option B names the person who is walking.",
+      "The other options contain dangling or misplaced modifiers: they make 'the rain' or 'my documents' the one walking. Only 'While I was walking to the office…' names the person who is walking.",
   },
   {
     id: "ven-012",
@@ -164,7 +164,7 @@ export const verbalEnglish: Question[] = [
     ],
     answer: 3,
     explanation:
-      "Items in a series should share the same grammatical form. Option D uses three -ing forms: typing, filing, answering.",
+      "Items in a series should share the same grammatical form. The correct version uses three -ing forms: typing, filing, answering.",
   },
   {
     id: "ven-013",
@@ -243,7 +243,7 @@ export const verbalEnglish: Question[] = [
     ],
     answer: 2,
     explanation:
-      "The second sentence explains the mechanism: roofs 'no longer send all their runoff straight to the drains'. Option B is a different benefit.",
+      "The second sentence explains the mechanism: roofs 'no longer send all their runoff straight to the drains'. Replacing piped water in the dry months is a different benefit.",
   },
   {
     id: "ven-018",

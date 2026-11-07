@@ -96,7 +96,7 @@ export default function Runner({
     <div className={`page page--wide ${styles.runner}`}>
       <header className={styles.bar}>
         <div className={styles.barTitle}>
-          <p className="eyebrow">Practice set</p>
+          <p className="eyebrow">{session.kind === "mock" ? "Full-length mock" : "Practice set"}</p>
           <p className={styles.label}>{session.label}</p>
         </div>
         <div className={styles.barStats}>

@@ -11,7 +11,7 @@ import { questionsForTrack } from "@/lib/bank";
 
 function formatLines(id: TrackId): [string, string] {
   const level = cseFormat.levels.find((l) => l.track === id);
-  if (level) return [`${level.testProper} scored + ${level.edq} EDQ items`, level.timeLimit];
+  if (level) return [`${level.total} items: ${level.testProper} scored + ${level.edq} EDQ`, level.timeLimit];
   return ["Written diagnostic, then hands-on", "Item count and time not verified"];
 }
 
@@ -22,8 +22,8 @@ export default function DeskPage() {
         <p className="eyebrow">Study desk</p>
         <h1>Review for the Civil Service Exam and the DICT proficiency exam</h1>
         <p className="lede">
-          Pick a track, read the notes for one subject, then test yourself with a short set. Every
-          answer comes with an explanation, and your mistakes are kept for review.
+          Pick a track, read the notes for one subject, then test yourself with a short set or a
+          full-length timed mock. Every answer comes with an explanation, and your mistakes are kept for review.
         </p>
       </header>
 
@@ -62,6 +62,11 @@ export default function DeskPage() {
                   <QuickStart track={t.id} count={10}>
                     Quick 10-item set
                   </QuickStart>
+                  {t.id !== "dict" ? (
+                    <Link className="btn btn--quiet btn--small" href={`/mock#${t.id}-h`}>
+                      Full-length mock
+                    </Link>
+                  ) : null}
                 </div>
               </article>
             );

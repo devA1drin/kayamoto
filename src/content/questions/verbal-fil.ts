@@ -185,7 +185,7 @@ export const verbalFilipino: Question[] = [
     ],
     answer: 0,
     explanation:
-      "Inilalarawan ng talata ang mga halimbawa ng bayanihan at nagtatapos sa pakinabang nito: mas mabilis bumangon ang pamayanang sanay magtulungan. Ang D ay labis na paglalahat.",
+      "Inilalarawan ng talata ang mga halimbawa ng bayanihan at nagtatapos sa pakinabang nito: mas mabilis bumangon ang pamayanang sanay magtulungan. Labis na paglalahat ang 'Hindi na kailangan ang tulong ng pamahalaan.'",
   },
   {
     id: "vfi-015",
@@ -203,7 +203,7 @@ export const verbalFilipino: Question[] = [
     ],
     answer: 1,
     explanation:
-      "Tahasang sinabi sa huling pangungusap: 'hindi na kailangang hintayin ang tulong mula sa labas bago kumilos'. Salungat sa talata ang D ('walang hinihinging bayad').",
+      "Tahasang sinabi sa huling pangungusap: 'hindi na kailangang hintayin ang tulong mula sa labas bago kumilos'. Salungat sa talata ang 'binabayaran ang mga tumutulong' dahil 'walang hinihinging bayad'.",
   },
   {
     id: "vfi-016",
@@ -220,7 +220,7 @@ export const verbalFilipino: Question[] = [
     ],
     answer: 2,
     explanation:
-      "Ang tambalan ay may dalawang sugnay na makapag-iisa na pinag-uugnay ng pangatnig gaya ng at, pero, o kaya. Ang B ay hugnayan dahil ang 'Kung mag-aaral ka nang mabuti' ay sugnay na di makapag-iisa; payak ang A at D.",
+      "Ang tambalan ay may dalawang sugnay na makapag-iisa na pinag-uugnay ng pangatnig gaya ng at, pero, o kaya. Hugnayan ang 'Kung mag-aaral ka nang mabuti, papasa ka' dahil ang 'Kung mag-aaral ka nang mabuti' ay sugnay na di makapag-iisa; payak ang dalawa pang pangungusap.",
   },
   {
     id: "vfi-017",

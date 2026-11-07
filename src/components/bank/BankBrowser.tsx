@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useState } from "react";
+import { displayOrder } from "@/lib/quiz";
 import QuestionBody, { ChoiceReview, Explanation } from "@/components/QuestionBody";
 import { findSubject, getSubject, getTrack, isTrackId, skillLabel, subjects, tracks } from "@/content/taxonomy";
 import type { Difficulty, SubjectId } from "@/content/types";
@@ -177,7 +178,7 @@ export default function BankBrowser() {
                   </summary>
                   <div className={styles.open}>
                     <QuestionBody q={q} />
-                    <ChoiceReview q={q} />
+                    <ChoiceReview q={q} order={displayOrder(q)} />
                     <Explanation q={q} />
                     <div className="row small muted">
                       Applies to:{" "}

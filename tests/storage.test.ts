@@ -148,3 +148,19 @@ describe("state transitions", () => {
     expect(p.sessions.some((s) => s.id === "s0")).toBe(false);
   });
 });
+
+describe("mock sessions in storage", () => {
+  it("keeps the mock kind, and reads older saves without one", () => {
+    const base = session("old");
+    const mock = { ...session("m"), kind: "mock" as const };
+    const state = parseState(JSON.stringify({ version: 1, sessions: [mock, base], bookmarks: [], handsOn: {} }));
+    expect(state.sessions[0].kind).toBe("mock");
+    expect("kind" in state.sessions[1]).toBe(false);
+  });
+
+  it("drops an unknown kind value", () => {
+    const odd = { ...session("x"), kind: "exam" };
+    const state = parseState(JSON.stringify({ version: 1, sessions: [odd], bookmarks: [], handsOn: {} }));
+    expect(state.sessions[0].kind).toBeUndefined();
+  });
+});

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { questionBank } from "@/content/questions";
 import { subjects, tracks } from "@/content/taxonomy";
 import { questionsForTrack } from "@/lib/bank";
-import { keepsChoiceOrder } from "@/lib/quiz";
+import { displayOrder, keepsChoiceOrder, mockShortfalls } from "@/lib/quiz";
 import { validateContent } from "@/lib/validate-content";
 
 describe("content bank", () => {
@@ -50,10 +50,51 @@ describe("content bank", () => {
     expect(Math.max(...counts) / fixed.length).toBeLessThan(0.6);
   });
 
-  it("does not claim the CSE is a full-length bank", () => {
-    // The UI promises a full-length simulation only when a track has at least 150 unique items.
+  it("has enough unique hand-written items for a full-length mock of each CSE level", () => {
+    // Scored items only: 150 (Professional) and 145 (Subprofessional). Prefer headroom so mocks vary.
+    expect(questionsForTrack("cse-pro").length).toBeGreaterThanOrEqual(175);
+    expect(questionsForTrack("cse-sub").length).toBeGreaterThanOrEqual(170);
+    expect(mockShortfalls("cse-pro")).toEqual([]);
+    expect(mockShortfalls("cse-sub")).toEqual([]);
+  });
+
+  it("does not inflate the CSE bank with numerical items", () => {
     for (const t of ["cse-pro", "cse-sub"] as const) {
-      expect(questionsForTrack(t).length).toBeLessThan(150);
+      const all = questionsForTrack(t);
+      const num = all.filter((q) => q.subject === "numerical").length;
+      expect(num / all.length, t).toBeLessThan(0.25);
+    }
+  });
+
+  it("covers every listed CSE skill with at least two items", () => {
+    for (const s of subjects.filter((x) => x.tracks.some((t) => t !== "dict"))) {
+      for (const sk of s.skills) {
+        const n = questionBank.filter((q) => q.subject === s.id && q.skill === sk.id).length;
+        expect(n, `${s.id}/${sk.id}`).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it("never refers to a choice by letter when choices are shuffled", () => {
+    const letterRef = /\b[Oo]ptions? [A-E]\b|\([A-E]\)|\b[Aa]ng [A-E] |\b[A-E], [A-E] and [A-E]\b|\b[A-E] is wrong/;
+    for (const q of questionBank.filter((x) => !keepsChoiceOrder(x))) {
+      expect(letterRef.test(q.explanation), q.id).toBe(false);
+    }
+  });
+
+  it("spreads the displayed answer position when browsing the bank", () => {
+    const free = questionBank.filter((q) => !keepsChoiceOrder(q));
+    const counts = [0, 0, 0, 0, 0];
+    for (const q of free) counts[displayOrder(q).indexOf(q.answer)]++;
+    expect(Math.max(...counts) / free.length).toBeLessThan(0.4);
+  });
+
+  it("never repeats a prompt with the same correct answer", () => {
+    const seen = new Set<string>();
+    for (const q of questionBank) {
+      const key = `${q.passage ?? ""}|${q.code ?? ""}|${q.prompt}|${q.choices[q.answer]}`.toLowerCase();
+      expect(seen.has(key), q.id).toBe(false);
+      seen.add(key);
     }
   });
 });

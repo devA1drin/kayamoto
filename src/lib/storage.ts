@@ -73,6 +73,7 @@ function sanitizeSession(raw: unknown): Session | null {
     timeLimitSec: isNum(s.timeLimitSec) && s.timeLimitSec > 0 ? s.timeLimitSec : null,
     submittedAt: isNum(s.submittedAt) ? s.submittedAt : null,
     seed: isNum(s.seed) ? s.seed : 0,
+    ...(s.kind === "mock" ? { kind: "mock" as const } : {}),
   };
 }
 

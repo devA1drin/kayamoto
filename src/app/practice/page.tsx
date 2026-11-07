@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import PracticeBuilder from "@/components/practice/PracticeBuilder";
 
@@ -15,7 +16,8 @@ export default function PracticePage() {
         <h1>Build a practice set</h1>
         <p className="lede">
           Sets draw unique items from the bank, balanced across the subjects you pick. The set length you choose
-          is separate from the official exam length, which is shown for reference.
+          is separate from the official exam length, which is shown for reference. For a rehearsal at the official length and time, use the{" "}
+          <Link href="/mock">full-length CSE mock</Link>.
         </p>
       </header>
       <Suspense fallback={<p className="muted">Loading options…</p>}>

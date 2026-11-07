@@ -11,10 +11,13 @@ import {
   goTo,
   isExpired,
   keepsChoiceOrder,
+  MOCK_BLUEPRINT,
+  mockFormat,
   mistakeIds,
   officialPaceSec,
   scoreSession,
   selectAnswer,
+  selectMockQuestions,
   selectQuestions,
   submitSession,
   timeRemaining,
@@ -22,6 +25,7 @@ import {
   trackRecord,
   type Session,
 } from "@/lib/quiz";
+import { cseFormat } from "@/content/sources";
 import { createRng } from "@/lib/rng";
 
 const T0 = 1_750_000_000_000;
@@ -269,5 +273,88 @@ describe("mistakes and records", () => {
     const r = trackRecord([at(T0 + 1, answerOf(id), "a"), at(T0 + 5, wrongOf(id), "b"), make([id], { id: "o" })], "cse-pro");
     expect(r).toEqual({ sessions: 2, answered: 2, correct: 1, lastAt: T0 + 5 });
     expect(trackRecord([], "dict")).toEqual({ sessions: 0, answered: 0, correct: 0, lastAt: null });
+  });
+});
+
+describe("full-length mock", () => {
+  const levels = ["cse-pro", "cse-sub"] as const;
+
+  it("totals the official scored item count and uses the official time limit", () => {
+    for (const t of levels) {
+      const level = cseFormat.levels.find((l) => l.track === t)!;
+      const sum = MOCK_BLUEPRINT[t].reduce((n, p) => n + p.count, 0);
+      expect(sum).toBe(level.testProper);
+      expect(mockFormat(t).items).toBe(level.testProper);
+      expect(mockFormat(t).timeLimitSec).toBe(level.timeLimitMinutes * 60);
+      expect(level.total - level.edq).toBe(level.testProper);
+    }
+    expect(mockFormat("cse-pro")).toMatchObject({ items: 150, timeLimitSec: 190 * 60, bookletTotal: 170, edq: 20 });
+    expect(mockFormat("cse-sub")).toMatchObject({ items: 145, timeLimitSec: 160 * 60, bookletTotal: 165, edq: 20 });
+  });
+
+  it("covers exactly the track's subjects", () => {
+    for (const t of levels) {
+      expect(MOCK_BLUEPRINT[t].map((p) => p.subject).sort()).toEqual([...getTrack(t).subjects].sort());
+    }
+  });
+
+  it("selects exactly N unique hand-written items in the blueprint mix", () => {
+    for (const t of levels) {
+      for (const seed of [1, 2, 99, 123456]) {
+        const ids = selectMockQuestions(t, seed);
+        expect(ids.length).toBe(mockFormat(t).items);
+        expect(new Set(ids).size).toBe(ids.length);
+        expect(ids.some(isGeneratedId)).toBe(false);
+        const allowed = new Set(questionsForTrack(t).map((q) => q.id));
+        expect(ids.every((id) => allowed.has(id))).toBe(true);
+        for (const part of MOCK_BLUEPRINT[t]) {
+          expect(ids.filter((id) => resolveQuestion(id)!.subject === part.subject).length).toBe(part.count);
+        }
+      }
+    }
+  });
+
+  it("orders items part by part and keeps shared passages together", () => {
+    const ids = selectMockQuestions("cse-pro", 42);
+    const subjectsInOrder = ids.map((id) => resolveQuestion(id)!.subject);
+    const runs = subjectsInOrder.filter((s, i) => i === 0 || s !== subjectsInOrder[i - 1]);
+    expect(runs).toEqual(MOCK_BLUEPRINT["cse-pro"].map((p) => p.subject));
+    const groupOf = (id: string) => {
+      const q = resolveQuestion(id)!;
+      return q.passage ?? q.code ?? null;
+    };
+    const positions = new Map<string, number[]>();
+    ids.forEach((id, i) => {
+      const g = groupOf(id);
+      if (g) positions.set(g, [...(positions.get(g) ?? []), i]);
+    });
+    for (const idx of positions.values()) {
+      expect(idx[idx.length - 1] - idx[0]).toBe(idx.length - 1);
+    }
+  });
+
+  it("is deterministic per seed and varies across seeds", () => {
+    expect(selectMockQuestions("cse-sub", 5)).toEqual(selectMockQuestions("cse-sub", 5));
+    expect(selectMockQuestions("cse-sub", 5)).not.toEqual(selectMockQuestions("cse-sub", 6));
+  });
+
+  it("runs a full-length session: scoring, kind and expiry at the official limit", () => {
+    const ids = selectMockQuestions("cse-pro", 3);
+    let s = make(ids, { timeLimitSec: mockFormat("cse-pro").timeLimitSec, kind: "mock" });
+    expect(s.kind).toBe("mock");
+    expect(s.questionIds.length).toBe(150);
+    ids.forEach((id, i) => {
+      s = selectAnswer(s, i, i < 120 ? answerOf(id) : wrongOf(id));
+    });
+    expect(timeRemaining(s, T0 + 60_000)).toBe(190 * 60 - 60);
+    expect(isExpired(s, T0 + 190 * 60_000 - 1000)).toBe(false);
+    expect(isExpired(s, T0 + 190 * 60_000)).toBe(true);
+    const score = scoreSession(submitSession(s, T0 + 190 * 60_000));
+    expect(score).toMatchObject({ total: 150, correct: 120, incorrect: 30, unanswered: 0, percent: 80 });
+    expect(score.bySubject.reduce((n, x) => n + x.total, 0)).toBe(150);
+  });
+
+  it("leaves ordinary sets without a kind", () => {
+    expect(make(["ven-001"]).kind).toBeUndefined();
   });
 });

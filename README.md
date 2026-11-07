@@ -6,7 +6,7 @@ A study site for three Philippine examinations:
 - **CSE Subprofessional** — Career Service Examination, pen-and-paper, first level
 - **DICT ICT Proficiency** — the written diagnostic exam and the hands-on exam
 
-It has subject notes, a practice bank with explanations, timed or untimed practice sets, review of mistakes and bookmarks, and briefs for the DICT hands-on exam. There are no accounts, no server, and no paid services. Progress is saved in the browser's `localStorage`.
+It has subject notes, a practice bank with explanations, timed or untimed practice sets, a full-length timed CSE mock, review of mistakes and bookmarks, and briefs for the DICT hands-on exam. There are no accounts, no server, and no paid services. Progress is saved in the browser's `localStorage`.
 
 > Civil & Code is an independent study aid. It is not affiliated with or endorsed by the Civil Service Commission (CSC) or the Department of Information and Communications Technology (DICT). Every practice item is original. None are actual or leaked exam questions.
 
@@ -30,20 +30,36 @@ All URLs and dates are in `src/content/sources.ts` and appear on the `/sources` 
 
 | Track | Hand-written items |
 |---|---|
-| CSE Professional | 101 (shared 84 + Analytical 17) |
-| CSE Subprofessional | 101 (shared 84 + Clerical 17) |
+| CSE Professional | 183 (shared 148 + Analytical 35) |
+| CSE Subprofessional | 181 (shared 148 + Clerical 33) |
 | DICT diagnostic | 67 |
-| **Unique items in the bank** | **185** |
+| **Unique items in the bank** | **283** |
 
-By subject: Verbal (English) 18, Verbal (Filipino) 17, Numerical 19, Analytical 17, Clerical 17, General Information 30, Program simulation 9, Number systems 9, Data structures 8, SDLC 7, OOP 7, Networking 7, File access 6, Databases 9, ICT trends (supplementary) 5.
+Shared CSE subjects count once, even though both levels use them: Verbal (English) 34, Verbal (Filipino) 33, Numerical 37, General Information 44. Level-specific: Analytical 35 (Professional), Clerical 33 (Subprofessional). DICT: Program simulation 9, Number systems 9, Data structures 8, SDLC 7, OOP 7, Networking 7, File access 6, Databases 9, ICT trends (supplementary) 5.
 
 There are also:
 
 - **15 subject lessons**, each with rules, tables, worked examples and common traps.
-- **8 generated numerical templates**: percent, discount, arithmetic and geometric sequences, work rate, ratio, simple interest, and missing average. They are off by default. Users can add them to Numerical sets for longer practice. Every template is checked against an independent formula over 400 seeds.
+- **8 generated numerical templates**: percent, discount, arithmetic and geometric sequences, work rate, ratio, simple interest, and missing average. They are off by default, never used in the mock, and not counted above. Every template is checked against an independent formula over 400 seeds.
 - **7 hands-on briefs** for the DICT practical. Each has requirements, sample input and output, a rubric totalling 100 points, and self-checks. The site does not run or grade code. These are self-assessed.
 
-A full-length CSE simulation needs 150 or 145 unique items in the official mix, and the bank does not have that yet. The UI says so and offers timed sets at the official pace instead: about 76 s per item for Professional and 66 s for Subprofessional.
+## Full-length CSE mock (`/mock`)
+
+| | Professional | Subprofessional |
+|---|---|---|
+| Items in the mock (all different) | 150 | 145 |
+| Time limit | 190 min (3 h 10 min) | 160 min (2 h 40 min) |
+| Verbal (English) | 30 | 30 |
+| Verbal (Filipino) | 25 | 25 |
+| Numerical | 30 | 30 |
+| Analytical / Clerical | 30 | 30 |
+| General Information | 35 | 30 |
+
+- **Why not 170 / 165?** Those are the totals for the whole examination. Each includes 20 items of the Examinee Descriptive Questionnaire (EDQ), a questionnaire about the examinee that is not scored. The mock simulates only the scored items. It does not reproduce the EDQ and never asks for personal details.
+- The subject mix is the site's own practice distribution (`MOCK_BLUEPRINT` in `src/lib/quiz.ts`). CSC does not publish per-subject counts.
+- Each mock draws fresh hand-written items, grouped part by part, keeping items that share a passage or table together. The bank has more items than each mock needs, so mocks vary, but later mocks repeat some items.
+- The result is a raw percent correct, not a CSC general rating.
+- Shorter or custom sets (10, 20, 30, 50 or all available items up to 150; untimed, official pace or custom time) are still available in the practice builder.
 
 ## Run locally
 
@@ -86,6 +102,7 @@ src/
     tracks/[slug]/        Track overview: format, coverage, practice entry points
     learn/[subject]/      Subject notes
     practice/             Practice-set builder
+    mock/                 Full-length CSE mock: format, practice mix, start
     session/[id]/         Runner and results for one set (client-side, from localStorage)
     bank/                 Searchable question bank
     review/               Mistakes and bookmarks
@@ -117,7 +134,7 @@ tests/                    Vitest suites
 3. Set `skill` to one of the subject's skills in `taxonomy.ts`, `answer` to the zero-based index of the correct choice, and write an explanation that shows the reasoning.
 4. Run `npm run test:content`. It fails if an id is duplicated, an answer index is out of range, choices repeat, an explanation is missing, a skill is unknown, or an item duplicates another.
 
-Choices are shuffled per set unless they carry labels such as `(A)` or include "None of these", "No error" or "Walang mali". Those keep their order.
+New items can use the compact `itemsFor(subject)` helper in `questions/make.ts`. Choices are shuffled per set unless they carry labels such as `(A)` or include "None of these", "No error", "Walang mali", "Cannot be determined" or "Hindi binanggit". Those keep their order (`src/content/choice-order.ts`).
 
 When exam rules change, update `src/content/sources.ts`: the facts, the URLs, and `LAST_VERIFIED`.
 
@@ -130,7 +147,8 @@ When exam rules change, update `src/content/sources.ts`: the facts, the URLs, an
 
 ## Known limitations
 
-- The bank does not have enough items for a full-length CSE simulation. Per-subject balance is round-robin, not the official distribution, which CSC does not publish.
+- The mock's subject mix and part order are the site's own; CSC does not publish a per-subject distribution. Short practice sets balance subjects round-robin.
+- The bank is finite (183 / 181 items per CSE level), so repeated mocks will reuse items.
 - DICT facts rely on a third-party copy of a 2023 FAQ. The current item count, time limit and scoring were not verified.
 - Hands-on exercises are self-assessed. No code is compiled or run.
 - Timed sets use wall-clock time, so the clock keeps running if you close the tab.

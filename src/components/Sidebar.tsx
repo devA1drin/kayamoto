@@ -28,6 +28,7 @@ const groups: { label: string; items: NavItem[] }[] = [
     label: "Practice",
     items: [
       { href: "/practice", label: "New practice set", match: (p) => p === "/practice" || p.startsWith("/session") },
+      { href: "/mock", label: "Full-length CSE mock" },
       { href: "/bank", label: "Question bank" },
       { href: "/review", label: "Review", count: "review" },
       { href: "/history", label: "History" },

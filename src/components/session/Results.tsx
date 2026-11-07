@@ -105,9 +105,15 @@ export default function Results({ session, bookmarks }: { session: Session; book
             </button>
           ) : null}
           {session.track !== "mixed" ? (
-            <button type="button" className="btn btn--quiet" onClick={again}>
-              New set, same settings
-            </button>
+            session.kind === "mock" ? (
+              <Link className="btn btn--quiet" href="/mock">
+                Another full-length mock
+              </Link>
+            ) : (
+              <button type="button" className="btn btn--quiet" onClick={again}>
+                New set, same settings
+              </button>
+            )
           ) : null}
           <Link className="btn btn--quiet" href="/">
             Back to study desk
@@ -140,6 +146,9 @@ export default function Results({ session, bookmarks }: { session: Session; book
         <p className="note" style={{ marginTop: "var(--space-4)" }}>
           This is a raw practice score on {plural(score.total, "item")}. It does not predict a CSC general
           rating, which is not a simple percentage of correct answers.
+          {session.kind === "mock"
+            ? " The mock covers the scored items only; the unscored EDQ questionnaire is not part of it, and its subject mix is ours, not CSC's."
+            : ""}
         </p>
       </section>
 
