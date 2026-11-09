@@ -19,6 +19,8 @@ export interface StartOptions {
   timeLimitSec: number | null;
   seed?: number;
   kind?: "mock";
+  /** Instant-feedback study mode (ignored for mocks). */
+  study?: boolean;
 }
 
 /** Create a session, persist it, and return its id. */
@@ -33,6 +35,7 @@ export function startSession(o: StartOptions): string {
     now: Date.now(),
     timeLimitSec: o.timeLimitSec,
     kind: o.kind,
+    study: o.study,
   });
   updateState((s) => upsertSession(s, session));
   return session.id;

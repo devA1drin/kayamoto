@@ -1,0 +1,6 @@
+10: bin 1010, oct 12, hex A, ones 2
+255: bin 11111111, oct 377, hex FF, ones 8
+0: bin 0, oct 0, hex 0, ones 0
+Out of range: 70000
+Not a number: abc
+4095: bin 111111111111, oct 7777, hex FFF, ones 12

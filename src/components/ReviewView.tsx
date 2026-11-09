@@ -75,6 +75,7 @@ export default function ReviewView() {
       subjects,
       questionIds: ids.slice(0, 150),
       timeLimitSec: null,
+      study: true,
     });
     router.push(`/session/${id}`);
   };

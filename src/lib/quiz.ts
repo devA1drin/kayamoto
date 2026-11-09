@@ -31,6 +31,13 @@ export interface Session {
   seed: number;
   /** "mock" for a full-length CSE mock; absent for ordinary practice sets (older saves have no kind). */
   kind?: "mock";
+  /**
+   * "study": instant feedback. Pressing Check locks an item and reveals its explanation.
+   * Absent means exam mode (feedback only after submitting). Mocks are always exam mode.
+   */
+  mode?: "study";
+  /** Study mode only: items whose answer has been checked (and is therefore locked). */
+  checked?: boolean[];
 }
 
 export interface SelectOptions {
@@ -191,6 +198,8 @@ export interface CreateOptions {
   now: number;
   timeLimitSec: number | null;
   kind?: "mock";
+  /** Request instant-feedback study mode. Ignored for full-length mocks. */
+  study?: boolean;
 }
 
 export function createSession(o: CreateOptions): Session {
@@ -211,13 +220,47 @@ export function createSession(o: CreateOptions): Session {
     submittedAt: null,
     seed: o.seed,
     ...(o.kind ? { kind: o.kind } : {}),
+    ...(o.study && o.kind !== "mock" ? { mode: "study" as const, checked: ids.map(() => false) } : {}),
   };
 }
 
 const isOpen = (s: Session) => s.submittedAt === null;
 
+/** True when the session gives instant feedback (never for mocks). */
+export function isStudyMode(s: Session): boolean {
+  return s.mode === "study" && s.kind !== "mock";
+}
+
+/** True when item `index` has been checked in study mode and can no longer change. */
+export function isLocked(s: Session, index: number): boolean {
+  return isStudyMode(s) && s.checked?.[index] === true;
+}
+
+/**
+ * Whether the verdict and explanation for item `index` may be shown now:
+ * after submitting (any mode), or after Check in study mode. Mocks stay silent until submit.
+ */
+export function feedbackVisible(s: Session, index: number): boolean {
+  if (s.submittedAt !== null) return true;
+  return isLocked(s, index);
+}
+
+/** Study mode: lock the current answer of item `index` and reveal feedback. Needs an answer. */
+export function checkAnswer(s: Session, index: number): Session {
+  if (!isOpen(s) || !isStudyMode(s) || index < 0 || index >= s.questionIds.length) return s;
+  if (s.answers[index] === null || isLocked(s, index)) return s;
+  const checked = (s.checked ?? s.questionIds.map(() => false)).slice();
+  checked[index] = true;
+  return { ...s, checked };
+}
+
+/** Number of checked items (study mode), for the progress line. */
+export function checkedCount(s: Session): number {
+  return isStudyMode(s) ? (s.checked ?? []).filter(Boolean).length : 0;
+}
+
 export function selectAnswer(s: Session, index: number, choice: number): Session {
-  if (!isOpen(s) || index < 0 || index >= s.questionIds.length) return s;
+  if (!isOpen(s) || index < 0 || index >= s.questionIds.length || isLocked(s, index)) return s;
   const q = resolveQuestion(s.questionIds[index]);
   if (!q || choice < 0 || choice >= q.choices.length) return s;
   const answers = s.answers.slice();
@@ -226,7 +269,7 @@ export function selectAnswer(s: Session, index: number, choice: number): Session
 }
 
 export function clearAnswer(s: Session, index: number): Session {
-  if (!isOpen(s) || s.answers[index] === null) return s;
+  if (!isOpen(s) || s.answers[index] === null || isLocked(s, index)) return s;
   const answers = s.answers.slice();
   answers[index] = null;
   return { ...s, answers };
@@ -234,7 +277,12 @@ export function clearAnswer(s: Session, index: number): Session {
 
 export function clearAllAnswers(s: Session): Session {
   if (!isOpen(s)) return s;
-  return { ...s, answers: s.answers.map(() => null), flagged: s.flagged.map(() => false) };
+  // Checked (locked) answers in study mode stay: their feedback has already been seen.
+  return {
+    ...s,
+    answers: s.answers.map((a, i) => (isLocked(s, i) ? a : null)),
+    flagged: s.flagged.map(() => false),
+  };
 }
 
 export function toggleFlag(s: Session, index: number): Session {

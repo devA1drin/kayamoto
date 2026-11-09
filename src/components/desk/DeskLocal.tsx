@@ -54,7 +54,7 @@ export function TrackRecordCell({ track }: { track: TrackId }) {
   );
 }
 
-export function ReviewSummary() {
+export function ReviewLedger() {
   const state = useStoredState();
   const hydrated = useHydrated();
   const mistakes = useMemo(() => mistakeIds(state.sessions).length, [state.sessions]);
@@ -65,46 +65,39 @@ export function ReviewSummary() {
         .sort((a, b) => b.submittedAt! - a.submittedAt!)[0],
     [state.sessions],
   );
-  if (!hydrated) return <div className={styles.reviewGrid} aria-busy="true" />;
+  if (!hydrated) return <div className={styles.ledger} aria-busy="true" />;
   return (
-    <div className={styles.reviewGrid}>
-      <div className={styles.reviewCell}>
-        <p className="eyebrow">Mistakes to revisit</p>
-        <p className={styles.big}>{mistakes}</p>
-        <p className="small muted">
-          {mistakes
-            ? "Items you got wrong on your latest attempt."
-            : "None yet. Wrong answers from submitted sets appear here."}
+    <dl className={styles.ledger}>
+      <div className={styles.ledgerRow}>
+        <dt>Mistakes to revisit</dt>
+        <dd className="num">{mistakes}</dd>
+        <dd className={styles.ledgerAct}>
+          {mistakes ? <Link href="/review#mistakes">Review</Link> : <span className="muted">None yet</span>}
+        </dd>
+      </div>
+      <div className={styles.ledgerRow}>
+        <dt>Bookmarked items</dt>
+        <dd className="num">{state.bookmarks.length}</dd>
+        <dd className={styles.ledgerAct}>
+          {state.bookmarks.length ? <Link href="/review#bookmarks">Open</Link> : <span className="muted">None yet</span>}
+        </dd>
+      </div>
+      <div className={styles.ledgerRow}>
+        <dt>Last submitted set</dt>
+        <dd className="num">{last ? `${scoreSession(last).correct}/${last.questionIds.length}` : "—"}</dd>
+        <dd className={styles.ledgerAct}>
+          {last ? <Link href={`/session/${last.id}`}>Results</Link> : <span className="muted">Nothing yet</span>}
+        </dd>
+      </div>
+      {last ? (
+        <p className={`small muted ${styles.ledgerFoot}`}>
+          {last.track === "mixed" ? "Review set" : getTrack(last.track).name} · {formatDateTime(last.submittedAt!)}
         </p>
-        {mistakes ? <Link href="/review#mistakes">Review mistakes</Link> : null}
-      </div>
-      <div className={styles.reviewCell}>
-        <p className="eyebrow">Bookmarked items</p>
-        <p className={styles.big}>{state.bookmarks.length}</p>
-        <p className="small muted">
-          {state.bookmarks.length ? "Saved while practising or browsing the bank." : "Bookmark any item to keep it here."}
+      ) : (
+        <p className={`small muted ${styles.ledgerFoot}`}>
+          Wrong answers from submitted sets and anything you bookmark are listed here.
         </p>
-        {state.bookmarks.length ? <Link href="/review#bookmarks">Open bookmarks</Link> : null}
-      </div>
-      <div className={styles.reviewCell}>
-        <p className="eyebrow">Last submitted set</p>
-        {last ? (
-          <>
-            <p className={styles.big}>
-              {scoreSession(last).correct}/{last.questionIds.length}
-            </p>
-            <p className="small muted">
-              {last.track === "mixed" ? "Review set" : getTrack(last.track).name} · {formatDateTime(last.submittedAt!)}
-            </p>
-            <Link href={`/session/${last.id}`}>See results</Link>
-          </>
-        ) : (
-          <>
-            <p className={styles.big}>—</p>
-            <p className="small muted">Nothing submitted yet. Results will be listed in History.</p>
-          </>
-        )}
-      </div>
-    </div>
+      )}
+    </dl>
   );
 }

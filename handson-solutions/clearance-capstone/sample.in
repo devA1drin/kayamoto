@@ -1,0 +1,12 @@
+new Juan Dela Cruz|1990-05-14|Employment
+new Maria Santos|1985-11-30|Business permit
+new X|1990-13-01|Loan
+new R2D2|1990-01-01|Loan
+next
+find BC-0002
+find bc-0009
+cancel BC-0001
+cancel BC-0002
+list
+export
+next

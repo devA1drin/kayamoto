@@ -4,19 +4,26 @@ import DataControls from "@/components/DataControls";
 import { handsOnTasks } from "@/content/handson";
 import { lessons } from "@/content/lessons";
 import { questionBank } from "@/lib/bank";
+import { LAST_VERIFIED } from "@/content/sources";
 
 export const metadata: Metadata = { title: "About and your data" };
 
 export default function AboutPage() {
   return (
     <div className="page">
-      <header className="page-head">
+      <header className="form-head">
+        <div className="form-head__control">
+          <span className="control">Form CC-10 · About this reviewer</span>
+          <span className="control">Facts rev. {LAST_VERIFIED}</span>
+        </div>
+        <div className="form-head__body">
         <p className="eyebrow">Reference</p>
         <h1>About this reviewer</h1>
         <p className="lede">
           Civil &amp; Code is an independent study aid for Filipino reviewees preparing for the Career Service
           Examination and the DICT ICT Proficiency examination.
         </p>
+      </div>
       </header>
 
       <section className="section prose" aria-labelledby="what-h">

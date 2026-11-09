@@ -2,7 +2,8 @@
  * Content checks shared by the test suite and `npm run check:content`.
  * Returns a list of human-readable problems; an empty list means the bank is valid.
  */
-import { handsOnTasks } from "@/content/handson";
+import { handsOnAreas, handsOnTasks } from "@/content/handson";
+import { handsOnSolutions } from "@/content/handson-solutions.generated";
 import { lessons } from "@/content/lessons";
 import { questionBank } from "@/content/questions";
 import { sources } from "@/content/sources";
@@ -66,15 +67,50 @@ export function validateContent(): string[] {
   }
 
   const taskIds = new Set<string>();
+  const areaSkills = new Map(handsOnAreas.map((a) => [a.id as string, new Set(a.subSkills)]));
   for (const t of handsOnTasks) {
-    if (taskIds.has(t.id)) problems.push(`hands-on ${t.id}: duplicate id`);
+    const where = `hands-on ${t.id}`;
+    if (taskIds.has(t.id)) problems.push(`${where}: duplicate id`);
     taskIds.add(t.id);
-    if (!t.requirements.length || !t.selfChecks.length || !t.rubric.length) {
-      problems.push(`hands-on ${t.id}: needs requirements, rubric and self-checks`);
+    const required = { requirements: t.requirements, inputSpec: t.inputSpec, outputSpec: t.outputSpec, edgeCases: t.edgeCases, rubric: t.rubric, selfChecks: t.selfChecks, outline: t.outline, hints: t.hints };
+    for (const [k, v] of Object.entries(required)) if (!v.length) problems.push(`${where}: needs ${k}`);
+    if (!t.title.trim() || !t.scenario.trim() || t.minutes <= 0) problems.push(`${where}: needs title, scenario and a time box`);
+    if (t.difficulty === "capstone" ? t.area !== null || t.minutes !== 360 : t.area === null) {
+      problems.push(`${where}: capstones span all areas in 6 h; other exercises need one primary area`);
     }
-    if (!t.sampleInput.trim() || !t.sampleOutput.trim()) problems.push(`hands-on ${t.id}: needs sample input and output`);
-    if (t.rubric.reduce((n, r) => n + r.points, 0) !== 100) problems.push(`hands-on ${t.id}: rubric must total 100`);
+    if (t.area && !t.covers[t.area]?.length) problems.push(`${where}: must list sub-skills for its primary area`);
+    for (const [area, skills] of Object.entries(t.covers)) {
+      const known = areaSkills.get(area);
+      if (!known) problems.push(`${where}: unknown area ${area}`);
+      else for (const sk of skills ?? []) if (!known.has(sk)) problems.push(`${where}: "${sk}" is not a sub-skill of ${area}`);
+    }
+    for (const row of t.rubric) {
+      if (!row.skills.length) problems.push(`${where}: rubric row "${row.criterion}" must name the sub-skills it assesses`);
+      for (const ref of row.skills) {
+        const [area, sk] = ref.split(":");
+        if (!t.covers[area as keyof typeof t.covers]?.includes(sk)) problems.push(`${where}: rubric skill ${ref} is not in covers`);
+      }
+    }
+    if (t.rubric.reduce((n, r) => n + r.points, 0) !== 100) problems.push(`${where}: rubric must total 100`);
+    const sol = handsOnSolutions[t.id];
+    if (!sol) problems.push(`${where}: no reference solution`);
+    else {
+      if (!sol.java.includes("class Main") || !sol.csharp.includes("static void Main")) problems.push(`${where}: needs Java and C# solutions`);
+      if (!sol.sampleInput.trim() || !sol.sampleOutput.trim()) problems.push(`${where}: needs sample input and output`);
+    }
+    if (t.area === "database" || t.difficulty === "capstone") {
+      if (!t.database) problems.push(`${where}: database exercises must name the embedded engine`);
+    }
   }
+  for (const id of Object.keys(handsOnSolutions)) if (!taskIds.has(id)) problems.push(`hands-on solution ${id}: no matching exercise`);
+  for (const a of handsOnAreas) {
+    const own = handsOnTasks.filter((t) => t.area === a.id);
+    if (own.length < 2) problems.push(`hands-on area ${a.id}: needs at least 2 exercises`);
+    if (!own.some((t) => t.difficulty === "warm-up") || !own.some((t) => t.difficulty === "exam-level")) {
+      problems.push(`hands-on area ${a.id}: needs a warm-up and an exam-level exercise`);
+    }
+  }
+  if (handsOnTasks.filter((t) => t.difficulty === "capstone").length < 2) problems.push("hands-on: needs 2 capstones");
 
   for (const s of sources) {
     if (s.kind !== "user-provided" && !/^https:\/\//.test(s.url)) problems.push(`source ${s.id}: needs an https URL`);

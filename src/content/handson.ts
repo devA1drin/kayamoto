@@ -1,289 +1,793 @@
-import type { HandsOnTask } from "./types";
+import type { HandsOnArea, HandsOnAreaId, HandsOnTask } from "./types";
 
 /*
- * Original practice briefs for the hands-on stage. They are NOT DICT tasks and the
- * rubrics are our own. Nothing here executes or grades code: the self-checks are
- * a structured way to assess your own work honestly.
+ * Original practice exercises for the DICT hands-on stage, organised by the coverage
+ * outline the site owner supplied (screenshots). That outline is NOT verified against a
+ * current DICT document. The 2023 FAQ copy we cite names a shorter list. Nothing here is a
+ * DICT task, and nothing is auto-graded: rubrics and self-checks are for honest self-review.
+ * Reference solutions live in handson-solutions/ and are embedded by scripts/gen-handson.mjs.
  */
 
+export const HANDS_ON_COVERAGE_NOTE =
+  "Coverage areas follow the outline you supplied (screenshots). We could not verify it against a current DICT document. The 2023 DICT FAQ copy lists a shorter set for the hands-on stage: data manipulation, file handling and database manipulation. Confirm current rules with DICT before exam day.";
+
+export const handsOnAreas: HandsOnArea[] = [
+  {
+    id: "data-manipulation",
+    no: 1,
+    title: "Data manipulation",
+    subSkills: ["String", "Searching", "Validation", "Array handling", "ArrayList handling"],
+    inFaq2023: true,
+    summary: "Cleaning and checking input, working with arrays and growable lists, finding things in them.",
+  },
+  {
+    id: "oop",
+    no: 2,
+    title: "Object-oriented programming",
+    subSkills: ["Abstraction", "Encapsulation", "Polymorphism", "Inheritance", "Association", "Aggregation", "Composition"],
+    inFaq2023: false,
+    summary: "Classes that hide their data, share behaviour through a base type, and relate to each other in the right way.",
+  },
+  {
+    id: "file-handling",
+    no: 3,
+    title: "File handling",
+    subSkills: ["Input/output validation", "Create", "Read", "Update", "Delete"],
+    inFaq2023: true,
+    summary: "Reading and writing text files safely, surviving missing or malformed files, and CRUD on file records.",
+  },
+  {
+    id: "database",
+    no: 4,
+    title: "Database manipulation",
+    subSkills: ["Create", "Read", "Update", "Delete"],
+    inFaq2023: true,
+    summary: "Tables, keys and parameterised SQL from program code, with an embedded database.",
+  },
+  {
+    id: "dsa",
+    no: 5,
+    title: "Data structures and algorithms",
+    subSkills: ["Searching", "Sorting", "Stacks", "Queues", "Complexity"],
+    subSkillsOurs: true,
+    inFaq2023: false,
+    summary: "Writing a sort and a search by hand, counting the work they do, and using stacks and queues.",
+  },
+  {
+    id: "control-structures",
+    no: 6,
+    title: "Control structures",
+    subSkills: ["Conditional", "Iteration"],
+    inFaq2023: false,
+    summary: "Decisions and loops: menus, validation loops, nested loops and early exits.",
+  },
+  {
+    id: "number-system",
+    no: 7,
+    title: "Number system",
+    subSkills: ["Binary", "Octal", "Decimal", "Hexadecimal"],
+    inFaq2023: false,
+    summary: "Converting between bases with your own algorithm, and simple bit counting.",
+  },
+];
+
+export const LANGUAGE_NOTE =
+  "Reference solutions are in Java and C#. The 2023 FAQ copy also lists C, C++ and Visual Basic 6.0 / .NET; the same structure carries over, but you will need your language's own file and database APIs.";
+
 const COMMON_NOTES = [
-  "Use any language from the allowed list in the 2023 DICT FAQ (C, C# or C++; Java; Visual Basic 6.0 / .NET). Confirm the current list with DICT before exam day.",
-  "Work without internet search to simulate exam conditions; keep only the language's offline documentation if you normally use it.",
+  "Work without internet search to simulate exam conditions.",
+  "Type the sample input yourself and compare your output line by line before you look at the reference.",
 ];
 
 export const handsOnTasks: HandsOnTask[] = [
+  /* 1 · Data manipulation */
+  {
+    id: "string-cleaner",
+    title: "Name list cleaner",
+    area: "data-manipulation",
+    covers: {
+      "data-manipulation": ["String", "Validation", "ArrayList handling", "Searching"],
+      "control-structures": ["Conditional", "Iteration"],
+    },
+    difficulty: "warm-up",
+    minutes: 45,
+    scenario:
+      "A registration desk typed names by hand. Clean them into proper case, reject the ones that cannot be names, then let the clerk search the cleaned list.",
+    requirements: [
+      "Read a count n (1 to 20). If it is not a whole number in range, print Invalid count and stop.",
+      "Read n lines. Trim each one and collapse runs of spaces into one space.",
+      "A valid name is 2 to 40 characters and contains only letters, spaces, hyphens, apostrophes and periods. For an invalid line print Line k: invalid, where k counts from 1.",
+      "Tidy valid names: all lower case, then upper-case the first letter and any letter after a space or hyphen. Keep them in a growable list (ArrayList / List<T>).",
+      "Print the cleaned names in input order.",
+      "Read one search term. Print Matches for \"term\": and then every cleaned name that contains the term, ignoring case, or No match.",
+    ],
+    inputSpec: ["Line 1: n", "Next n lines: one raw name each", "Last line: a search term"],
+    outputSpec: ["One Line k: invalid message per rejected line, as it is read", "Cleaned names, one per line", "The match header, then matches or No match"],
+    edgeCases: [
+      "A count of 0, 21 or abc",
+      "A name with digits, such as r2d2",
+      "Apostrophes: ana o'neil becomes Ana O'neil (the rule only capitalises after a space or hyphen)",
+      "A search term in a different case from the stored name",
+    ],
+    rubric: [
+      { criterion: "String processing", points: 35, lookFor: "Trim, space collapse and proper-case rule match the sample exactly.", skills: ["data-manipulation:String"] },
+      { criterion: "Validation", points: 25, lookFor: "Count and name rules enforced with clear messages; no crash on bad input.", skills: ["data-manipulation:Validation"] },
+      { criterion: "List handling", points: 15, lookFor: "Valid names kept in a growable list; invalid ones never added.", skills: ["data-manipulation:ArrayList handling"] },
+      { criterion: "Search", points: 15, lookFor: "Case-insensitive contains search over the list, with a no-match message.", skills: ["data-manipulation:Searching"] },
+      { criterion: "Readability", points: 10, lookFor: "Separate isValid and tidy functions; no repeated blocks.", skills: ["control-structures:Conditional"] },
+    ],
+    selfChecks: [
+      "My output matches the sample, including Line 3: invalid.",
+      "Extra spaces between words in the input do not survive into the output.",
+      "I tested a count of 0 and a count of abc.",
+      "My search finds CRUZ when the term is cruz.",
+      "isValid and tidy are separate functions I can test on their own.",
+    ],
+    outline: [
+      "read n; if not 1..20 → print Invalid count, stop",
+      "names = new list",
+      "for k in 1..n: t = collapseSpaces(trim(readLine)); if !isValid(t) print Line k: invalid else names.add(tidy(t))",
+      "print each name",
+      "term = lower(readLine); print header; print names whose lower form contains term, or No match",
+    ],
+    hints: [
+      "Collapse spaces with a regular expression (\\s+ → one space) or a loop that skips a space after a space.",
+      "For tidy, keep a boolean 'capitalise next' that becomes true after a space or hyphen.",
+    ],
+    notes: COMMON_NOTES,
+  },
   {
     id: "grade-sheet",
     title: "Class grade sheet",
-    focus: ["Data manipulation", "Control structures", "Arrays"],
-    suggestedMinutes: 60,
-    level: "warm-up",
-    brief:
-      "Read a list of students with three quiz scores each, compute each average and remark, then print a report sorted from highest to lowest average.",
+    area: "data-manipulation",
+    covers: {
+      "data-manipulation": ["Array handling", "ArrayList handling", "Searching", "Validation", "String"],
+      dsa: ["Sorting", "Searching"],
+      "control-structures": ["Conditional", "Iteration"],
+    },
+    difficulty: "exam-level",
+    minutes: 90,
+    scenario:
+      "A teacher needs a ranked grade sheet from three quiz scores per student, and a quick way to look up one student's rank.",
     requirements: [
-      "Ask for the number of students (1–50); reject anything outside that range and ask again.",
-      "For each student, read a name and three integer scores from 0 to 100; re-prompt on invalid input.",
-      "Compute the average to two decimal places. Remark: 'Passed' if the average is at least 75, otherwise 'Failed'.",
-      "Sort by average, descending. Break ties alphabetically by name.",
-      "Print a formatted table, then the class average and the number of students who passed.",
+      "Read the number of students (1 to 50). While it is out of range or not a number, print Enter a number from 1 to 50: and read again.",
+      "Read one line per student: a one-word name and three integer scores from 0 to 100, stored in a fixed-size array per student. On a bad line print Invalid line, re-enter: and read again.",
+      "Average = sum / 3, printed to two decimals. Remark is Passed if the average is at least 75, otherwise Failed. Keep 75 and 100 as named constants.",
+      "Sort by average from highest to lowest. Break ties alphabetically by name.",
+      "Print the table with a NAME / AVERAGE / REMARK header, then Class average: x.xx and Passed: p of n.",
+      "Then accept find <name> commands until input ends. Print Found: name avg rank r (rank counts from 1) or Not found: name. Matching ignores case.",
     ],
-    sampleInput: `3
-Reyes 80 90 85
-Cruz 70 72 75
-Abad 85 90 80`,
-    sampleOutput: `NAME      AVERAGE  REMARK
-Abad        85.00  Passed
-Reyes       85.00  Passed
-Cruz        72.33  Failed
-Class average: 80.78
-Passed: 2 of 3`,
+    inputSpec: ["Line 1: student count", "n lines: name s1 s2 s3", "Optional: find <name> lines"],
+    outputSpec: ["Header, then name left-aligned in 10 columns, average right-aligned in 7, then the remark", "Class average and pass count", "One line per find command"],
+    edgeCases: ["Two students with the same average (the sample has one)", "A score of 101 or abc", "A line with only two scores", "find for a name that is not on the sheet"],
     rubric: [
-      { criterion: "Correct results", points: 40, lookFor: "Averages, remarks, sort order and tie-break match the sample and your own test cases." },
-      { criterion: "Input validation", points: 20, lookFor: "Out-of-range counts and scores, and non-numeric input, are handled without crashing." },
-      { criterion: "Structure", points: 20, lookFor: "Separate functions for input, computation and output; no copy-pasted blocks." },
-      { criterion: "Readability", points: 20, lookFor: "Clear names, aligned output, constants for 75 and 100." },
+      { criterion: "Correct results", points: 35, lookFor: "Averages, remarks, order and tie-break match the sample and your own tests.", skills: ["data-manipulation:Array handling", "dsa:Sorting"] },
+      { criterion: "Validation", points: 20, lookFor: "Re-prompts on bad counts and bad lines without crashing.", skills: ["data-manipulation:Validation", "control-structures:Iteration"] },
+      { criterion: "Collections", points: 15, lookFor: "A fixed array for the three scores and a growable list of students.", skills: ["data-manipulation:ArrayList handling", "data-manipulation:Array handling"] },
+      { criterion: "Search", points: 15, lookFor: "find returns the right rank and handles not-found.", skills: ["data-manipulation:Searching"] },
+      { criterion: "Output and constants", points: 15, lookFor: "Aligned columns, two decimals, no magic numbers.", skills: ["data-manipulation:String"] },
     ],
     selfChecks: [
-      "My output matches the sample exactly, including the tie between Abad and Reyes.",
-      "Entering 0 or 51 students is rejected with a clear message.",
-      "Entering 'abc' or 101 as a score does not crash the program.",
-      "The passing mark is defined once, not repeated as a literal.",
-      "I tested a case where every student fails.",
+      "Abad comes before Reyes even though both average 85.00.",
+      "Entering 0 or 51 students makes the program ask again.",
+      "A score of 101 or abc makes it ask for that line again.",
+      "The passing mark appears once in my code, as a constant.",
+      "find cruz and find Cruz give the same result.",
+    ],
+    outline: [
+      "class Student { name; int[3] scores; average(); remark() }",
+      "loop until 1 ≤ n ≤ 50",
+      "loop until list.size == n: parse line → Student or re-prompt",
+      "sort by average desc, then name asc",
+      "print table, class average, pass count",
+      "while more lines: if find <name> → linear search for rank",
+    ],
+    hints: [
+      "Compare averages with a comparator, then chain a name comparison for ties.",
+      "The list is sorted by average, so searching by name has to be linear.",
     ],
     notes: COMMON_NOTES,
   },
+
+  /* 2 · OOP */
   {
-    id: "base-converter",
-    title: "Number base converter",
-    focus: ["Number systems", "Loops", "Strings"],
-    suggestedMinutes: 75,
-    level: "warm-up",
-    brief:
-      "Convert a non-negative integer between bases 2, 8, 10 and 16 without using the language's built-in base conversion functions.",
+    id: "shapes-area",
+    title: "Shape area report",
+    area: "oop",
+    covers: {
+      oop: ["Abstraction", "Encapsulation", "Inheritance", "Polymorphism"],
+      "data-manipulation": ["Validation", "ArrayList handling"],
+    },
+    difficulty: "warm-up",
+    minutes: 45,
+    scenario: "Read a list of shapes, then report each area, the total and the largest, without the report loop knowing which kind of shape it holds.",
     requirements: [
-      "Read the source base, the number as text, and the target base.",
-      "Validate that every digit is legal in the source base (e.g. '9' is invalid in base 8; 'G' is invalid in base 16). Accept upper- and lower-case hex digits.",
-      "Convert by your own algorithm: source → decimal via positional value, decimal → target via repeated division.",
-      "Print the result in upper case. Zero must print as 0.",
-      "Loop until the user chooses to quit.",
+      "Abstract class Shape with abstract area() and describe().",
+      "Circle(r), Rectangle(w, h) and Square(side). Square extends Rectangle and overrides only describe().",
+      "Fields are private or protected, set in the constructor. Every dimension must be greater than zero; the constructor rejects anything else.",
+      "Read lines until end: circle r, rect w h or square s. For an unknown shape, a wrong number of values, a non-number or a non-positive size, print Skipped: <line>.",
+      "Keep all shapes in one list of Shape. Print describe() and the area to two decimals for each, then Total area and Largest.",
     ],
-    sampleInput: `16 b7 2
-8 175 10
-2 102 10
-q`,
-    sampleOutput: `10110111
-125
-Invalid digit '2' for base 2`,
+    inputSpec: ["Lines of circle r | rect w h | square s", "end to finish"],
+    outputSpec: ["Skipped lines as they are read", "Circle(r=2.00) area=12.57 style lines", "Total area: x.xx and Largest: <describe()>"],
+    edgeCases: ["triangle 3 (unknown shape)", "circle -1 and circle 0", "rect 3 (missing value)", "An empty list before end: print the total only"],
     rubric: [
-      { criterion: "Correct conversions", points: 45, lookFor: "All base pairs work, including 0 and large values within the integer range." },
-      { criterion: "Validation", points: 25, lookFor: "Illegal digits and unsupported bases produce clear messages." },
-      { criterion: "Own algorithm", points: 15, lookFor: "No built-in parse/format with a radix argument." },
-      { criterion: "Readability", points: 15, lookFor: "Helper functions such as digitValue() and toBase()." },
+      { criterion: "Abstraction and inheritance", points: 30, lookFor: "Abstract base; Square reuses Rectangle's area().", skills: ["oop:Abstraction", "oop:Inheritance"] },
+      { criterion: "Polymorphism", points: 25, lookFor: "The report loop has no type checks or casts.", skills: ["oop:Polymorphism"] },
+      { criterion: "Encapsulation", points: 20, lookFor: "No public mutable fields; validation inside constructors.", skills: ["oop:Encapsulation"] },
+      { criterion: "Input handling", points: 15, lookFor: "Every bad line is skipped with a message; nothing crashes.", skills: ["data-manipulation:Validation"] },
+      { criterion: "Output", points: 10, lookFor: "Two-decimal format and the right largest shape.", skills: ["data-manipulation:ArrayList handling"] },
     ],
     selfChecks: [
-      "I checked my results against hand conversions for at least five numbers.",
-      "Input 0 in every base prints 0.",
-      "Lower-case hex input is accepted.",
-      "I did not use a built-in radix conversion function.",
+      "My report loop never asks what kind of shape it has.",
+      "Square has no area() of its own.",
+      "circle -1 is skipped by the constructor's check, not by an if in main.",
+      "My total for the sample is 49.57.",
     ],
-    notes: COMMON_NOTES,
-  },
-  {
-    id: "inventory-file",
-    title: "Supply inventory with file storage",
-    focus: ["File handling", "CRUD", "Records"],
-    suggestedMinutes: 120,
-    level: "core",
-    brief:
-      "Build a menu-driven inventory of office supplies that keeps its data in a text file between runs.",
-    requirements: [
-      "Each item has a code (unique, e.g. 'BP-001'), description, unit, quantity and reorder level.",
-      "Menu: Add, List all, Search by code, Update quantity, Delete, Show items at or below reorder level, Exit.",
-      "Load items from inventory.txt on start (create the file if it does not exist). Save after every change.",
-      "Reject duplicate codes and negative quantities. Confirm before deleting.",
-      "Use one record per line with a delimiter of your choice, and handle a description that contains the delimiter (escape it or reject it).",
+    outline: [
+      "abstract Shape { area(); describe(); static positive(v) }",
+      "Circle, Rectangle(protected w, h), Square extends Rectangle",
+      "parse(line) → Shape or null; catch bad numbers",
+      "for each shape: print; total += area; track largest",
     ],
-    sampleInput: `1  BP-001  Bond paper A4  ream  12  5
-1  BP-001  (duplicate)
-4  BP-001  -20
-6
-7`,
-    sampleOutput: `Added BP-001.
-Code BP-001 already exists.
-Quantity cannot go below zero (current: 12).
-No items at or below reorder level.
-Saved 1 item(s). Goodbye.`,
-    rubric: [
-      { criterion: "Persistence", points: 30, lookFor: "Data survives a restart; missing file is created; corrupt lines are skipped with a warning." },
-      { criterion: "CRUD correctness", points: 30, lookFor: "Every menu option works and keeps codes unique." },
-      { criterion: "Validation and safety", points: 20, lookFor: "Negative quantities rejected; delete is confirmed; file is closed after writes." },
-      { criterion: "Design", points: 20, lookFor: "An Item record/class and a separate storage module or functions." },
-    ],
-    selfChecks: [
-      "I restarted the program and my items were still there.",
-      "Deleting inventory.txt before starting does not crash the program.",
-      "A hand-edited line with a missing field is skipped, not fatal.",
-      "Every file I open is closed, even when an error occurs.",
-      "The low-stock report includes items exactly at the reorder level.",
-    ],
-    notes: COMMON_NOTES,
-  },
-  {
-    id: "library-db",
-    title: "Library borrowing records (database)",
-    focus: ["Database manipulation", "SQL", "CRUD"],
-    suggestedMinutes: 150,
-    level: "core",
-    brief:
-      "Model a small library in a relational database and write a program that records borrowing and returning of books.",
-    requirements: [
-      "Tables: book (id, title, author, copies), member (id, name), loan (id, book_id, member_id, borrowed_on, returned_on). Use primary and foreign keys.",
-      "Program functions: add book, add member, borrow, return, list a member's open loans, list overdue loans (more than 7 days, not returned).",
-      "Borrowing must fail when no copies are available; returning restores a copy. Do both changes in one transaction.",
-      "Use parameterised queries, never string-concatenated SQL.",
-      "Any embedded or local database is fine (e.g. SQLite, MySQL, SQL Server Express, MS Access).",
-    ],
-    sampleInput: `add-book "Noli Me Tangere" "Jose Rizal" 1
-add-member "Liza Santos"
-borrow 1 1
-borrow 1 1`,
-    sampleOutput: `Book #1 added.
-Member #1 added.
-Loan #1: "Noli Me Tangere" to Liza Santos.
-No copies available for book #1.`,
-    rubric: [
-      { criterion: "Schema", points: 25, lookFor: "Correct keys, foreign keys and sensible types; no repeated data." },
-      { criterion: "Correct operations", points: 35, lookFor: "Borrow/return keep copy counts consistent; queries return the right rows." },
-      { criterion: "Transactions and safety", points: 20, lookFor: "Borrow/return are atomic; parameterised queries throughout." },
-      { criterion: "Usability", points: 20, lookFor: "Clear messages; errors from the database are reported, not swallowed." },
-    ],
-    selfChecks: [
-      "A second borrow of the last copy fails and the copy count does not go negative.",
-      "If the loan insert fails, the copy count is not changed (I forced an error to check).",
-      "I can write the overdue query from memory.",
-      "There is no SQL built by concatenating user input.",
-    ],
+    hints: ["Throwing an exception from the constructor keeps invalid objects from ever existing.", "Use Math.PI, not 3.14, or your circle area will be off in the second decimal."],
     notes: COMMON_NOTES,
   },
   {
     id: "payroll-oop",
-    title: "Payroll with inheritance",
-    focus: ["OOP", "Polymorphism", "Data manipulation"],
-    suggestedMinutes: 120,
-    level: "core",
-    brief:
-      "Compute pay for different kinds of employees through a common base class so that adding a new kind does not change the payroll loop.",
+    title: "Department payroll",
+    area: "oop",
+    covers: {
+      oop: ["Abstraction", "Encapsulation", "Polymorphism", "Inheritance", "Association", "Aggregation", "Composition"],
+      "data-manipulation": ["Validation"],
+    },
+    difficulty: "exam-level",
+    minutes: 120,
+    scenario:
+      "Pay regular and contractual staff of one department through a common base class, record a payslip for each, and show who supervises whom.",
     requirements: [
-      "Abstract base Employee with id, name and an abstract computePay() method.",
-      "RegularEmployee: monthly salary; pay = salary − 5% of salary as a sample contribution.",
-      "ContractualEmployee: daily rate × days worked.",
-      "HourlyEmployee: hourly rate × hours, with hours beyond 40 paid at 1.25× (a sample rule for this exercise, not a labour-law statement).",
-      "Store employees in one collection of type Employee and print a payslip for each, plus the total payroll.",
+      "Abstract Employee with private id and name, abstract kind() and gross(), and deduction() that returns 0 by default.",
+      "Regular(id, name, monthly): gross is the monthly salary; deduction is 5% as a practice contribution (not an actual government table).",
+      "Contractual(id, name, dailyRate, days): gross is rate × days; days must be 0 to 31.",
+      "Composition: each employee owns a list of Payslip(gross, net) objects it creates in issuePayslip(). Expose it read-only.",
+      "Association: an employee may have a supervisor, another Employee given by id in the input. Both exist independently.",
+      "Aggregation: a Department holds employees by id but does not create them. Reject duplicate ids.",
+      "Input lines: R id name monthly [supervisorId] or C id name rate days [supervisorId], until end. On any problem print Skipped: <line>.",
+      "Print one line per employee in input order and the department total of net pay.",
     ],
-    sampleInput: `R 101 Ana 30000
-C 102 Ben 800 22
-H 103 Carla 150 44`,
-    sampleOutput: `101 Ana     Regular       28,500.00
-102 Ben     Contractual   17,600.00
-103 Carla   Hourly         6,750.00
-Total payroll:            52,850.00`,
+    inputSpec: ["R id name monthly [supId]", "C id name rate days [supId]", "end"],
+    outputSpec: ["Skipped: lines as they are read", "id name kind gross x net y [supervisor Name]", "Department total net: x.xx"],
+    edgeCases: ["Days above 31", "A duplicate id", "A supervisor id that does not exist yet", "A negative salary"],
     rubric: [
-      { criterion: "Correct pay", points: 35, lookFor: "All three types match the sample and an extra test of your own." },
-      { criterion: "OOP design", points: 35, lookFor: "Abstract base, overriding, private fields, no type checks inside the payroll loop." },
-      { criterion: "Output", points: 15, lookFor: "Aligned columns and two decimal places." },
-      { criterion: "Extensibility", points: 15, lookFor: "A new employee type needs only a new subclass." },
+      { criterion: "Abstraction and inheritance", points: 20, lookFor: "Abstract base; subclasses supply only their pay rule.", skills: ["oop:Abstraction", "oop:Inheritance"] },
+      { criterion: "Polymorphism", points: 15, lookFor: "No type checks in the payroll loop.", skills: ["oop:Polymorphism"] },
+      { criterion: "Encapsulation", points: 15, lookFor: "Private fields, validated constructors, read-only payslip list.", skills: ["oop:Encapsulation"] },
+      { criterion: "Relationships", points: 30, lookFor: "Payslips composed, supervisor associated, department aggregating; you can explain the difference.", skills: ["oop:Association", "oop:Aggregation", "oop:Composition"] },
+      { criterion: "Correct pay and validation", points: 20, lookFor: "Totals match the sample; bad lines skipped.", skills: ["data-manipulation:Validation"] },
     ],
     selfChecks: [
-      "Carla's pay is 40 × 150 + 4 × 150 × 1.25 = 6,750.",
-      "My payroll loop has no if/switch on the employee type.",
-      "Fields are private and set through constructors.",
-      "I added a fourth employee type in under five minutes without touching the loop.",
+      "I can say in one sentence each why payslips are composition, the department is aggregation and the supervisor is association.",
+      "The payroll loop has no if or switch on the employee type.",
+      "Code outside Employee cannot add to the payslip list.",
+      "The total for the sample is 69850.00.",
+      "Adding an Hourly type would need only a new subclass.",
     ],
+    outline: [
+      "Payslip(gross, net)  — created only inside Employee",
+      "abstract Employee { private id, name, supervisor, payslips; issuePayslip() }",
+      "Regular, Contractual extend Employee",
+      "Department { map id → Employee; add rejects duplicates }",
+      "parse lines → add; then for each: issuePayslip, print, total",
+    ],
+    hints: [
+      "Composition: the part's lifetime is tied to the whole. Aggregation: the whole only refers to parts that live elsewhere.",
+      "A LinkedHashMap / Dictionary plus an insertion-ordered list keeps input order and fast lookup.",
+    ],
+    notes: COMMON_NOTES,
+  },
+
+  /* 3 · File handling */
+  {
+    id: "log-counter",
+    title: "Log file summary",
+    area: "file-handling",
+    covers: {
+      "file-handling": ["Input/output validation", "Read", "Create"],
+      "data-manipulation": ["String", "Validation"],
+    },
+    difficulty: "warm-up",
+    minutes: 45,
+    scenario: "Count the INFO, WARN and ERROR lines in a log file, flag the malformed lines, and save the summary to a new file.",
+    requirements: [
+      "Read a file name from standard input. If it does not exist print File not found: <name> and stop.",
+      "A valid line is yyyy-mm-dd, a space, INFO, WARN or ERROR, a space, then a message. Anything else is malformed.",
+      "Count each level. Remember the line numbers (from 1) of malformed lines.",
+      "Create or overwrite summary.txt with the four summary lines, and print the same lines.",
+      "Close every file, even on errors.",
+    ],
+    inputSpec: ["One line: the log file name (app.log in the sample, given below)"],
+    outputSpec: ["INFO: n, WARN: n, ERROR: n", "Malformed: n (line a, b)", "summary.txt with the same content"],
+    edgeCases: ["A missing file", "An empty file (all counts 0, Malformed: 0)", "A date without leading zeros (2026-3-2)", "A level in lower case"],
+    rubric: [
+      { criterion: "Reading", points: 25, lookFor: "Line-by-line read with a reader closed by try-with-resources / using.", skills: ["file-handling:Read"] },
+      { criterion: "Validation", points: 30, lookFor: "Malformed lines detected with exact line numbers; missing file handled.", skills: ["file-handling:Input/output validation", "data-manipulation:Validation"] },
+      { criterion: "Writing", points: 25, lookFor: "summary.txt created or overwritten with the right content.", skills: ["file-handling:Create"] },
+      { criterion: "String handling", points: 20, lookFor: "Pattern or split logic that is easy to read.", skills: ["data-manipulation:String"] },
+    ],
+    selfChecks: [
+      "Running it twice leaves one copy of the summary, not two.",
+      "A missing file gives a message, not a stack trace.",
+      "My malformed line numbers match the sample: 3 and 6.",
+      "I can point to where each file is closed.",
+    ],
+    outline: ["name = readLine", "open reader (catch not found)", "for each line: match pattern → count level, else record line no", "write summary.txt; print the same lines"],
+    hints: ["A regular expression such as ^\\d{4}-\\d{2}-\\d{2} (INFO|WARN|ERROR) \\S.*$ checks the whole line at once."],
+    notes: COMMON_NOTES,
+  },
+  {
+    id: "inventory-file",
+    title: "Supply inventory in a CSV file",
+    area: "file-handling",
+    covers: {
+      "file-handling": ["Input/output validation", "Create", "Read", "Update", "Delete"],
+      "data-manipulation": ["Validation", "String"],
+    },
+    difficulty: "exam-level",
+    minutes: 120,
+    scenario: "Keep an office-supply inventory in items.csv so that it survives between runs, with add, change and delete commands.",
+    requirements: [
+      "On start, load items.csv if it exists: code,name,qty,price per line. Code is two capital letters and three digits; name is 1 to 30 letters, digits, - or _; qty and price are not negative.",
+      "Skip any malformed or duplicate line with Warning: skipped line k.",
+      "Commands: LIST, ADD code name qty price, UPDATE code delta, DELETE code, QUIT.",
+      "ADD rejects invalid fields (Invalid item) and existing codes (Duplicate code X). Codes are case-sensitive: st004 is invalid.",
+      "UPDATE adds a signed delta; reject a result below 0 with Rejected: X would go below 0.",
+      "Save on QUIT (and when input ends) by writing to items.csv.tmp and then replacing items.csv, so a crash cannot leave half a file.",
+    ],
+    inputSpec: ["items.csv (given below) is in the working folder", "Commands on standard input"],
+    outputSpec: ["Warnings while loading", "One line per command", "Saved n items on QUIT", "items.csv rewritten in insertion order"],
+    edgeCases: ["No items.csv at all", "A line with a bad code (xx9)", "UPDATE with a non-number", "DELETE of an unknown code"],
+    rubric: [
+      { criterion: "Read and validate", points: 25, lookFor: "Loads good lines, warns on bad ones, survives a missing file.", skills: ["file-handling:Read", "file-handling:Input/output validation"] },
+      { criterion: "Create / update / delete", points: 30, lookFor: "Every command behaves as specified and keeps codes unique.", skills: ["file-handling:Create", "file-handling:Update", "file-handling:Delete"] },
+      { criterion: "Safe write", points: 20, lookFor: "Temp file then replace; file closed before the move.", skills: ["file-handling:Update"] },
+      { criterion: "Field validation", points: 15, lookFor: "One parse/validate function used for both file lines and ADD.", skills: ["data-manipulation:Validation"] },
+      { criterion: "Formatting", points: 10, lookFor: "Prices with two decimals in the file and on screen.", skills: ["data-manipulation:String"] },
+    ],
+    selfChecks: [
+      "After the sample run my items.csv matches the expected file exactly.",
+      "Deleting items.csv before starting does not crash the program.",
+      "The same validation code checks file lines and ADD commands.",
+      "I know why the program writes a temp file first.",
+    ],
+    outline: ["load(): read lines → parse → map[code] or warn", "loop commands: LIST / ADD / UPDATE / DELETE / QUIT", "save(): write tmp, then move over items.csv"],
+    hints: ["Split with a limit of -1 so trailing empty fields are not dropped.", "An insertion-ordered map keeps the file order stable."],
+    notes: COMMON_NOTES,
+  },
+
+  /* 4 · Database */
+  {
+    id: "contacts-sqlite",
+    title: "Contact book in SQLite",
+    area: "database",
+    covers: {
+      database: ["Create", "Read", "Update", "Delete"],
+      "data-manipulation": ["Validation"],
+    },
+    difficulty: "warm-up",
+    minutes: 60,
+    scenario: "Store contacts in an embedded SQLite database and support add, list, update and delete commands.",
+    requirements: [
+      "Create a fresh contacts.db with table contacts(id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, mobile TEXT NOT NULL UNIQUE, city TEXT).",
+      "add name|mobile|city: mobile must be 11 digits starting with 09. Print Added #id, Invalid mobile: x or Duplicate mobile: x.",
+      "list prints id name mobile city ordered by id, or (no contacts).",
+      "update id city=value or update id mobile=value. Only those two columns may change: choose the column name from a fixed list, never from raw input.",
+      "delete id prints Deleted #id or No contact #id.",
+      "Use parameterised queries for every value.",
+    ],
+    inputSpec: ["One command per line"],
+    outputSpec: ["One result line per command; list prints one line per row"],
+    edgeCases: ["A mobile that already exists", "update with an unknown column such as name=X", "delete of an id that was never used", "A non-numeric id"],
+    rubric: [
+      { criterion: "Schema", points: 15, lookFor: "Primary key, NOT NULL and UNIQUE where specified.", skills: ["database:Create"] },
+      { criterion: "Create and read", points: 30, lookFor: "Inserts return the new id; list is ordered and handles an empty table.", skills: ["database:Create", "database:Read"] },
+      { criterion: "Update and delete", points: 30, lookFor: "Affected-row counts drive the messages; column whitelist used.", skills: ["database:Update", "database:Delete"] },
+      { criterion: "Validation and safety", points: 25, lookFor: "Mobile format checked; duplicates reported; no SQL built from input.", skills: ["data-manipulation:Validation"] },
+    ],
+    selfChecks: [
+      "There is no place where user text is concatenated into SQL.",
+      "A duplicate mobile gives a message, not a crash.",
+      "I used the affected-row count to tell whether update and delete found the row.",
+      "I can write the CREATE TABLE statement from memory.",
+    ],
+    outline: ["open db; CREATE TABLE", "loop: split command → add / list / update / delete", "each uses a prepared statement with ? or $p parameters"],
+    hints: ["SQLite reports a UNIQUE constraint failure as an exception; catch it and print the duplicate message."],
+    database: {
+      engine: "SQLite (Java: org.xerial sqlite-jdbc; C#: Microsoft.Data.Sqlite)",
+      notes: ["The reference solution deletes contacts.db on start so ids begin at 1 for the sample."],
+    },
+    notes: COMMON_NOTES,
+  },
+  {
+    id: "library-db",
+    title: "Library loans with transactions",
+    area: "database",
+    covers: {
+      database: ["Create", "Read", "Update", "Delete"],
+      "data-manipulation": ["Validation"],
+    },
+    difficulty: "exam-level",
+    minutes: 150,
+    scenario: "Record books, members and loans in a relational database, keeping copy counts consistent when books go out and come back.",
+    requirements: [
+      "Tables books, members and loans with primary and foreign keys (schema below). Turn foreign keys on.",
+      "book title|author|copies and member name add rows and print the new id.",
+      "borrow memberId bookId yyyy-mm-dd: fail with No copies left: title when copies is 0. Otherwise decrement copies and insert a loan due 14 days later, in one transaction.",
+      "return loanId yyyy-mm-dd: set returned only on an open loan and restore one copy, in one transaction. Print No open loan #id otherwise.",
+      "overdue yyyy-mm-dd lists open loans whose due date is before that date, oldest first.",
+      "delete-book id refuses while loans are open, and refuses when past loans still reference it.",
+      "Parameterised queries only.",
+    ],
+    inputSpec: ["One command per line, as above"],
+    outputSpec: ["One line per command; overdue prints one line per loan or Nothing overdue on date"],
+    edgeCases: ["Borrowing the last copy twice", "Returning the same loan twice", "An unknown member or book id", "A badly formatted date"],
+    rubric: [
+      { criterion: "Schema", points: 20, lookFor: "Keys, foreign keys and a CHECK on copies.", skills: ["database:Create"] },
+      { criterion: "Borrow and return", points: 30, lookFor: "Both changes commit together or not at all.", skills: ["database:Update", "database:Create"] },
+      { criterion: "Queries", points: 25, lookFor: "Overdue join is correct and ordered.", skills: ["database:Read"] },
+      { criterion: "Delete rules", points: 15, lookFor: "Open loans and history both block deletion with clear messages.", skills: ["database:Delete"] },
+      { criterion: "Validation", points: 10, lookFor: "Dates and ids checked before touching the database.", skills: ["data-manipulation:Validation"] },
+    ],
+    selfChecks: [
+      "Copies never go below zero, even when I borrow the last copy twice.",
+      "If the loan insert fails, the copy count is rolled back.",
+      "I can write the overdue query without looking.",
+      "Foreign keys are switched on (SQLite has them off by default).",
+    ],
+    outline: ["create tables", "borrow: begin; check copies; update; insert; commit (rollback on error)", "return: begin; update loan where returned is null; update copies; commit", "overdue: join loans, books, members"],
+    hints: ["SQLite can compute the due date for you: date(?, '+14 days').", "Turn off auto-commit (Java) or use BeginTransaction (C#) for the two-step changes."],
+    database: {
+      engine: "SQLite (Java: org.xerial sqlite-jdbc; C#: Microsoft.Data.Sqlite)",
+      notes: ["Schema and the key SQL statements are shown below.", "Any embedded or local database is fine in practice; the reference uses SQLite."],
+    },
+    notes: COMMON_NOTES,
+  },
+
+  /* 5 · Data structures and algorithms */
+  {
+    id: "search-sort-lab",
+    title: "Sort and search lab",
+    area: "dsa",
+    covers: {
+      dsa: ["Sorting", "Searching", "Complexity"],
+      "data-manipulation": ["Array handling", "Validation"],
+    },
+    difficulty: "warm-up",
+    minutes: 60,
+    scenario: "Sort a list of integers with your own insertion sort, then compare how much work binary and linear search do to find values.",
+    requirements: [
+      "Line 1 holds integers separated by spaces. Print Ignored: x for each token that is not an integer.",
+      "Sort with your own insertion sort (no library sort) and print Sorted: followed by the values.",
+      "For each find v line, run a binary search and a linear search on the sorted array.",
+      "Count binary probes (middle elements looked at) and linear checks (elements compared until found, or all of them).",
+      "Print v: index i (binary probes p, linear checks c) or v: not found (...).",
+    ],
+    inputSpec: ["Line 1: integers", "Then find v lines"],
+    outputSpec: ["Ignored lines", "Sorted: ...", "One result line per find"],
+    edgeCases: ["The smallest value (binary needs several probes; linear needs one)", "A value bigger than all", "An empty list", "A non-numeric find value"],
+    rubric: [
+      { criterion: "Insertion sort", points: 30, lookFor: "Correct, in place, no library call.", skills: ["dsa:Sorting"] },
+      { criterion: "Binary search", points: 30, lookFor: "Right index, right probe count, no overflow in the midpoint.", skills: ["dsa:Searching"] },
+      { criterion: "Linear search and counts", points: 20, lookFor: "Counts match the sample, including not-found.", skills: ["dsa:Searching", "dsa:Complexity"] },
+      { criterion: "Parsing", points: 20, lookFor: "Bad tokens reported and skipped.", skills: ["data-manipulation:Validation", "data-manipulation:Array handling"] },
+    ],
+    selfChecks: [
+      "For 50, binary search needs 3 probes and linear needs 7: I can explain why.",
+      "I computed mid as lo + (hi - lo) / 2.",
+      "I can say the worst-case cost of insertion sort and of each search in big-O terms.",
+      "Finding 3 takes 1 linear check but 3 binary probes, and I know why that does not contradict O(log n).",
+    ],
+    outline: ["parse tokens → list (report bad ones) → array", "insertionSort(a)", "for each find: binarySearch with probe count; linearChecks", "print"],
+    hints: ["Insertion sort: take a[i], shift bigger elements right, drop it into the gap."],
     notes: COMMON_NOTES,
   },
   {
     id: "queue-sim",
-    title: "Service counter queue",
-    focus: ["Data structures", "Queues", "Control structures"],
-    suggestedMinutes: 90,
-    level: "core",
-    brief:
-      "Simulate a priority lane and a regular lane at a government service counter using queues you implement yourself.",
+    title: "Service counter queue with undo",
+    area: "dsa",
+    covers: {
+      dsa: ["Queues", "Stacks"],
+      "control-structures": ["Conditional", "Iteration"],
+    },
+    difficulty: "exam-level",
+    minutes: 90,
+    scenario:
+      "A government service counter keeps a priority line and a regular line. Serve fairly under a practice rule, and let the clerk undo the last serve.",
     requirements: [
-      "Implement a queue (array-based circular buffer or linked list) — do not use the library's queue type.",
-      "Commands: 'take R <name>' or 'take P <name>' issues a ticket in the regular or priority lane; 'serve' calls the next client; 'status' lists both lanes.",
-      "Serving rule: priority lane first, but after three consecutive priority clients, serve one regular client if any is waiting.",
-      "Ticket numbers are sequential per lane: R-001, P-001 …",
-      "Report 'No clients waiting' when both lanes are empty.",
+      "ARRIVE name P|R adds to the back of the priority or regular queue.",
+      "SERVE: take the front of the priority queue, unless 2 priority people were served in a row and someone is waiting in regular; then serve regular. (This rule is made up for the exercise.) Print Serving name (priority|regular), or No one waiting.",
+      "Push each serve onto a stack with enough information to undo it, including the consecutive-priority counter as it was.",
+      "UNDO pops the stack, puts the person back at the front of their own line, restores the counter and prints Undo: name back to the front of line.",
+      "STATUS prints Priority: ... | Regular: ... | Served: ... using - for an empty list.",
     ],
-    sampleInput: `take R Mario
-take P Lola Ines
-take P Mang Ben
-serve
-serve
-serve`,
-    sampleOutput: `Ticket R-001 for Mario
-Ticket P-001 for Lola Ines
-Ticket P-002 for Mang Ben
-Now serving P-001 Lola Ines
-Now serving P-002 Mang Ben
-Now serving R-001 Mario`,
+    inputSpec: ["One command per line"],
+    outputSpec: ["One line per SERVE, UNDO and STATUS"],
+    edgeCases: ["SERVE with both lines empty", "UNDO with nothing served", "Only priority people waiting after two priority serves", "Lower-case commands"],
     rubric: [
-      { criterion: "Own queue implementation", points: 30, lookFor: "Correct enqueue/dequeue, empty and full handling." },
-      { criterion: "Serving rule", points: 35, lookFor: "The 3-priority-then-1-regular rule works, including when the regular lane is empty." },
-      { criterion: "Commands", points: 20, lookFor: "Unknown commands are reported; status output is clear." },
-      { criterion: "Readability", points: 15, lookFor: "Queue logic separated from command handling." },
+      { criterion: "Queues", points: 30, lookFor: "FIFO order in both lines; the fairness rule exactly as written.", skills: ["dsa:Queues"] },
+      { criterion: "Undo stack", points: 30, lookFor: "LIFO undo that restores the person and the counter.", skills: ["dsa:Stacks"] },
+      { criterion: "Control flow", points: 20, lookFor: "Clear command dispatch and empty-line handling.", skills: ["control-structures:Conditional", "control-structures:Iteration"] },
+      { criterion: "Status output", points: 20, lookFor: "Matches the sample format, including -.", skills: ["dsa:Queues"] },
     ],
     selfChecks: [
-      "With four priority and one regular client, the regular client is served fourth.",
-      "With only priority clients waiting, all are served in order.",
-      "My circular buffer wraps around correctly (I tested more enqueues than its size after some dequeues).",
+      "After SERVE ×3, UNDO, SERVE, Ana is served again, not Ella.",
+      "UNDO restores the consecutive-priority counter, not just the person.",
+      "I used a double-ended queue or linked list so UNDO can push to the front.",
+      "SERVE on two empty lines prints No one waiting.",
     ],
+    outline: ["priority, regular = deque; history = stack; run = 0", "SERVE: decide line → pop front → push (name, line, run) → update run", "UNDO: pop → push front → run = saved"],
+    hints: ["Store the counter value inside each history entry; recomputing it later is error-prone."],
+    notes: COMMON_NOTES,
+  },
+
+  /* 6 · Control structures */
+  {
+    id: "fare-calculator",
+    title: "Jeepney fare calculator",
+    area: "control-structures",
+    covers: {
+      "control-structures": ["Conditional", "Iteration"],
+      "data-manipulation": ["Validation"],
+    },
+    difficulty: "warm-up",
+    minutes: 45,
+    scenario: "Compute fares for a line of passengers under a practice fare table, until the conductor enters 0.",
+    requirements: [
+      "Practice fare table (made up, not an LTFRB fare matrix): ₱15.00 covers the first 4 km; each started kilometre after that adds ₱2.00.",
+      "Categories: R regular, S student, E senior citizen, D person with disability. S, E and D get 20% off.",
+      "Each line is km category. km must be greater than 0 and at most 50. Print Invalid distance: x or Invalid category: x and continue.",
+      "Print km to one decimal, the category and the fare to two decimals.",
+      "A line of 0 ends input. Print Passengers: n  Total: x.xx (two spaces before Total).",
+    ],
+    inputSpec: ["Lines of km category", "0 to finish"],
+    outputSpec: ["One line per passenger or error", "Summary line"],
+    edgeCases: ["Exactly 4 km (no extra)", "4.1 km (one extra kilometre)", "60 km", "A missing category"],
+    rubric: [
+      { criterion: "Fare rule", points: 40, lookFor: "Ceiling for started kilometres; discount applied after the distance charge.", skills: ["control-structures:Conditional"] },
+      { criterion: "Loop and sentinel", points: 25, lookFor: "Stops on 0; keeps a running total and count of valid passengers only.", skills: ["control-structures:Iteration"] },
+      { criterion: "Validation", points: 20, lookFor: "Distance and category errors reported separately.", skills: ["data-manipulation:Validation"] },
+      { criterion: "Output", points: 15, lookFor: "Decimals and spacing exactly as in the sample.", skills: ["control-structures:Conditional"] },
+    ],
+    selfChecks: ["4.5 km as a student costs 13.60.", "Invalid lines do not count as passengers.", "Rates are named constants.", "I used a decimal or rounded money type, not raw floating point, for the total."],
+    outline: ["loop: read line; if 0 → break", "validate km, category", "extra = ceil(max(0, km − 4)); fare = 15 + 2·extra; discount if S/E/D", "print; count; total"],
+    hints: ["Use the decimal type in C#; in Java, round each fare to cents before adding."],
     notes: COMMON_NOTES,
   },
   {
-    id: "clearance-capstone",
-    title: "Capstone: barangay clearance request system",
-    focus: ["File handling", "Database manipulation", "OOP", "Data manipulation"],
-    suggestedMinutes: 360,
-    level: "capstone",
-    brief:
-      "A six-hour rehearsal that combines everything: a small application that records clearance requests, tracks their status and produces a daily report. Use it to practise pacing a full day.",
+    id: "number-menu",
+    title: "Number tools menu",
+    area: "control-structures",
+    covers: {
+      "control-structures": ["Conditional", "Iteration"],
+      "data-manipulation": ["Validation"],
+    },
+    difficulty: "exam-level",
+    minutes: 75,
+    scenario: "A menu-driven program that runs small number tools until the user exits, the classic shape of a hands-on console program.",
     requirements: [
-      "Entities: Resident (id, name, address, birthdate) and Request (id, resident, purpose, fee, status: Pending / Released / Cancelled, dates).",
-      "Store data in a database. Export a daily report of released requests to a text or CSV file named with the date.",
-      "Features: register resident, file request, search by name, update status, cancel with reason, list pending older than 3 days.",
-      "Validate input: required fields, dates not in the future, fee not negative, no status change after Released.",
-      "Provide a simple menu or form interface and a short README explaining how to run it.",
-      "Suggested pacing: 45 min design, 3 h core features, 1 h validation and report, 45 min testing, 30 min cleanup.",
+      "Each line is a choice and a value: 1 n prime check, 2 n digit sum and reverse, 3 n multiplication table (n from 1 to 12, ten rows), 4 n centred pyramid of n rows (1 to 20).",
+      "0 prints Bye and ends the program; ignore anything after it.",
+      "Any unknown choice, missing value, non-number or out-of-range value prints Invalid choice.",
+      "Prime check must stop at the square root.",
+      "Digit sum and reverse must use % and /, not string reversal.",
+      "The pyramid uses nested loops: row r has n − r spaces and 2r − 1 stars.",
     ],
-    sampleInput: `register "Juan Dela Cruz" "Purok 3" 1990-05-14
-request 1 "Employment" 50
-release 1
-report 2026-11-07`,
-    sampleOutput: `Resident #1 registered.
-Request #1 filed (Pending).
-Request #1 released.
-Wrote report-2026-11-07.csv (1 request, total fees 50.00).`,
+    inputSpec: ["Lines of choice value", "0 to exit"],
+    outputSpec: ["29 is prime / 91 is not prime", "Digit sum s, reversed r", "Table rows n x i = p", "Pyramid rows", "Invalid choice / Bye"],
+    edgeCases: ["1 0 and 1 1 (not prime)", "2 1200 (reverse is 21)", "3 13", "4 abc"],
     rubric: [
-      { criterion: "Working core features", points: 35, lookFor: "Register, request, status changes and search all work end to end." },
-      { criterion: "Data layer", points: 20, lookFor: "Sound schema, parameterised queries, consistent statuses." },
-      { criterion: "File output", points: 15, lookFor: "Report file is correct, named by date, and safely written." },
-      { criterion: "Validation", points: 15, lookFor: "Bad input is rejected with clear messages." },
-      { criterion: "Code quality and README", points: 15, lookFor: "Classes for entities, separated layers, run instructions." },
+      { criterion: "Menu control", points: 30, lookFor: "One loop, one dispatch, exit on 0, every bad input caught.", skills: ["control-structures:Conditional", "control-structures:Iteration"] },
+      { criterion: "Prime and digits", points: 30, lookFor: "Square-root bound; arithmetic digit handling.", skills: ["control-structures:Iteration"] },
+      { criterion: "Nested loops", points: 25, lookFor: "Pyramid and table shapes exactly as specified.", skills: ["control-structures:Iteration"] },
+      { criterion: "Validation", points: 15, lookFor: "Range checks per option.", skills: ["data-manipulation:Validation"] },
+    ],
+    selfChecks: ["91 is reported as not prime (7 × 13).", "The program stops reading after 0.", "My pyramid has no trailing spaces.", "I can explain why checking up to √n is enough."],
+    outline: ["loop over lines", "switch(choice): 0 → Bye, return; 1..4 → validate value → run tool", "default → Invalid choice"],
+    hints: ["In Java a labelled break leaves the loop from inside a switch; in C# a return or a flag does the same."],
+    notes: COMMON_NOTES,
+  },
+
+  /* 7 · Number system */
+  {
+    id: "bit-tools",
+    title: "Decimal to binary, octal and hex",
+    area: "number-system",
+    covers: {
+      "number-system": ["Binary", "Octal", "Decimal", "Hexadecimal"],
+      "control-structures": ["Iteration"],
+    },
+    difficulty: "warm-up",
+    minutes: 45,
+    scenario: "Show a decimal number in binary, octal and hexadecimal with your own repeated-division routine, and count its 1 bits.",
+    requirements: [
+      "Read decimal integers, one per line, until q.",
+      "Accept 0 to 65535. Print Out of range: x or Not a number: x otherwise.",
+      "Convert with one toBase(n, base) function using repeated division. Do not use built-in radix conversions.",
+      "Count 1 bits with & 1 and a shift.",
+      "Print n: bin b, oct o, hex H, ones k with upper-case hex digits.",
+    ],
+    inputSpec: ["Decimal integers, one per line", "q to quit"],
+    outputSpec: ["One line per input"],
+    edgeCases: ["0 (prints 0 in every base)", "65535 and 65536", "A negative number", "Text"],
+    rubric: [
+      { criterion: "Conversion", points: 40, lookFor: "Correct for all three bases, including 0.", skills: ["number-system:Binary", "number-system:Octal", "number-system:Hexadecimal"] },
+      { criterion: "Own algorithm", points: 25, lookFor: "Repeated division; digits from a lookup string.", skills: ["number-system:Decimal"] },
+      { criterion: "Bit counting", points: 15, lookFor: "Uses & and shift, not a string count.", skills: ["number-system:Binary"] },
+      { criterion: "Loop and validation", points: 20, lookFor: "Range and number checks; q ends the loop.", skills: ["control-structures:Iteration"] },
+    ],
+    selfChecks: ["4095 prints 111111111111, 7777 and FFF.", "I did not call any built-in base conversion.", "0 prints 0, not an empty string.", "I can convert 255 to binary by hand."],
+    outline: ["DIGITS = \"0123456789ABCDEF\"", "toBase(n, b): while n > 0 → append DIGITS[n % b]; n /= b; reverse", "ones(n): while n > 0 → count += n & 1; n >>= 1"],
+    hints: ["Remainders come out lowest digit first, so reverse at the end (or insert at the front)."],
+    notes: COMMON_NOTES,
+  },
+  {
+    id: "base-converter",
+    title: "Any-base converter",
+    area: "number-system",
+    covers: {
+      "number-system": ["Binary", "Octal", "Decimal", "Hexadecimal"],
+      "data-manipulation": ["String", "Validation"],
+    },
+    difficulty: "exam-level",
+    minutes: 75,
+    scenario: "Convert numbers between bases 2, 8, 10 and 16 in either direction, checking every digit, without built-in conversions.",
+    requirements: [
+      "Each line is from-base number to-base, until q.",
+      "Supported bases are 2, 8, 10 and 16. Anything else prints Unsupported base.",
+      "Accept upper- and lower-case hex digits. A digit that is not legal in the source base prints Invalid digit 'd' for base b.",
+      "Convert source → decimal by positional value (value = value × base + digit), then decimal → target by repeated division. Guard against overflow (print Too large).",
+      "Print the result in upper case. Zero prints 0.",
+    ],
+    inputSpec: ["Lines of from number to", "q to quit"],
+    outputSpec: ["The converted number, or an error message"],
+    edgeCases: ["9 in base 8", "G in base 16", "Base 3", "A wrong number of fields"],
+    rubric: [
+      { criterion: "Positional value", points: 30, lookFor: "Correct decimal value for every supported base.", skills: ["number-system:Decimal", "number-system:Binary", "number-system:Octal", "number-system:Hexadecimal"] },
+      { criterion: "Repeated division", points: 25, lookFor: "Correct digits for every target base, upper case, zero handled.", skills: ["number-system:Hexadecimal", "number-system:Binary"] },
+      { criterion: "Digit validation", points: 25, lookFor: "Exact error message naming the bad digit.", skills: ["data-manipulation:Validation"] },
+      { criterion: "Parsing", points: 20, lookFor: "Field count and base checks before converting.", skills: ["data-manipulation:String"] },
+    ],
+    selfChecks: ["b7 in base 16 gives 10110111 in base 2.", "175 in base 8 is 125 in decimal, and I can show the working.", "I did not use a parse or format call with a radix argument.", "FFFF in base 16 gives 65535."],
+    outline: ["validate field count and bases", "toDecimal(text, base) → value or error", "fromDecimal(value, to)"],
+    hints: ["DIGITS.indexOf(ch) gives the digit value and tells you when it is too big for the base."],
+    notes: COMMON_NOTES,
+  },
+
+  /* Capstones (six-hour rehearsals) */
+  {
+    id: "clearance-capstone",
+    title: "Barangay clearance request desk",
+    area: null,
+    covers: {
+      "data-manipulation": ["String", "Validation"],
+      oop: ["Abstraction", "Encapsulation", "Inheritance", "Composition"],
+      "file-handling": ["Create", "Update", "Input/output validation"],
+      database: ["Create", "Read", "Update", "Delete"],
+      dsa: ["Queues", "Sorting"],
+      "control-structures": ["Conditional", "Iteration"],
+      "number-system": ["Hexadecimal"],
+    },
+    difficulty: "capstone",
+    minutes: 360,
+    scenario:
+      "Rehearse a full six-hour sitting: a console program for a barangay hall that files clearance requests, processes them in order, keeps an audit trail and exports a report. Fictional scenario; not an actual LGU process.",
+    requirements: [
+      "Abstract Document with an integer id and a control number made of a prefix and the id in 4-digit upper-case hexadecimal (BC-0001, BC-001A).",
+      "ClearanceRequest extends Document and owns an Applicant (name, birthdate) created with it. Applicant validates its own name: letters, spaces, . ' and -.",
+      "Store requests in SQLite table requests(id, name, birthdate, purpose, status) through one repository class with create, read, list, update-status and delete.",
+      "new name|yyyy-mm-dd|purpose files a request (status PENDING), adds it to a FIFO processing queue and prints Filed BC-xxxx for name. Reject bad dates and names.",
+      "next releases the oldest waiting request (status RELEASED), skipping cancelled ones, or prints Queue is empty.",
+      "find BC-xxxx shows one request; cancel BC-xxxx deletes it only while PENDING.",
+      "list prints all requests sorted by applicant name. export writes requests.csv with a header row.",
+      "Append FILED, RELEASED and CANCELLED events to audit.log.",
+    ],
+    inputSpec: ["One command per line: new, next, find, cancel, list, export"],
+    outputSpec: ["One result line per command; list prints one line per request", "audit.log and requests.csv as shown"],
+    edgeCases: ["A month of 13", "A name with digits", "Cancelling a released request", "Lower-case control numbers in find", "next when only cancelled requests remain"],
+    rubric: [
+      { criterion: "OOP design", points: 20, lookFor: "Abstract Document, encapsulated Applicant, composition inside the request.", skills: ["oop:Abstraction", "oop:Encapsulation", "oop:Inheritance", "oop:Composition"] },
+      { criterion: "Database CRUD", points: 20, lookFor: "All SQL in one repository; parameterised; delete only when pending.", skills: ["database:Create", "database:Read", "database:Update", "database:Delete"] },
+      { criterion: "Files", points: 15, lookFor: "Audit appended, CSV created; both closed.", skills: ["file-handling:Create", "file-handling:Update"] },
+      { criterion: "Queue and sorting", points: 15, lookFor: "FIFO processing; sorted list.", skills: ["dsa:Queues", "dsa:Sorting"] },
+      { criterion: "Validation", points: 15, lookFor: "Dates, names and purposes checked with clear messages.", skills: ["data-manipulation:Validation", "file-handling:Input/output validation"] },
+      { criterion: "Control numbers and menu", points: 15, lookFor: "Hex control numbers both ways; one clean command loop.", skills: ["number-system:Hexadecimal", "control-structures:Conditional", "control-structures:Iteration"] },
     ],
     selfChecks: [
-      "I finished a working version of every core feature before polishing any of them.",
-      "I kept to the suggested pacing within 30 minutes per block.",
-      "A released request cannot be cancelled or changed.",
-      "The report total matches the sum I computed by hand.",
-      "Someone else could run the program from my README alone.",
+      "I planned the classes and tables on paper in the first 30 minutes.",
+      "I had a working new / list loop within two hours, before adding the rest.",
+      "audit.log and requests.csv match the expected files after the sample run.",
+      "find bc-0002 works as well as find BC-0002.",
+      "I finished with at least 30 minutes left to test edge cases.",
     ],
-    notes: [
-      ...COMMON_NOTES,
-      "The six-hour length mirrors the duration described in the 2023 DICT FAQ; the task itself is our own.",
+    outline: [
+      "0:00–0:30 plan classes, table, commands",
+      "0:30–2:00 Document, Applicant, ClearanceRequest, repository create/read; new and find",
+      "2:00–3:30 queue + next; cancel; list sorted",
+      "3:30–4:30 audit log and CSV export",
+      "4:30–5:30 validation pass and edge cases",
+      "5:30–6:00 tidy names, comments, final run",
     ],
+    hints: [
+      "String.format(\"%04X\", id) in Java and $\"{id:X4}\" in C# give the control number; parse it back with base 16.",
+      "Keep the queue as ids, and re-read each request from the database when you serve it, so cancellations are respected.",
+    ],
+    database: { engine: "SQLite (Java: org.xerial sqlite-jdbc; C#: Microsoft.Data.Sqlite)", notes: ["The reference recreates clearance.db and audit.log on start so the sample is repeatable."] },
+    notes: COMMON_NOTES,
+  },
+  {
+    id: "enrollment-capstone",
+    title: "Section enrollment and assessment",
+    area: null,
+    covers: {
+      "data-manipulation": ["Validation", "ArrayList handling", "String"],
+      oop: ["Abstraction", "Inheritance", "Encapsulation"],
+      "file-handling": ["Read", "Input/output validation"],
+      database: ["Create", "Read", "Delete"],
+      dsa: ["Sorting"],
+      "control-structures": ["Conditional", "Iteration"],
+      "number-system": ["Hexadecimal"],
+    },
+    difficulty: "capstone",
+    minutes: 360,
+    scenario:
+      "Rehearse a full six-hour sitting: import students from a CSV file, define courses, enroll and drop under a unit limit, and print an assessment report. Fictional school, practice fees.",
+    requirements: [
+      "Abstract Person (surname, given) and Student (student number, program) extends it. Course validates its own code (2–4 capitals and 2–3 digits) and units (1 to 6).",
+      "SQLite tables students, courses and enrollments with primary and foreign keys; enrollments has a composite key (student_no, code).",
+      "import file.csv skips the header, validates each row (student number nnnn-nnnn, four non-blank fields), skips duplicates, and prints Imported n students, skipped k (line a, b).",
+      "course CODE|Title|units adds a course or prints Invalid course: CODE.",
+      "enroll no CODE checks that the student and course exist, that the student is not already enrolled, and that total units stay at or under 24. drop no CODE removes an enrollment.",
+      "report lists every student sorted by surname then given name with units, the assessment at a practice ₱500 per unit, and a reference code: the amount in hexadecimal.",
+    ],
+    inputSpec: ["students.csv (given below) is in the working folder", "One command per line"],
+    outputSpec: ["One line per command; report prints one line per student"],
+    edgeCases: ["A duplicate row in the CSV", "A missing file", "Units of 30", "Enrolling the same course twice", "A student with no courses (0 units, ref 0x0)"],
+    rubric: [
+      { criterion: "File import", points: 20, lookFor: "Header skipped; bad and duplicate rows reported by line number; missing file handled.", skills: ["file-handling:Read", "file-handling:Input/output validation"] },
+      { criterion: "OOP design", points: 15, lookFor: "Person/Student hierarchy; Course validates itself.", skills: ["oop:Abstraction", "oop:Inheritance", "oop:Encapsulation"] },
+      { criterion: "Database", points: 25, lookFor: "Keys and foreign keys; parameterised queries; correct unit sum with a join.", skills: ["database:Create", "database:Read", "database:Delete"] },
+      { criterion: "Enrollment rules", points: 15, lookFor: "Existence, duplicate and unit-limit checks in the right order.", skills: ["control-structures:Conditional", "data-manipulation:Validation"] },
+      { criterion: "Report", points: 15, lookFor: "Sorted by surname then given name; amount and hex reference correct.", skills: ["dsa:Sorting", "number-system:Hexadecimal", "data-manipulation:ArrayList handling"] },
+      { criterion: "Command loop", points: 10, lookFor: "One clear loop with usage messages.", skills: ["control-structures:Iteration", "data-manipulation:String"] },
+    ],
+    selfChecks: [
+      "Lines 4 and 6 of the CSV are skipped, and I know why each one is.",
+      "A student cannot go over 24 units (I tested it with nine 3-unit courses).",
+      "Abad, Lea appears first in the report with 0 units.",
+      "1500 is 0x5DC, and I can convert it by hand.",
+      "As an extension, I added an update command for course units and kept the unit limit enforced.",
+    ],
+    outline: [
+      "0:00–0:30 plan tables, classes, commands",
+      "0:30–2:00 schema, Student/Course, import with validation",
+      "2:00–3:30 course, enroll, drop with all checks",
+      "3:30–4:30 report with sorting, amounts and hex reference",
+      "4:30–5:30 edge cases and messages",
+      "5:30–6:00 final run against the sample",
+    ],
+    hints: [
+      "SUM over an empty join returns NULL; wrap it in COALESCE(..., 0).",
+      "INSERT OR IGNORE returns 0 affected rows for a duplicate key, which is an easy way to detect duplicates on import.",
+    ],
+    database: { engine: "SQLite (Java: org.xerial sqlite-jdbc; C#: Microsoft.Data.Sqlite)", notes: ["The reference uses an in-memory database so every run starts clean."] },
+    notes: COMMON_NOTES,
   },
 ];
 
 export const handsOnById = (id: string) => handsOnTasks.find((t) => t.id === id);
+export const handsOnAreaById = (id: HandsOnAreaId) => handsOnAreas.find((a) => a.id === id);
+export const tasksForArea = (id: HandsOnAreaId) => handsOnTasks.filter((t) => t.area === id);
+export const capstoneTasks = () => handsOnTasks.filter((t) => t.difficulty === "capstone");
+
+export const specNo = (id: string) => `HO-${String(handsOnTasks.findIndex((t) => t.id === id) + 1).padStart(2, "0")}`;
+
+export const DIFFICULTY_LABEL = { "warm-up": "Warm-up", "exam-level": "Exam-level", capstone: "Capstone · 6 h" } as const;

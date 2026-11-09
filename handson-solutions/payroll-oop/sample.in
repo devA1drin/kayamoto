@@ -1,0 +1,6 @@
+R 1001 Santos 30000
+C 2001 Lim 800 22
+R 1002 Garcia 25000 1001
+C 2002 Uy 800 40
+R 1001 Duplicate 1000
+end

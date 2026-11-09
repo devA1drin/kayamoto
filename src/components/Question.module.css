@@ -5,8 +5,9 @@
 .passage {
   margin: 0;
   padding: var(--space-4) var(--space-5);
-  border-left: 3px solid var(--rule-strong);
-  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  border-left: 4px double var(--ink-2);
+  background: #fffdf7;
   font-family: var(--font-serif);
   font-size: 1.02rem;
   line-height: 1.65;
@@ -18,7 +19,8 @@
 }
 .prompt {
   font-family: var(--font-serif);
-  font-size: 1.15rem;
+  font-weight: 500;
+  font-size: 1.16rem;
   line-height: 1.5;
   white-space: pre-line;
 }
@@ -36,17 +38,32 @@
 }
 .choice {
   display: grid;
-  grid-template-columns: 28px 1fr auto;
+  grid-template-columns: 26px 1fr auto;
   gap: var(--space-3);
-  align-items: start;
-  padding: 10px var(--space-3);
+  align-items: center;
+  padding: 8px var(--space-3);
   border: 1px solid var(--rule);
-  border-radius: var(--radius);
-  background: var(--surface);
+  background: #fff;
+  font-family: var(--font-serif);
 }
 .letter {
-  font: 600 0.8125rem/1.9 var(--font-mono);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.25px solid var(--ink-3);
+  border-radius: 50%;
+  font: 600 0.68rem/1 var(--font-mono);
   color: var(--ink-3);
+}
+.correct .letter {
+  border-color: var(--good);
+  color: var(--good);
+}
+.picked .letter {
+  background: var(--bad);
+  border-color: var(--bad);
+  color: #fff;
 }
 .correct {
   border-color: #9cc19a;
@@ -57,8 +74,9 @@
   background: var(--bad-wash);
 }
 .mark {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font: 600 0.7rem/1.9 var(--font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
   white-space: nowrap;
   line-height: 1.9;
 }

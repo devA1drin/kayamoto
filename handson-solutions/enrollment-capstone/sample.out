@@ -1,0 +1,15 @@
+Imported 3 students, skipped 2 (line 4, 6)
+File not found: missing.csv
+Course IT101 added
+Course IT102 added
+Course GE101 added
+Invalid course: PE1
+Enrolled 2026-0001 in IT101
+Enrolled 2026-0001 in IT102
+Already enrolled: 2026-0001 IT101
+Enrolled 2026-0002 in GE101
+No such student: 2026-0009
+Dropped 2026-0001 from IT102
+Abad, Lea (2026-0003) 0 units, PHP 0.00, ref 0x0
+Dela Cruz, Juan (2026-0001) 3 units, PHP 1500.00, ref 0x5DC
+Santos, Maria (2026-0002) 3 units, PHP 1500.00, ref 0x5DC

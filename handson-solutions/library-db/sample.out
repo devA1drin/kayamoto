@@ -1,0 +1,12 @@
+Book #1 added
+Book #2 added
+Member #1 added
+Member #2 added
+Loan #1: Noli Me Tangere to Liza Manalo, due 2026-03-15
+No copies left: Noli Me Tangere
+Loan #2: Florante at Laura to Paolo Tan, due 2026-03-16
+Returned loan #1
+No open loan #1
+Overdue on 2026-03-20: loan #2 Florante at Laura (Paolo Tan), due 2026-03-16
+Cannot delete book #2: it has open loans
+Cannot delete book #1: it has loan history

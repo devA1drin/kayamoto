@@ -1,0 +1,12 @@
+Warning: skipped line 3
+PN001 Ballpen 120 8.50
+BD002 BondPaper 15 245.00
+Added FL003
+Duplicate code FL003
+Invalid item
+Rejected: BD002 would go below 0
+Updated BD002 to 25
+Deleted PN001
+BD002 BondPaper 25 245.00
+FL003 Folder 50 6.00
+Saved 2 items

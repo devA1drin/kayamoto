@@ -6,6 +6,7 @@ import type { SubjectId, TrackId } from "@/content/types";
 import { selectQuestions } from "@/lib/quiz";
 import { newSeed } from "@/lib/rng";
 import { startSession } from "@/lib/session-actions";
+import { useStoredState } from "@/lib/store";
 
 interface Props {
   track: TrackId;
@@ -19,6 +20,7 @@ interface Props {
 /** One-click short practice set: balanced across subjects, untimed. */
 export default function QuickStart({ track, subjects, count, label, className, children }: Props) {
   const router = useRouter();
+  const { settings } = useStoredState();
   const onClick = () => {
     const seed = newSeed();
     const subs = subjects ?? getTrack(track).subjects;
@@ -30,6 +32,7 @@ export default function QuickStart({ track, subjects, count, label, className, c
       questionIds: ids,
       timeLimitSec: null,
       seed,
+      study: settings.studyMode,
     });
     router.push(`/session/${id}`);
   };

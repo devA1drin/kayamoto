@@ -98,3 +98,20 @@ describe("content bank", () => {
     }
   });
 });
+
+describe("per-option 'why wrong' notes", () => {
+  it("only annotate existing wrong choices", async () => {
+    const { whyWrong } = await import("@/content/why-wrong");
+    const { resolveQuestion } = await import("@/lib/bank");
+    for (const [id, notes] of Object.entries(whyWrong)) {
+      const q = resolveQuestion(id);
+      expect(q, id).toBeTruthy();
+      for (const text of Object.keys(notes)) {
+        const idx = q!.choices.indexOf(text);
+        expect(idx, `${id}: "${text}"`).toBeGreaterThanOrEqual(0);
+        expect(idx, `${id}: note on the correct answer`).not.toBe(q!.answer);
+        expect(notes[text].length).toBeGreaterThan(10);
+      }
+    }
+  });
+});

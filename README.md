@@ -41,7 +41,33 @@ There are also:
 
 - **15 subject lessons**, each with rules, tables, worked examples and common traps.
 - **8 generated numerical templates**: percent, discount, arithmetic and geometric sequences, work rate, ratio, simple interest, and missing average. They are off by default, never used in the mock, and not counted above. Every template is checked against an independent formula over 400 seeds.
-- **7 hands-on briefs** for the DICT practical. Each has requirements, sample input and output, a rubric totalling 100 points, and self-checks. The site does not run or grade code. These are self-assessed.
+- **16 DICT hands-on exercises** (`/hands-on`), mapped to the seven coverage areas in the outline the site owner supplied: data manipulation, OOP, file handling, database manipulation, data structures and algorithms, control structures, and number systems. Each area has a warm-up and an exam-level exercise, and there are two six-hour capstones that cover all seven areas. Each spec sheet gives the scenario, requirements, input/output spec, a sample run, edge cases, a rubric tied to sub-skills (totalling 100), self-checks, an outline, hints, and reference solutions in Java and C# behind a reveal control. Database exercises use embedded SQLite. The outline is user-provided and unverified; the 2023 FAQ copy names only data manipulation, file handling and database manipulation. Exercises are self-assessed: the site does not run or grade your code.
+
+## Study mode and tutor
+
+- Short and custom CSE sets default to **Check each answer**. Checking locks the item and shows why the right answer is right; for items with a written per-option note, it also shows why the chosen option is wrong. You can turn this off in the builder (**Exam style**). Full mocks never show feedback before you submit.
+- A small 3D proctor (three.js via `@react-three/fiber` and `@react-three/drei`, built from primitives, no external assets) nods on a correct answer, shakes its head and then explains on a wrong one. It loads lazily on the session page only, falls back to a still drawing without WebGL, and only swaps expressions under `prefers-reduced-motion`. You can hide it; the setting is saved. The explanation is always on the page as text too.
+- **Read aloud** (off by default) uses the browser's speech synthesis and prefers Filipino or Philippine English voices when the device has them.
+
+## Design
+
+The site uses exam-booklet and government-form styling: paper textures made only with CSS, Archivo, Literata and JetBrains Mono through `next/font`, and a colour scheme for each track. CSE Professional is an ink-blue booklet with a seal. Subprofessional uses brick-coloured filing cards with index tabs. DICT uses terminal and blueprint styling.
+
+The layout changes from page to page:
+
+- **Track pages:** a two-page booklet spread for Professional, a tabbed filing drawer for Subprofessional, and a stage diagram with a snippet grid for DICT.
+- **Question bank:** a ledger.
+- **Lessons:** long-read articles with margin notes.
+- **Results:** a score sheet.
+- **Sources:** a citation register with an errata slip.
+- **Hands-on:** spec sheets.
+
+## Hands-on reference solutions
+
+The sources are in `handson-solutions/<id>/` (`Main.java`, `Program.cs`, `sample.in`, `sample.out`, plus optional fixtures and expected files).
+
+1. Run `./scripts-verify.sh` (it needs JDK 21, the .NET 8 SDK, and `sqlite-jdbc` with `slf4j-api` in `/tmp/hs-lib`). It compiles every solution in both languages and diffs the output against the sample.
+2. Run `node scripts/gen-handson.mjs` to regenerate `src/content/handson-solutions.generated.ts`.
 
 ## Full-length CSE mock (`/mock`)
 
@@ -79,7 +105,7 @@ npm run dev          # http://localhost:3000
 | `npm start` | Serve the production build |
 | `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
 | `npm run typecheck` | Generate route types and run `tsc --noEmit` |
-| `npm test` | Vitest: content validation, generators, quiz logic, storage |
+| `npm test` | Vitest: content validation, generators, quiz logic, study mode, storage, hands-on coverage |
 | `npm run test:content` | Only the content and generator checks |
 | `npm run check` | Lint, typecheck and test |
 
@@ -150,7 +176,9 @@ When exam rules change, update `src/content/sources.ts`: the facts, the URLs, an
 - The mock's subject mix and part order are the site's own; CSC does not publish a per-subject distribution. Short practice sets balance subjects round-robin.
 - The bank is finite (183 / 181 items per CSE level), so repeated mocks will reuse items.
 - DICT facts rely on a third-party copy of a 2023 FAQ. The current item count, time limit and scoring were not verified.
-- Hands-on exercises are self-assessed. No code is compiled or run.
+- Hands-on exercises are self-assessed. The site compiles and runs nothing; the reference solutions were verified offline with `scripts-verify.sh`. The hands-on coverage outline is user-provided and unverified.
+- Per-option "why this is wrong" notes exist only for the first verbal (English) and numerical items; other items fall back to the general explanation.
+- The 3D tutor chunk is about 0.9 MB raw / 240 KB gzip. It loads only when a study-mode session shows the tutor.
 - Timed sets use wall-clock time, so the clock keeps running if you close the tab.
 - Progress does not move between browsers or devices except by the JSON download, and there is no import yet.
 - Filing items follow one stated convention. Agencies may use their own records-management rules.

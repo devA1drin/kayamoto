@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Cite from "@/components/Cite";
 import MockStart from "@/components/mock/MockStart";
-import { cseFormat } from "@/content/sources";
+import { cseFormat, LAST_VERIFIED } from "@/content/sources";
 import { getSubject, getTrack } from "@/content/taxonomy";
 import { questionsForTrack } from "@/lib/bank";
 import { MOCK_BLUEPRINT, mockFormat, mockShortfalls, type CseTrack } from "@/lib/quiz";
@@ -18,13 +18,19 @@ const LEVELS: CseTrack[] = ["cse-pro", "cse-sub"];
 export default function MockPage() {
   return (
     <div className="page">
-      <header className="page-head">
+      <header className="form-head">
+        <div className="form-head__control">
+          <span className="control">Form CC-04 · Full mock examination</span>
+          <span className="control">Facts rev. {LAST_VERIFIED}</span>
+        </div>
+        <div className="form-head__body">
         <p className="eyebrow">Practice</p>
         <h1>Full-length CSE mock</h1>
         <p className="lede">
           One sitting, the official number of scored items and the official time limit. Every item is different
           within a mock, and each new mock draws a fresh selection from the bank.
         </p>
+      </div>
       </header>
 
       <section className="section" aria-labelledby="why-h">

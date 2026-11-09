@@ -1,0 +1,12 @@
+book Noli Me Tangere|Jose Rizal|1
+book Florante at Laura|Francisco Balagtas|2
+member Liza Manalo
+member Paolo Tan
+borrow 1 1 2026-03-01
+borrow 2 1 2026-03-02
+borrow 2 2 2026-03-02
+return 1 2026-03-10
+return 1 2026-03-11
+overdue 2026-03-20
+delete-book 2
+delete-book 1

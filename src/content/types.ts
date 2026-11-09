@@ -126,17 +126,67 @@ export interface RubricRow {
   lookFor: string;
 }
 
+export type HandsOnAreaId =
+  | "data-manipulation"
+  | "oop"
+  | "file-handling"
+  | "database"
+  | "dsa"
+  | "control-structures"
+  | "number-system";
+
+export interface HandsOnArea {
+  id: HandsOnAreaId;
+  no: number;
+  title: string;
+  /** Sub-skills as listed in the user-supplied coverage outline (DSA breakdown is ours). */
+  subSkills: string[];
+  /** True if the 2023 FAQ copy names this area for the hands-on stage. */
+  inFaq2023: boolean;
+  subSkillsOurs?: boolean;
+  summary: string;
+}
+
+export type HandsOnDifficulty = "warm-up" | "exam-level" | "capstone";
+
+export interface HandsOnRubricRow extends RubricRow {
+  /** Sub-skills this row assesses, in "area:Sub-skill" form. */
+  skills: string[];
+}
+
 export interface HandsOnTask {
   id: string;
   title: string;
-  focus: string[];
-  suggestedMinutes: number;
-  level: "warm-up" | "core" | "capstone";
-  brief: string;
+  /** Primary coverage area; null for capstones that span every area. */
+  area: HandsOnAreaId | null;
+  /** Sub-skills exercised by the reference solution, per area. */
+  covers: Partial<Record<HandsOnAreaId, string[]>>;
+  difficulty: HandsOnDifficulty;
+  minutes: number;
+  scenario: string;
   requirements: string[];
+  inputSpec: string[];
+  outputSpec: string[];
+  edgeCases: string[];
+  rubric: HandsOnRubricRow[];
+  selfChecks: string[];
+  outline: string[];
+  hints: string[];
+  database?: { engine: string; notes: string[] };
+  notes?: string[];
+}
+
+export interface HandsOnFile {
+  name: string;
+  content: string;
+}
+
+export interface HandsOnSolution {
+  java: string;
+  csharp: string;
   sampleInput: string;
   sampleOutput: string;
-  rubric: RubricRow[];
-  selfChecks: string[];
-  notes: string[];
+  fixtures: HandsOnFile[];
+  expectedFiles: HandsOnFile[];
+  schema?: string;
 }

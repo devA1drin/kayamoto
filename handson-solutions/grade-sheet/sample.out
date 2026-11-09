@@ -1,0 +1,7 @@
+NAME      AVERAGE  REMARK
+Abad        85.00  Passed
+Reyes       85.00  Passed
+Cruz        72.33  Failed
+Class average: 80.78
+Passed: 2 of 3
+Found: Cruz 72.33 rank 3

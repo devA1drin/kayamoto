@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import BankBrowser from "@/components/bank/BankBrowser";
+import FormHead from "@/components/FormHead";
 import { questionBank } from "@/lib/bank";
 
 export const metadata: Metadata = {
@@ -11,14 +12,13 @@ export const metadata: Metadata = {
 export default function BankPage() {
   return (
     <div className="page">
-      <header className="page-head">
-        <p className="eyebrow">Practice</p>
-        <h1>Question bank</h1>
-        <p className="lede">
-          All {questionBank.length} hand-written practice items. Filter by track or subject, search the text, and
-          open an item to see its answer and explanation. Generated numerical drills are not listed here.
-        </p>
-      </header>
+      <FormHead
+        form="07"
+        section="Question bank ledger"
+        eyebrow="Practice"
+        title="Question bank"
+        lede={`All ${questionBank.length} hand-written practice items, one line each. Filter by track or subject, search the text, and open a line to see its answer and explanation. Generated numerical drills are not listed here.`}
+      />
       <Suspense fallback={<p className="muted">Loading the bank…</p>}>
         <BankBrowser />
       </Suspense>

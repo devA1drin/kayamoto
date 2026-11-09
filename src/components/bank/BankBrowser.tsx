@@ -159,46 +159,60 @@ export default function BankBrowser() {
       {results.length === 0 ? (
         <p className="muted">No items match. Try fewer words or a different subject.</p>
       ) : (
-        <ul className="ruled-list">
-          {results.slice(0, limit).map((q) => {
-            const marked = bookmarks.includes(q.id);
-            return (
-              <li key={q.id} className={styles.item}>
-                <details className={styles.details}>
-                  <summary className={styles.summary}>
-                    <span className={styles.sumMeta}>
-                      <span className="tag">{getSubject(q.subject).short}</span>
-                      <span className="small muted">{skillLabel(q.subject, q.skill)}</span>
-                      <span className="small muted">· {q.difficulty}</span>
-                      <span className="small muted num">· {q.id}</span>
-                    </span>
-                    <span className={styles.sumPrompt} lang={q.lang === "fil" ? "fil" : undefined}>
-                      {q.prompt.split("\n")[0]}
-                    </span>
-                  </summary>
-                  <div className={styles.open}>
-                    <QuestionBody q={q} />
-                    <ChoiceReview q={q} order={displayOrder(q)} />
-                    <Explanation q={q} />
-                    <div className="row small muted">
-                      Applies to:{" "}
-                      {getSubject(q.subject).tracks.map((t) => getTrack(t).name).join(", ")}
+        <div className={styles.ledgerWrap}>
+          <div className={styles.ledgerHead} aria-hidden="true">
+            <span>Ln</span>
+            <span>Item</span>
+            <span>Subj.</span>
+            <span>Skill</span>
+            <span>Lvl</span>
+            <span>Prompt (open a line for answer and explanation)</span>
+            <span>Mark</span>
+          </div>
+          <ol className={styles.ledger}>
+            {results.slice(0, limit).map((q, i) => {
+              const marked = bookmarks.includes(q.id);
+              return (
+                <li key={q.id} className={styles.item} data-marked={marked || undefined}>
+                  <span className={styles.ln} aria-hidden="true">
+                    {String(i + 1).padStart(3, "0")}
+                  </span>
+                  <details className={styles.details}>
+                    <summary className={styles.summary}>
+                      <span className={styles.cId}>{q.id}</span>
+                      <span className={styles.cSubj}>{getSubject(q.subject).short}</span>
+                      <span className={styles.cSkill}>{skillLabel(q.subject, q.skill)}</span>
+                      <span className={styles.cLvl} data-level={q.difficulty}>
+                        <span className="visually-hidden">Difficulty: </span>
+                        {q.difficulty === "easy" ? "E" : q.difficulty === "medium" ? "M" : "H"}
+                      </span>
+                      <span className={styles.sumPrompt} lang={q.lang === "fil" ? "fil" : undefined}>
+                        {q.prompt.split("\n")[0]}
+                      </span>
+                    </summary>
+                    <div className={styles.open}>
+                      <QuestionBody q={q} />
+                      <ChoiceReview q={q} order={displayOrder(q)} />
+                      <Explanation q={q} />
+                      <div className="row small muted">
+                        Applies to: {getSubject(q.subject).tracks.map((t) => getTrack(t).name).join(", ")}
+                      </div>
                     </div>
-                  </div>
-                </details>
-                <button
-                  type="button"
-                  className="btn btn--quiet btn--small"
-                  aria-pressed={marked}
-                  aria-label={`${marked ? "Remove bookmark from" : "Bookmark"} item ${q.id}`}
-                  onClick={() => updateState((st) => toggleBookmark(st, q.id))}
-                >
-                  {marked ? "Bookmarked" : "Bookmark"}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                  </details>
+                  <button
+                    type="button"
+                    className={styles.mark}
+                    aria-pressed={marked}
+                    aria-label={`${marked ? "Remove bookmark from" : "Bookmark"} item ${q.id}`}
+                    onClick={() => updateState((st) => toggleBookmark(st, q.id))}
+                  >
+                    {marked ? "Marked" : "Mark"}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       )}
       {results.length > limit ? (
         <button type="button" className="btn btn--quiet" onClick={() => setLimit((l) => l + PAGE)}>

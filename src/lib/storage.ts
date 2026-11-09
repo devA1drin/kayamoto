@@ -17,9 +17,48 @@ export interface StoredState {
   bookmarks: string[];
   /** Hands-on task id → indices of self-check items the user ticked. */
   handsOn: Record<string, number[]>;
+  /** Display preferences. Older saves have none; defaults apply. */
+  settings: Settings;
 }
 
-export const emptyState = (): StoredState => ({ version: 1, sessions: [], bookmarks: [], handsOn: {} });
+export interface Settings {
+  /** Show the 3D tutor beside study-mode feedback. */
+  tutor: boolean;
+  /** Read explanations aloud with the browser's speech synthesis. Off by default. */
+  readAloud: boolean;
+  /** Default new short and custom sets to instant-feedback study mode. */
+  studyMode: boolean;
+  /** Language shown first for hands-on reference solutions. */
+  codeLang: CodeLang;
+}
+
+export type CodeLang = "java" | "csharp";
+
+export const defaultSettings = (): Settings => ({ tutor: true, readAloud: false, studyMode: true, codeLang: "java" });
+
+export const emptyState = (): StoredState => ({
+  version: 1,
+  sessions: [],
+  bookmarks: [],
+  handsOn: {},
+  settings: defaultSettings(),
+});
+
+function sanitizeSettings(raw: unknown): Settings {
+  const d = defaultSettings();
+  if (!raw || typeof raw !== "object") return d;
+  const r = raw as Record<string, unknown>;
+  return {
+    tutor: typeof r.tutor === "boolean" ? r.tutor : d.tutor,
+    readAloud: typeof r.readAloud === "boolean" ? r.readAloud : d.readAloud,
+    studyMode: typeof r.studyMode === "boolean" ? r.studyMode : d.studyMode,
+    codeLang: r.codeLang === "java" || r.codeLang === "csharp" ? r.codeLang : d.codeLang,
+  };
+}
+
+export function updateSettings(state: StoredState, patch: Partial<Settings>): StoredState {
+  return { ...state, settings: { ...state.settings, ...patch } };
+}
 
 export interface KeyValueStore {
   getItem(key: string): string | null;
@@ -74,6 +113,13 @@ function sanitizeSession(raw: unknown): Session | null {
     submittedAt: isNum(s.submittedAt) ? s.submittedAt : null,
     seed: isNum(s.seed) ? s.seed : 0,
     ...(s.kind === "mock" ? { kind: "mock" as const } : {}),
+    ...(s.mode === "study" && s.kind !== "mock"
+      ? {
+          mode: "study" as const,
+          // A check only counts if there is an answer to lock.
+          checked: ids.map((_, i) => Array.isArray(s.checked) && s.checked[i] === true && cleanAnswers[i] !== null),
+        }
+      : {}),
   };
 }
 
@@ -107,7 +153,7 @@ export function parseState(raw: string | null): StoredState {
       if (Array.isArray(v)) handsOn[k] = [...new Set(v.filter((x): x is number => isNum(x) && x >= 0))];
     }
   }
-  return { version: 1, sessions: uniqueSessions, bookmarks, handsOn };
+  return { version: 1, sessions: uniqueSessions, bookmarks, handsOn, settings: sanitizeSettings(d.settings) };
 }
 
 /** Keep every open session plus the most recent submitted ones. */

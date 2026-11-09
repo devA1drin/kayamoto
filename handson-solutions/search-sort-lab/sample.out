@@ -1,0 +1,5 @@
+Ignored: x
+Sorted: 3 7 19 25 42 61 88
+25: index 3 (binary probes 1, linear checks 4)
+50: not found (binary probes 3, linear checks 7)
+3: index 0 (binary probes 3, linear checks 1)

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { cseFormat, dictFacts, LAST_VERIFIED, sources } from "@/content/sources";
+import FormHead from "@/components/FormHead";
 import { formatIsoDate } from "@/lib/format";
+import styles from "./sources.module.css";
 
 export const metadata: Metadata = {
   title: "Sources and exam formats",
@@ -8,22 +10,28 @@ export const metadata: Metadata = {
 };
 
 const KIND = {
-  official: { text: "Official", cls: "tag--teal" },
-  "secondary-copy": { text: "Third-party copy", cls: "tag--ochre" },
-  "user-provided": { text: "Unverified", cls: "" },
+  official: { text: "Official" },
+  "secondary-copy": { text: "Third-party copy" },
+  "user-provided": { text: "Unverified" },
 } as const;
+
+const refNo = (id: string) => `S-${String(sources.findIndex((x) => x.id === id) + 1).padStart(2, "0")}`;
 
 export default function SourcesPage() {
   return (
-    <div className="page">
-      <header className="page-head">
-        <p className="eyebrow">Reference</p>
-        <h1>Sources and exam formats</h1>
-        <p className="lede">
-          Facts on this site were last checked on {formatIsoDate(LAST_VERIFIED)}. Rules change between
-          examination rounds — read the current announcement from CSC or DICT before exam day.
+    <div className={`page ${styles.page}`}>
+      <FormHead
+        form="09"
+        section="Citation register"
+        eyebrow="Reference"
+        title="Sources and exam formats"
+        lede={`Facts on this site were last checked on ${formatIsoDate(LAST_VERIFIED)}. Rules change between examination rounds — read the current announcement from CSC or DICT before exam day.`}
+      >
+        <p className={styles.regKey}>
+          {sources.length} documents registered · {sources.filter((x) => x.kind === "official").length} official ·{" "}
+          {sources.filter((x) => x.kind !== "official").length} copy or unverified
         </p>
-      </header>
+      </FormHead>
 
       <section className="section" aria-labelledby="cse-h">
         <div className="section-head">
@@ -87,19 +95,18 @@ export default function SourcesPage() {
         </p>
       </section>
 
-      <section className="section" aria-labelledby="corr-h">
-        <div className="section-head">
-          <h2 id="corr-h">Common claims, corrected</h2>
-        </div>
-        <div className="table-wrap">
-          <table className="data-table">
-            <thead>
-              <tr>
-                <th scope="col">Often heard</th>
-                <th scope="col">What the sources say</th>
-              </tr>
-            </thead>
-            <tbody>
+      <section className={styles.errata} aria-labelledby="corr-h">
+        <h2 id="corr-h" className={styles.errataTitle}>
+          Errata — common claims, corrected
+        </h2>
+        <table className={styles.errataTable}>
+          <thead>
+            <tr>
+              <th scope="col">For</th>
+              <th scope="col">Read</th>
+            </tr>
+          </thead>
+          <tbody>
               <tr>
                 <td>“Both CSE levels have 170 items.”</td>
                 <td>Professional has 170 (150 scored + 20 EDQ); Subprofessional has 165 (145 scored + 20 EDQ).</td>
@@ -120,37 +127,51 @@ export default function SourcesPage() {
                 <td>It is not in the 2023 coverage list we could read. It is offered here as supplementary study.</td>
               </tr>
             </tbody>
-          </table>
-        </div>
+        </table>
       </section>
 
-      <section className="section" aria-labelledby="list-h">
-        <div className="section-head">
-          <h2 id="list-h">Documents</h2>
+      <section className={styles.register} aria-labelledby="list-h">
+        <div className={styles.registerBar}>
+          <h2 id="list-h">Register of documents</h2>
+          <span className="control">Ref · kind · document · dated · checked</span>
         </div>
-        <ul className="ruled-list">
+        <ol className={styles.regList}>
           {sources.map((s) => (
-            <li key={s.id} id={s.id} className="stack-sm" style={{ scrollMarginTop: 80 }}>
-              <div className="row">
-                <span className={`tag ${KIND[s.kind].cls}`}>{KIND[s.kind].text}</span>
-                <span className="small muted">
-                  {s.publisher} · document date: {s.documentDate} · checked {formatIsoDate(s.lastChecked)}
-                </span>
+            <li key={s.id} id={s.id} className={styles.regRow} data-kind={s.kind}>
+              <span className={styles.regRef}>{refNo(s.id)}</span>
+              <div className={styles.regMain}>
+                <p className={styles.regTitle}>
+                  {s.url ? (
+                    <a href={s.url} target="_blank" rel="noopener noreferrer">
+                      {s.title}
+                      <span className="visually-hidden"> (opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    s.title
+                  )}
+                </p>
+                <p className={styles.regPub}>{s.publisher}</p>
+                <p className={styles.regNote}>{s.note}</p>
               </div>
-              <p style={{ fontWeight: 600 }}>
-                {s.url ? (
-                  <a href={s.url} target="_blank" rel="noopener noreferrer">
-                    {s.title}
-                    <span className="visually-hidden"> (opens in a new tab)</span>
-                  </a>
-                ) : (
-                  s.title
-                )}
-              </p>
-              <p className="small muted">{s.note}</p>
+              <dl className={styles.regMeta}>
+                <div>
+                  <dt>Kind</dt>
+                  <dd>
+                    <span className={styles.kind}>{KIND[s.kind].text}</span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Dated</dt>
+                  <dd>{s.documentDate}</dd>
+                </div>
+                <div>
+                  <dt>Checked</dt>
+                  <dd>{formatIsoDate(s.lastChecked)}</dd>
+                </div>
+              </dl>
             </li>
           ))}
-        </ul>
+        </ol>
       </section>
     </div>
   );

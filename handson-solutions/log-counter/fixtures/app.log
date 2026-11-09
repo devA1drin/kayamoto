@@ -1,0 +1,6 @@
+2026-03-01 INFO started
+2026-03-01 WARN disk 85% full
+bad line
+2026-03-02 ERROR cannot open file
+2026-03-02 INFO stopped
+2026-3-2 INFO wrong date

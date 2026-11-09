@@ -1,0 +1,9 @@
+add Ana Reyes|09171234567|Quezon City
+add Ben Cruz|09181112222|Cebu City
+add Bad Number|12345|Iloilo
+add Copy|09171234567|Pasig
+list
+update 2 city=Davao City
+delete 1
+delete 9
+list

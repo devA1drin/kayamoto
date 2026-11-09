@@ -7,11 +7,16 @@ import { getSubject, skillLabel } from "@/content/taxonomy";
 import { resolveQuestion } from "@/lib/bank";
 import { formatClock, plural } from "@/lib/format";
 import { isGeneratedId } from "@/lib/generators";
+import Tutor from "@/components/tutor/Tutor";
 import {
+  checkAnswer,
+  checkedCount,
   clearAllAnswers,
   clearAnswer,
   goTo,
   isExpired,
+  isLocked,
+  isStudyMode,
   scoreSession,
   selectAnswer,
   submitSession,
@@ -21,6 +26,7 @@ import {
 } from "@/lib/quiz";
 import { toggleBookmark } from "@/lib/storage";
 import { updateState } from "@/lib/store";
+import { verdictFor } from "./feedback";
 import type { SessionUpdater } from "./SessionView";
 import styles from "./session.module.css";
 
@@ -47,6 +53,11 @@ export default function Runner({
   const score = scoreSession(session);
   const remaining = timeRemaining(session, now);
   const timed = remaining !== null;
+  const study = isStudyMode(session);
+  const locked = isLocked(session, i);
+  const letterOf = (orig: number) => LETTERS[order.indexOf(orig)];
+  const verdict = locked && picked !== null ? verdictFor(q, picked, letterOf) : null;
+  const check = () => update((s) => checkAnswer(s, s.current));
 
   const submit = () => update((s) => submitSession(s, Date.now()));
 
@@ -75,13 +86,17 @@ export default function Runner({
     const pos = letter >= 0 ? letter : digit < order.length ? digit : -1;
     if (pos >= 0) {
       e.preventDefault();
-      choose(order[pos]);
+      if (!locked) choose(order[pos]);
     } else if (key === "n") {
       move(i + 1);
     } else if (key === "p") {
       move(i - 1);
     } else if (key === "f") {
       update((s) => toggleFlag(s, s.current));
+    } else if (key === "enter" && study && el?.tagName !== "BUTTON" && el?.tagName !== "A") {
+      // Enter, not C: C already chooses option C.
+      e.preventDefault();
+      check();
     }
   });
   useEffect(() => {
@@ -91,17 +106,20 @@ export default function Runner({
   }, []);
 
   const lowTime = timed && remaining! <= 60;
+  const theme = session.track === "mixed" ? undefined : session.track;
 
   return (
-    <div className={`page page--wide ${styles.runner}`}>
+    <div className={styles.runner} data-track={theme}>
       <header className={styles.bar}>
         <div className={styles.barTitle}>
-          <p className="eyebrow">{session.kind === "mock" ? "Full-length mock" : "Practice set"}</p>
+          <p className="control">
+            {session.kind === "mock" ? "Full-length mock · exam conditions" : study ? "Study set · instant feedback" : "Practice set · exam style"}
+          </p>
           <p className={styles.label}>{session.label}</p>
         </div>
         <div className={styles.barStats}>
-          <span className="small num">
-            {score.answered}/{total} answered
+          <span className={`small num ${styles.answered}`}>
+            {score.answered}/{total} answered{study ? ` · ${checkedCount(session)} checked` : ""}
           </span>
           {timed ? (
             <span
@@ -123,9 +141,13 @@ export default function Runner({
       <div className={styles.grid}>
         <section className={styles.item} aria-labelledby="q-prompt">
           <div className={styles.itemHead}>
-            <p className="eyebrow num">
-              Item {i + 1} of {total}
-            </p>
+            <span className={styles.itemNo}>
+              <span className="visually-hidden">Item </span>
+              <span className="num">{i + 1}</span>
+              <span className={styles.itemOf}>
+                <span className="visually-hidden"> </span>of {total}
+              </span>
+            </span>
             <div className="row">
               <span className="tag">{getSubject(q.subject).short}</span>
               <span className="tag">{skillLabel(q.subject, q.skill)}</span>
@@ -135,26 +157,85 @@ export default function Runner({
 
           <QuestionBody q={q} headingId="q-prompt" />
 
-          <fieldset className={styles.choiceSet}>
-            <legend className="visually-hidden">Choices for item {i + 1}</legend>
+          <fieldset className={styles.choiceSet} disabled={locked}>
+            <legend className="visually-hidden">
+              Choices for item {i + 1}
+              {locked ? " (checked, locked)" : ""}
+            </legend>
             {order.map((orig, pos) => {
               const checked = picked === orig;
+              const isRight = locked && orig === q.answer;
+              const isWrongPick = locked && checked && orig !== q.answer;
               return (
-                <label key={`${q.id}-${orig}`} className={`${styles.choiceOpt} ${checked ? styles.choiceOn : ""}`}>
+                <label
+                  key={`${q.id}-${orig}`}
+                  className={`${styles.choiceOpt} ${checked ? styles.choiceOn : ""} ${isRight ? styles.choiceRight : ""} ${isWrongPick ? styles.choiceWrong : ""}`}
+                >
                   <input
                     type="radio"
                     name={`choice-${q.id}`}
                     checked={checked}
                     onChange={() => choose(orig)}
+                    className="visually-hidden"
                   />
-                  <span className={styles.choiceLetter} aria-hidden="true">
+                  <span className={styles.bubble} aria-hidden="true">
                     {LETTERS[pos]}
                   </span>
                   <span lang={q.lang === "fil" ? "fil" : undefined}>{q.choices[orig]}</span>
+                  {isRight ? <span className={styles.markRight}>Correct answer</span> : null}
+                  {isWrongPick ? <span className={styles.markWrong}>Your answer</span> : null}
                 </label>
               );
             })}
           </fieldset>
+
+          <p className="visually-hidden" aria-live="polite">
+            {verdict ? verdict.announce : ""}
+          </p>
+
+          {study ? (
+            locked && verdict ? (
+              <div className={`${styles.feedback} ${verdict.correct ? styles.fbRight : styles.fbWrong}`}>
+                <p className={styles.fbVerdict}>
+                  <span className={styles.fbStamp}>{verdict.correct ? "Correct" : "Incorrect"}</span>
+                  <span>{verdict.announce}</span>
+                </p>
+                {verdict.note ? (
+                  <p>
+                    <strong>Why your answer is wrong: </strong>
+                    {verdict.note}
+                  </p>
+                ) : null}
+                <p lang={q.lang === "fil" ? "fil" : undefined}>
+                  <strong>{verdict.correct ? "Why: " : "Why the answer is right: "}</strong>
+                  {q.explanation}
+                </p>
+              </div>
+            ) : (
+              <div className={styles.checkRow}>
+                <button type="button" className="btn" disabled={picked === null} onClick={check}>
+                  Check answer
+                </button>
+                <span className="small muted">Checking locks this item.</span>
+              </div>
+            )
+          ) : null}
+
+          {study ? (
+            <Tutor
+              track={session.track}
+              line={
+                verdict
+                  ? {
+                      key: `${session.id}:${q.id}`,
+                      mood: verdict.correct ? "correct" : "wrong",
+                      say: verdict.say,
+                      lang: q.lang,
+                    }
+                  : null
+              }
+            />
+          ) : null}
 
           <div className={styles.itemTools}>
             <button
@@ -176,7 +257,7 @@ export default function Runner({
             <button
               type="button"
               className="btn btn--quiet btn--small"
-              disabled={picked === null}
+              disabled={picked === null || locked}
               onClick={() => update((s) => clearAnswer(s, s.current))}
             >
               Clear answer
@@ -198,23 +279,32 @@ export default function Runner({
             )}
           </div>
           <p className="small muted">
-            Keys: <kbd>A</kbd>–<kbd>D</kbd> or <kbd>1</kbd>–<kbd>4</kbd> choose · <kbd>N</kbd> next ·{" "}
-            <kbd>P</kbd> previous · <kbd>F</kbd> flag
+            Keys: <kbd>A</kbd>–<kbd>D</kbd> or <kbd>1</kbd>–<kbd>4</kbd> choose
+            {study ? (
+              <>
+                {" "}
+                · <kbd>Enter</kbd> check
+              </>
+            ) : null}{" "}
+            · <kbd>N</kbd> next · <kbd>P</kbd> previous · <kbd>F</kbd> flag
           </p>
         </section>
 
         <nav className={styles.navigator} aria-label="Items in this set">
-          <p className="eyebrow">Items</p>
+          <p className={styles.sheetHead}>Answer sheet</p>
           <ol className={styles.navGrid}>
             {session.questionIds.map((id, idx) => {
               const answered = session.answers[idx] !== null;
               const fl = session.flagged[idx];
-              const desc = [answered ? "answered" : "not answered", fl ? "flagged" : ""].filter(Boolean).join(", ");
+              const chk = isLocked(session, idx);
+              const desc = [answered ? "answered" : "not answered", chk ? "checked" : "", fl ? "flagged" : ""]
+                .filter(Boolean)
+                .join(", ");
               return (
                 <li key={id}>
                   <button
                     type="button"
-                    className={`${styles.navBtn} ${answered ? styles.navDone : ""} ${fl ? styles.navFlag : ""} ${idx === i ? styles.navCur : ""}`}
+                    className={`${styles.navBtn} ${answered ? styles.navDone : ""} ${chk ? styles.navChecked : ""} ${fl ? styles.navFlag : ""} ${idx === i ? styles.navCur : ""}`}
                     aria-current={idx === i ? "step" : undefined}
                     aria-label={`Item ${idx + 1}, ${desc}`}
                     onClick={() => move(idx)}
@@ -229,6 +319,11 @@ export default function Runner({
             <li>
               <span className={`${styles.swatch} ${styles.navDone}`} /> Answered
             </li>
+            {study ? (
+              <li>
+                <span className={`${styles.swatch} ${styles.navDone} ${styles.navChecked}`} /> Checked
+              </li>
+            ) : null}
             <li>
               <span className={`${styles.swatch} ${styles.navFlag}`} /> Flagged
             </li>
@@ -272,8 +367,8 @@ export default function Runner({
           update((s) => clearAllAnswers(s));
         }}
       >
-        This removes your {plural(score.answered, "answer")} and all flags in this set. The items and the timer
-        stay as they are.
+        This removes your {plural(score.answered, "answer")} and all flags in this set
+        {study ? ", except answers you have already checked" : ""}. The items and the timer stay as they are.
       </ConfirmDialog>
     </div>
   );

@@ -1,0 +1,7 @@
+Skipped: triangle 3
+Skipped: circle -1
+Circle(r=2.00) area=12.57
+Rectangle(3.00 x 4.00) area=12.00
+Square(5.00) area=25.00
+Total area: 49.57
+Largest: Square(5.00)

@@ -29,142 +29,167 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
   const total = questionsForSubject(subject.id).length;
   const isFil = subject.id === "verbal-fil";
 
+  const theme = subject.tracks.includes("dict")
+    ? "dict"
+    : subject.tracks.length === 1
+      ? subject.tracks[0]
+      : undefined;
+  const label = isFil ? { ex: "Halimbawang may paliwanag", ans: "Sagot", traps: "Iwasan", note: "Tala" } : { ex: "Worked examples", ans: "Answer", traps: "Common traps", note: "Note" };
+
   return (
-    <div className={`page ${styles.layout}`}>
-      <article className={styles.article} lang={isFil ? "fil" : undefined}>
-        <header className="page-head">
-          <p className="eyebrow">
-            Notes ·{" "}
-            {subject.tracks.map((t, i) => (
-              <span key={t}>
-                {i > 0 ? ", " : ""}
-                <Link href={`/tracks/${getTrack(t).slug}`}>{getTrack(t).name}</Link>
-              </span>
-            ))}
-          </p>
-          <h1>{subject.title}</h1>
-          {lesson ? <p className="lede">{lesson.summary}</p> : null}
-          <div className="row">
-            <BasisTag basis={subject.coverageBasis} />
-            <span className="small muted">Scope: {subject.scope}</span>
-          </div>
-        </header>
+    <div className={styles.layout} data-track={theme}>
+      <header className={styles.head}>
+        <p className="control">
+          Study notes · {subject.short} ·{" "}
+          {subject.tracks.map((t, i) => (
+            <span key={t}>
+              {i > 0 ? " / " : ""}
+              <Link href={`/tracks/${getTrack(t).slug}`}>{getTrack(t).short}</Link>
+            </span>
+          ))}
+        </p>
+        <h1 className={styles.title}>{subject.title}</h1>
+        {lesson ? <p className={styles.dek}>{lesson.summary}</p> : null}
+        <div className="row">
+          <BasisTag basis={subject.coverageBasis} />
+          <span className="small muted">Scope: {subject.scope}</span>
+        </div>
+      </header>
 
-        {lesson ? (
-          <div className={styles.sections}>
-            {lesson.sections.map((sec) => (
-              <section key={sec.heading} className={styles.section}>
-                <h2>{sec.heading}</h2>
-                {sec.paragraphs?.map((p) => (
-                  <p key={p.slice(0, 40)}>{p}</p>
-                ))}
-                {sec.table ? (
-                  <div className="table-wrap">
-                    <table className="data-table">
-                      <thead>
-                        <tr>
-                          {sec.table.head.map((h) => (
-                            <th key={h} scope="col">
-                              {h}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {sec.table.rows.map((r) => (
-                          <tr key={r.join("|")}>
-                            {r.map((c, i) => (
-                              <td key={i}>{c}</td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : null}
-                {sec.points ? (
-                  <ul className={styles.points}>
-                    {sec.points.map((p) => (
-                      <li key={p}>{p}</li>
+      <div className={styles.body}>
+        <article className={styles.article} lang={isFil ? "fil" : undefined}>
+          {lesson ? (
+            <>
+              {lesson.sections.map((sec, n) => (
+                <section key={sec.heading} className={styles.section}>
+                  <div className={styles.secMain}>
+                    <h2>
+                      <span className="sec-no">§{n + 1}</span> {sec.heading}
+                    </h2>
+                    {sec.paragraphs?.map((p) => (
+                      <p key={p.slice(0, 40)}>{p}</p>
                     ))}
-                  </ul>
-                ) : null}
-              </section>
-            ))}
-
-            {lesson.examples.length ? (
-              <section className={styles.section}>
-                <h2>{isFil ? "Halimbawang may paliwanag" : "Worked examples"}</h2>
-                <div className="stack">
-                  {lesson.examples.map((ex) => (
-                    <div key={ex.problem} className={styles.example}>
-                      <p className={styles.exProblem}>{ex.problem}</p>
-                      <ol className={styles.steps}>
-                        {ex.steps.map((s) => (
-                          <li key={s}>{s}</li>
+                    {sec.table ? (
+                      <div className="table-wrap">
+                        <table className="data-table">
+                          <thead>
+                            <tr>
+                              {sec.table.head.map((h) => (
+                                <th key={h} scope="col">
+                                  {h}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {sec.table.rows.map((r) => (
+                              <tr key={r.join("|")}>
+                                {r.map((c, i) => (
+                                  <td key={i}>{c}</td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : null}
+                  </div>
+                  {sec.points ? (
+                    <aside className={styles.margin} aria-label={`${label.note}: ${sec.heading}`}>
+                      <p className={styles.marginLabel}>{label.note}</p>
+                      <ul>
+                        {sec.points.map((p) => (
+                          <li key={p}>{p}</li>
                         ))}
-                      </ol>
-                      <p className={styles.exAnswer}>
-                        <span className="eyebrow">{isFil ? "Sagot" : "Answer"}</span> {ex.answer}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            ) : null}
-
-            {lesson.pitfalls.length ? (
-              <section className={styles.section}>
-                <h2>{isFil ? "Iwasan" : "Common traps"}</h2>
-                <ul className={styles.points}>
-                  {lesson.pitfalls.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
-                </ul>
-              </section>
-            ) : null}
-          </div>
-        ) : (
-          <p className="muted">Notes for this subject have not been written yet.</p>
-        )}
-        <div style={{ marginTop: "var(--space-6)" }}>
-          <Cite ids={subject.sourceIds} prefix="Coverage source" />
-        </div>
-      </article>
-
-      <aside className={styles.aside} aria-label="Practice this subject">
-        <div className={styles.asideInner}>
-          <p className="eyebrow">Practise this subject</p>
-          <p className="small muted num">{total} items in the bank</p>
-          <table className={`data-table ${styles.skillTable}`}>
-            <tbody>
-              {subject.skills.map((sk) => (
-                <tr key={sk.id}>
-                  <td>{sk.label}</td>
-                  <td className="num">{skillCounts[sk.id] ?? 0}</td>
-                </tr>
+                      </ul>
+                    </aside>
+                  ) : null}
+                </section>
               ))}
-            </tbody>
-          </table>
-          <div className="stack-sm">
-            {subject.tracks.map((t) => (
-              <QuickStart
-                key={t}
-                track={t}
-                subjects={[subject.id]}
-                count={10}
-                label={`${subject.short} · ${getTrack(t).short}`}
-                className="btn btn--small"
-              >
-                {subject.tracks.length > 1 ? `10 items · ${getTrack(t).short}` : "Start 10 items"}
-              </QuickStart>
-            ))}
-            <Link className="btn btn--quiet btn--small" href={`/bank?subject=${subject.id}`}>
-              Browse these items
-            </Link>
+
+              {lesson.examples.length ? (
+                <section className={styles.section}>
+                  <div className={styles.secMain}>
+                    <h2>
+                      <span className="sec-no">§{lesson.sections.length + 1}</span> {label.ex}
+                    </h2>
+                    {lesson.examples.map((ex, k) => (
+                      <div key={ex.problem} className={styles.example}>
+                        <p className={styles.exNo}>
+                          {isFil ? "Halimbawa" : "Example"} {k + 1}
+                        </p>
+                        <p className={styles.exProblem}>{ex.problem}</p>
+                        <ol className={styles.steps}>
+                          {ex.steps.map((s) => (
+                            <li key={s}>{s}</li>
+                          ))}
+                        </ol>
+                        <p className={styles.exAnswer}>
+                          <span className="eyebrow">{label.ans}</span> {ex.answer}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              ) : null}
+
+              {lesson.pitfalls.length ? (
+                <section className={styles.section}>
+                  <div className={styles.secMain}>
+                    <h2>
+                      <span className="sec-no">!</span> {label.traps}
+                    </h2>
+                    <ul className={styles.traps}>
+                      {lesson.pitfalls.map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </section>
+              ) : null}
+            </>
+          ) : (
+            <p className="muted">Notes for this subject have not been written yet.</p>
+          )}
+          <div className={styles.cite}>
+            <Cite ids={subject.sourceIds} prefix="Coverage source" />
           </div>
-        </div>
-      </aside>
+        </article>
+
+        <aside className={styles.rail} aria-label="Practise this subject">
+          <div className={styles.railInner}>
+            <p className="eyebrow">Practise this subject</p>
+            <p className="small muted num">{total} items in the bank</p>
+            <table className={styles.skillTable}>
+              <tbody>
+                {subject.skills.map((sk) => (
+                  <tr key={sk.id}>
+                    <td>{sk.label}</td>
+                    <td className="num">{skillCounts[sk.id] ?? 0}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <div className="stack-sm">
+              {subject.tracks.map((t) => (
+                <QuickStart
+                  key={t}
+                  track={t}
+                  subjects={[subject.id]}
+                  count={10}
+                  label={`${subject.short} · ${getTrack(t).short}`}
+                  className="btn btn--small"
+                >
+                  {subject.tracks.length > 1 ? `10 items · ${getTrack(t).short}` : "Start 10 items"}
+                </QuickStart>
+              ))}
+              <Link className="btn btn--quiet btn--small" href={`/bank?subject=${subject.id}`}>
+                Browse these items
+              </Link>
+            </div>
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }

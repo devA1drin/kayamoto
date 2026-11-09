@@ -3,9 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import HandsOnChecklist from "@/components/HandsOnChecklist";
-import { handsOnById, handsOnTasks } from "@/content/handson";
+import SolutionReveal from "@/components/handson/SolutionReveal";
+import styles from "@/components/handson/handson.module.css";
+import { DIFFICULTY_LABEL, handsOnAreaById, handsOnAreas, handsOnById, handsOnTasks, LANGUAGE_NOTE, specNo } from "@/content/handson";
+import { handsOnSolutions } from "@/content/handson-solutions.generated";
+import type { HandsOnAreaId } from "@/content/types";
 import { formatMinutes } from "@/lib/format";
-import styles from "../handson.module.css";
 
 export function generateStaticParams() {
   return handsOnTasks.map((t) => ({ id: t.id }));
@@ -14,129 +17,323 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/hands-on/[id]">): Promise<Metadata> {
   const { id } = await params;
   const t = handsOnById(id);
-  return t ? { title: t.title, description: t.brief } : {};
+  return t ? { title: `${t.title} · hands-on spec`, description: t.scenario } : {};
+}
+
+function Block({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className={styles.block}>
+      <span className={styles.blockLabel}>{title}</span>
+      {children}
+    </div>
+  );
 }
 
 async function HandsOnDetailContent({ params }: { params: PageProps<"/hands-on/[id]">["params"] }) {
   const { id } = await params;
   const task = handsOnById(id);
   if (!task) notFound();
-  const totalPoints = task.rubric.reduce((n, r) => n + r.points, 0);
+  const sol = handsOnSolutions[task.id];
   const idx = handsOnTasks.findIndex((t) => t.id === task.id);
+  const prev = handsOnTasks[idx - 1];
   const next = handsOnTasks[idx + 1];
+  const primary = task.area ? handsOnAreaById(task.area) : null;
+  const coveredAreas = handsOnAreas.filter((a) => task.covers[a.id]?.length);
+  const areaTitle = (aid: string) => handsOnAreaById(aid as HandsOnAreaId)?.title ?? aid;
+  const totalPoints = task.rubric.reduce((n, r) => n + r.points, 0);
+  const usesSqlite = sol.java.includes("jdbc:sqlite");
+  let sec = 0;
+  const n = () => String(++sec).padStart(2, "0");
 
   return (
-    <div className="page">
-      <header className="page-head">
-        <p className="eyebrow">
-          <Link href="/hands-on">Hands-on exercises</Link> · {formatMinutes(task.suggestedMinutes * 60)} suggested
-        </p>
-        <h1>{task.title}</h1>
-        <p className="lede">{task.brief}</p>
-        <div className="row">
-          {task.focus.map((f) => (
-            <span key={f} className="tag tag--teal">
-              {f}
-            </span>
-          ))}
-          <span className="tag">Self-assessed</span>
+    <article className={`page ${styles.page}`} data-track="dict">
+      <header className={styles.specHead}>
+        <div className={styles.headBar}>
+          <span>
+            $ cat <Link href="/hands-on">hands-on</Link>/{task.id}.spec
+          </span>
+          <span>{specNo(task.id)}</span>
+        </div>
+        <div className={styles.specTop}>
+          <div className={styles.specIntro}>
+            <p className={styles.kicker}>{primary ? `Area ${String(primary.no).padStart(2, "0")} · ${primary.title}` : "Capstone · all seven areas"}</p>
+            <h1 className={styles.title}>{task.title}</h1>
+            <p className={styles.lede}>{task.scenario}</p>
+          </div>
+          <dl className={styles.titleBlock} aria-label="Spec details">
+            <div>
+              <dt>Spec no.</dt>
+              <dd>{specNo(task.id)}</dd>
+            </div>
+            <div>
+              <dt>Level</dt>
+              <dd>{DIFFICULTY_LABEL[task.difficulty]}</dd>
+            </div>
+            <div>
+              <dt>Time box</dt>
+              <dd>{formatMinutes(task.minutes * 60)}</dd>
+            </div>
+            <div>
+              <dt>Reference</dt>
+              <dd>Java · C#</dd>
+            </div>
+            <div className={styles.titleBlockWide}>
+              <dt>Grading</dt>
+              <dd>Self-assessed · rubric is ours, not DICT&apos;s</dd>
+            </div>
+          </dl>
         </div>
       </header>
 
-      <div className={styles.detail}>
-        <section aria-labelledby="req-h" className="stack">
-          <h2 id="req-h">Requirements</h2>
-          <ol className={styles.reqs}>
-            {task.requirements.map((r) => (
-              <li key={r}>{r}</li>
+      <section className={styles.specSection} aria-labelledby="cov-h">
+        <h2 id="cov-h" className={styles.secHead}>
+          <span className={styles.secNo}>{n()}</span> Coverage
+        </h2>
+        <table className={styles.specTable}>
+          <thead>
+            <tr>
+              <th scope="col">Area</th>
+              <th scope="col">Sub-skills practised</th>
+              <th scope="col">Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            {coveredAreas.map((a) => (
+              <tr key={a.id}>
+                <th scope="row">
+                  {String(a.no).padStart(2, "0")} {a.title}
+                </th>
+                <td>{task.covers[a.id]!.join(", ")}</td>
+                <td>{task.area === a.id ? "Primary" : "Also"}</td>
+              </tr>
             ))}
-          </ol>
-        </section>
+          </tbody>
+        </table>
+      </section>
 
-        <section aria-labelledby="io-h" className="stack">
-          <h2 id="io-h">Sample run</h2>
-          <div className={styles.io}>
-            <div className="stack-sm">
-              <span className="eyebrow">Input</span>
-              <pre className="code-block">
-                <code>{task.sampleInput}</code>
-              </pre>
-            </div>
-            <div className="stack-sm">
-              <span className="eyebrow">Expected output</span>
-              <pre className="code-block">
-                <code>{task.sampleOutput}</code>
-              </pre>
-            </div>
-          </div>
-          <p className="small muted">
-            Exact wording and spacing can differ; the values and order should match. Write at least two test
-            cases of your own.
+      <section className={styles.specSection} aria-labelledby="req-h">
+        <h2 id="req-h" className={styles.secHead}>
+          <span className={styles.secNo}>{n()}</span> Requirements
+        </h2>
+        <ol className={styles.reqs}>
+          {task.requirements.map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ol>
+      </section>
+
+      <section className={styles.specSection} aria-labelledby="io-h">
+        <h2 id="io-h" className={styles.secHead}>
+          <span className={styles.secNo}>{n()}</span> Input and output
+        </h2>
+        <div className={styles.twoCol}>
+          <Block title="Input">
+            <ul className={styles.dashList}>
+              {task.inputSpec.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </Block>
+          <Block title="Output">
+            <ul className={styles.dashList}>
+              {task.outputSpec.map((x) => (
+                <li key={x}>{x}</li>
+              ))}
+            </ul>
+          </Block>
+        </div>
+        <div className={styles.twoCol}>
+          <Block title="Sample input · stdin">
+            <pre className={styles.term} tabIndex={0}>
+              <code>{sol.sampleInput}</code>
+            </pre>
+          </Block>
+          <Block title="Expected output · stdout">
+            <pre className={styles.term} tabIndex={0}>
+              <code>{sol.sampleOutput}</code>
+            </pre>
+          </Block>
+        </div>
+        {sol.fixtures.map((f) => (
+          <Block key={f.name} title={`Given file · ${f.name}`}>
+            <pre className={styles.term} tabIndex={0}>
+              <code>{f.content}</code>
+            </pre>
+          </Block>
+        ))}
+        {sol.expectedFiles.map((f) => (
+          <Block key={f.name} title={`File after the sample run · ${f.name}`}>
+            <pre className={styles.term} tabIndex={0}>
+              <code>{f.content}</code>
+            </pre>
+          </Block>
+        ))}
+        <p className="small muted">Match the sample exactly first, then write at least two test inputs of your own.</p>
+      </section>
+
+      <section className={styles.specSection} aria-labelledby="edge-h">
+        <h2 id="edge-h" className={styles.secHead}>
+          <span className={styles.secNo}>{n()}</span> Edge cases to test
+        </h2>
+        <ul className={styles.edgeList}>
+          {task.edgeCases.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
+      </section>
+
+      {task.database ? (
+        <section className={styles.specSection} aria-labelledby="db-h">
+          <h2 id="db-h" className={styles.secHead}>
+            <span className={styles.secNo}>{n()}</span> Database
+          </h2>
+          <p>
+            <strong>Engine:</strong> {task.database.engine}. An embedded database needs no server, which suits a timed sitting.
           </p>
+          <ul className={styles.dashList}>
+            {task.database.notes.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          {sol.schema ? (
+            <Block title="schema.sql">
+              <pre className={styles.term} tabIndex={0}>
+                <code>{sol.schema}</code>
+              </pre>
+            </Block>
+          ) : (
+            <p className="small muted">The table definitions are in the requirements above and in the reference solution.</p>
+          )}
         </section>
+      ) : null}
 
-        <section aria-labelledby="rub-h" className="stack">
-          <h2 id="rub-h">Practice rubric</h2>
-          <div className="table-wrap">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th scope="col">Criterion</th>
-                  <th scope="col">Look for</th>
-                  <th scope="col" className="num">
-                    Points
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {task.rubric.map((r) => (
-                  <tr key={r.criterion}>
-                    <td style={{ fontWeight: 600 }}>{r.criterion}</td>
-                    <td>{r.lookFor}</td>
-                    <td className="num">{r.points}</td>
-                  </tr>
-                ))}
-                <tr>
-                  <td colSpan={2} style={{ fontWeight: 600 }}>
-                    Total
+      <section className={styles.specSection} aria-labelledby="start-h">
+        <h2 id="start-h" className={styles.secHead}>
+          <span className={styles.secNo}>{n()}</span> Starter outline and hints
+        </h2>
+        <div className={styles.twoCol}>
+          <Block title={task.difficulty === "capstone" ? "Suggested six-hour plan" : "Outline"}>
+            <ol className={styles.outline}>
+              {task.outline.map((x) => (
+                <li key={x}>
+                  <code>{x}</code>
+                </li>
+              ))}
+            </ol>
+          </Block>
+          <Block title="Hints">
+            {task.hints.map((h, i) => (
+              <details key={h} className={styles.hint}>
+                <summary>Hint {i + 1}</summary>
+                <p>{h}</p>
+              </details>
+            ))}
+          </Block>
+        </div>
+      </section>
+
+      <section className={styles.specSection} aria-labelledby="rub-h">
+        <h2 id="rub-h" className={styles.secHead}>
+          <span className={styles.secNo}>{n()}</span> Practice rubric
+        </h2>
+        <div className={styles.scroller} role="region" aria-label="Rubric" tabIndex={0}>
+          <table className={styles.specTable}>
+            <thead>
+              <tr>
+                <th scope="col">Criterion</th>
+                <th scope="col">Sub-skills</th>
+                <th scope="col">Look for</th>
+                <th scope="col" className="num">
+                  Pts
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {task.rubric.map((r) => (
+                <tr key={r.criterion}>
+                  <th scope="row">{r.criterion}</th>
+                  <td className={styles.skillCell}>
+                    {r.skills.map((s) => {
+                      const [a, k] = s.split(":");
+                      return (
+                        <span key={s} className={styles.skillTag} title={areaTitle(a)}>
+                          {k}
+                        </span>
+                      );
+                    })}
                   </td>
-                  <td className="num" style={{ fontWeight: 600 }}>
-                    {totalPoints}
-                  </td>
+                  <td>{r.lookFor}</td>
+                  <td className="num">{r.points}</td>
                 </tr>
-              </tbody>
-            </table>
-          </div>
-          <p className="small muted">Our own weighting for practice. It is not the DICT scoring scheme.</p>
-        </section>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row" colSpan={3}>
+                  Total
+                </th>
+                <td className="num">{totalPoints}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p className="small muted">Our own weighting for practice. It is not the DICT scoring scheme.</p>
+      </section>
 
-        <section aria-labelledby="chk-h" className="stack">
-          <h2 id="chk-h">Self-checks</h2>
-          <p className="small muted">Tick only what you have actually verified by running your program.</p>
-          <HandsOnChecklist taskId={task.id} items={task.selfChecks} />
-        </section>
+      <section className={styles.specSection} aria-labelledby="chk-h">
+        <h2 id="chk-h" className={styles.secHead}>
+          <span className={styles.secNo}>{n()}</span> Self-check
+        </h2>
+        <p className="small muted">Tick only what you have verified by running your own program.</p>
+        <HandsOnChecklist taskId={task.id} items={task.selfChecks} />
+      </section>
 
-        <section aria-labelledby="notes-h" className="stack">
-          <h2 id="notes-h">Notes</h2>
-          <ul className="stack-sm">
-            {task.notes.map((n) => (
-              <li key={n}>{n}</li>
+      <section className={styles.specSection} aria-labelledby="sol-h">
+        <h2 id="sol-h" className={styles.secHead}>
+          <span className={styles.secNo}>{n()}</span> Reference solution
+        </h2>
+        <p className="small muted">
+          {task.difficulty === "capstone" ? "A compilable sketch of one structure for the capstone. " : ""}
+          Both versions compiled and reproduced the sample output on Java 21 and .NET 8 when this site was built. {LANGUAGE_NOTE}
+        </p>
+        <SolutionReveal key={task.id} java={sol.java} csharp={sol.csharp} usesSqlite={usesSqlite} />
+      </section>
+
+      {task.notes?.length ? (
+        <section className={styles.specSection} aria-labelledby="notes-h">
+          <h2 id="notes-h" className={styles.secHead}>
+            <span className={styles.secNo}>{n()}</span> Exam-day habits
+          </h2>
+          <ul className={styles.dashList}>
+            {task.notes.map((x) => (
+              <li key={x}>{x}</li>
             ))}
           </ul>
         </section>
+      ) : null}
 
+      <nav className={styles.pager} aria-label="Other exercises">
+        {prev ? (
+          <Link href={`/hands-on/${prev.id}`}>
+            <span className="control">← {specNo(prev.id)}</span> {prev.title}
+          </Link>
+        ) : (
+          <span />
+        )}
+        <Link href="/hands-on">Coverage matrix</Link>
         {next ? (
-          <p>
-            Next exercise: <Link href={`/hands-on/${next.id}`}>{next.title}</Link>
-          </p>
-        ) : null}
-      </div>
-    </div>
+          <Link href={`/hands-on/${next.id}`}>
+            {next.title} <span className="control">{specNo(next.id)} →</span>
+          </Link>
+        ) : (
+          <span />
+        )}
+      </nav>
+    </article>
   );
 }
 
 // Params are read inside Suspense so navigation can show the static shell instantly.
-// Known params are prerendered at build time, so the fallback is rarely seen.
 export default function HandsOnDetail({ params }: PageProps<"/hands-on/[id]">) {
   return (
     <Suspense fallback={<div className="page" aria-busy="true" />}>

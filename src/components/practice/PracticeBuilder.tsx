@@ -9,6 +9,8 @@ import { formatMinutes, plural } from "@/lib/format";
 import { availableCount, MAX_SESSION, officialPaceSec, selectQuestions } from "@/lib/quiz";
 import { newSeed } from "@/lib/rng";
 import { startSession } from "@/lib/session-actions";
+import { updateSettings } from "@/lib/storage";
+import { updateState, useStoredState } from "@/lib/store";
 import styles from "./builder.module.css";
 
 const COUNTS = [10, 20, 30, 50] as const;
@@ -41,6 +43,10 @@ export default function PracticeBuilder() {
   );
   const [customMin, setCustomMin] = useState(15);
   const [withGenerated, setWithGenerated] = useState(false);
+  // null = follow the saved preference (Settings.studyMode) until the learner picks.
+  const [feedbackPick, setFeedbackPick] = useState<"study" | "exam" | null>(null);
+  const { settings } = useStoredState();
+  const feedback = feedbackPick ?? (settings.studyMode ? "study" : "exam");
 
   const trackInfo = getTrack(track);
   const pace = officialPaceSec(track);
@@ -81,7 +87,9 @@ export default function PracticeBuilder() {
       questionIds: ids,
       timeLimitSec,
       seed,
+      study: feedback === "study",
     });
+    updateState((st) => updateSettings(st, { studyMode: feedback === "study" }));
     router.push(`/session/${id}`);
   };
 
@@ -215,6 +223,30 @@ export default function PracticeBuilder() {
             Timed sets keep counting if you leave the page and submit automatically at zero.
           </p>
         </fieldset>
+
+        <fieldset className={styles.block}>
+          <legend className={styles.legend}>5. Feedback</legend>
+          <div className="segmented">
+            <label>
+              <input
+                type="radio"
+                name="feedback"
+                checked={feedback === "study"}
+                onChange={() => setFeedbackPick("study")}
+              />
+              <span>Check each answer</span>
+            </label>
+            <label>
+              <input type="radio" name="feedback" checked={feedback === "exam"} onChange={() => setFeedbackPick("exam")} />
+              <span>Exam style</span>
+            </label>
+          </div>
+          <p className="small muted">
+            {feedback === "study"
+              ? "Press Check after each answer to lock it and see why it is right or wrong, with the tutor explaining."
+              : "No feedback until you submit, like the real sitting. Explanations appear on the score sheet."}
+          </p>
+        </fieldset>
       </div>
 
       <aside className={styles.summary} aria-live="polite">
@@ -231,6 +263,8 @@ export default function PracticeBuilder() {
           </dd>
           <dt>Timing</dt>
           <dd>{timeLimitSec ? formatMinutes(timeLimitSec) : "Untimed"}</dd>
+          <dt>Feedback</dt>
+          <dd>{feedback === "study" ? "After each Check" : "After submitting"}</dd>
         </dl>
         <p className={`small ${styles.reference}`}>
           <strong>Official exam, for reference:</strong>{" "}

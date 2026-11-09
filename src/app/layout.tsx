@@ -1,26 +1,25 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, IBM_Plex_Sans, Source_Serif_4 } from "next/font/google";
+import { Archivo, JetBrains_Mono, Literata } from "next/font/google";
 import { Suspense } from "react";
-import Sidebar, { SidebarFallback } from "@/components/Sidebar";
+import Masthead, { MastheadFallback } from "@/components/Masthead";
 import "./globals.css";
 
-const serif = Source_Serif_4({
-  subsets: ["latin"],
-  variable: "--font-source-serif",
+const display = Archivo({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-archivo",
   display: "swap",
-  weight: ["400", "600"],
+  axes: ["wdth"],
 });
-const sans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  variable: "--font-plex-sans",
+const serif = Literata({
+  subsets: ["latin", "latin-ext"],
+  variable: "--font-literata",
   display: "swap",
-  weight: ["400", "500", "600"],
+  style: ["normal", "italic"],
 });
-const mono = IBM_Plex_Mono({
+const mono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-plex-mono",
+  variable: "--font-jetbrains",
   display: "swap",
-  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -33,31 +32,38 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f2ea",
+  themeColor: "#f2eee3",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${serif.variable} ${mono.variable}`}>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
         </a>
         <div className="shell">
-          <Suspense fallback={<SidebarFallback />}>
-            <Sidebar />
+          <Suspense fallback={<MastheadFallback />}>
+            <Masthead />
           </Suspense>
           <main id="main" className="main" tabIndex={-1}>
             {children}
-            <footer className="site-footer">
-              <p>
-                Civil &amp; Code is an independent study aid. It is not affiliated with or endorsed by the
-                Civil Service Commission or the Department of Information and Communications Technology.
-                Practice items are original and are not actual examination questions.
-              </p>
-              <p>Progress is stored only in this browser. Nothing is sent to a server.</p>
-            </footer>
           </main>
+          <footer className="site-footer">
+            <div className="site-footer-inner">
+              <div>
+                <p>
+                  <strong>Civil &amp; Code is an independent study aid.</strong> It is not affiliated with or endorsed
+                  by the Civil Service Commission or the Department of Information and Communications Technology.
+                  Practice items are original and are not actual examination questions.
+                </p>
+                <p>Progress is stored only in this browser. Nothing is sent to a server.</p>
+              </div>
+              <p className="control">
+                Exam facts: see Sources for dates and links. Confirm current rules with CSC or DICT before exam day.
+              </p>
+            </div>
+          </footer>
         </div>
       </body>
     </html>
