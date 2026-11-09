@@ -38,7 +38,7 @@
 }
 .choice {
   display: grid;
-  grid-template-columns: 26px 1fr auto;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
   gap: var(--space-3);
   align-items: center;
   padding: 8px var(--space-3);
@@ -95,4 +95,17 @@
 }
 .explain strong {
   color: var(--ink);
+}
+
+/* On narrow screens the status label ("Correct answer", "Your answer") moves
+   under the choice text so the text keeps the full row width. */
+@media (max-width: 600px) {
+  .choice {
+    grid-template-columns: 26px minmax(0, 1fr);
+    row-gap: 2px;
+  }
+  .choice > .mark {
+    grid-column: 2;
+    white-space: normal;
+  }
 }

@@ -436,14 +436,19 @@
   gap: var(--space-3);
   font: 400 0.95rem/1.55 var(--font-serif);
 }
+/* Number is positioned in the left gutter so the step's mixed inline content
+   (strong + text) flows as one block instead of becoming separate grid items. */
 .plan li {
   counter-increment: step;
-  display: grid;
-  grid-template-columns: 34px 1fr;
-  gap: var(--space-3);
+  position: relative;
+  min-height: 28px;
+  padding-left: calc(28px + var(--space-3));
 }
 .plan li::before {
   content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
   display: grid;
   place-items: center;
   width: 28px;
