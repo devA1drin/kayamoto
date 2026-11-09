@@ -20,7 +20,7 @@ export default function AboutPage() {
         <p className="eyebrow">Reference</p>
         <h1>About this reviewer</h1>
         <p className="lede">
-          Civil &amp; Code is an independent study aid for Filipino reviewees preparing for the Career Service
+          Kaya Mo ’To is an independent study aid for Filipino reviewees preparing for the Career Service
           Examination and the DICT ICT Proficiency examination.
         </p>
       </div>
@@ -48,7 +48,7 @@ export default function AboutPage() {
             self-assessment only.
           </li>
           <li>
-            Civil &amp; Code is not affiliated with or endorsed by the Civil Service Commission or the Department of
+            Kaya Mo ’To is not affiliated with or endorsed by the Civil Service Commission or the Department of
             Information and Communications Technology. Always rely on their official announcements for schedules,
             fees and requirements.
           </li>

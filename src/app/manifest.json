@@ -1,0 +1,17 @@
+{
+  "name": "Kaya Mo ’To",
+  "short_name": "Kaya Mo ’To",
+  "description": "Independent reviewer for CSE Professional, CSE Subprofessional and DICT.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f2eee3",
+  "theme_color": "#f2eee3",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

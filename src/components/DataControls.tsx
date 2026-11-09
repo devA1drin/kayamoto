@@ -19,7 +19,7 @@ export default function DataControls() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `civil-and-code-progress-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `kaya-mo-to-progress-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };

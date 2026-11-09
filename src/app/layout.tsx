@@ -23,9 +23,21 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  applicationName: "Kaya Mo ’To",
+  openGraph: {
+    title: "Kaya Mo ’To — CSE and DICT reviewer",
+    siteName: "Kaya Mo ’To",
+    type: "website",
+    description: "Independent CSE and DICT practice: study notes, mock exams and hands-on programming exercises.",
+  },
+  twitter: {
+    card: "summary",
+    title: "Kaya Mo ’To — CSE and DICT reviewer",
+    description: "Independent CSE and DICT practice: study notes, mock exams and hands-on programming exercises.",
+  },
   title: {
-    default: "Civil & Code — CSE and DICT reviewer",
-    template: "%s · Civil & Code",
+    default: "Kaya Mo ’To — CSE and DICT reviewer",
+    template: "%s · Kaya Mo ’To",
   },
   description:
     "An independent reviewer for the Civil Service Examination (Professional and Subprofessional) and the DICT ICT Proficiency examination. Source-checked coverage, original practice items, and hands-on exercises.",
@@ -53,7 +65,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="site-footer-inner">
               <div>
                 <p>
-                  <strong>Civil &amp; Code is an independent study aid.</strong> It is not affiliated with or endorsed
+                  <strong>Kaya Mo ’To is an independent study aid.</strong> It is not affiliated with or endorsed
                   by the Civil Service Commission or the Department of Information and Communications Technology.
                   Practice items are original and are not actual examination questions.
                 </p>

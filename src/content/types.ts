@@ -1,5 +1,5 @@
 /**
- * Content model for Civil & Code.
+ * Content model for Kaya Mo ’To.
  *
  * Everything the app teaches or tests lives in typed data under src/content.
  * Add questions by appending to the files in src/content/questions; the

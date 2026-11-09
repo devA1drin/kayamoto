@@ -81,7 +81,7 @@ function MastheadView({ pathname }: { pathname: string }) {
         <div className={styles.top}>
           <Link href="/" className={styles.brand}>
             <span className={styles.wordmark}>
-              Civil<span className={styles.amp}>&amp;</span>Code
+              Kaya Mo{" "}<span className={styles.contraction}>’To</span>
             </span>
             <span className={styles.tagline}>Reviewer for the Career Service and DICT ICT Proficiency exams</span>
           </Link>

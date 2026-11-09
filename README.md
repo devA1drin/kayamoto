@@ -1,4 +1,4 @@
-# Civil & Code
+# Kaya Mo ’To
 
 A study site for three Philippine examinations:
 
@@ -8,7 +8,7 @@ A study site for three Philippine examinations:
 
 It has subject notes, a practice bank with explanations, timed or untimed practice sets, a full-length timed CSE mock, review of mistakes and bookmarks, and briefs for the DICT hands-on exam. There are no accounts, no server, and no paid services. Progress is saved in the browser's `localStorage`.
 
-> Civil & Code is an independent study aid. It is not affiliated with or endorsed by the Civil Service Commission (CSC) or the Department of Information and Communications Technology (DICT). Every practice item is original. None are actual or leaked exam questions.
+> Kaya Mo ’To is an independent study aid. It is not affiliated with or endorsed by the Civil Service Commission (CSC) or the Department of Information and Communications Technology (DICT). Every practice item is original. None are actual or leaked exam questions.
 
 ## Exam facts used (checked 2026-11-07)
 
@@ -166,7 +166,7 @@ When exam rules change, update `src/content/sources.ts`: the facts, the URLs, an
 
 ## Data and privacy
 
-- Everything is stored under one key (`civil-and-code:v1`) in `localStorage`, on that device only. Nothing is synced or uploaded.
+- For compatibility with earlier saves, everything is still stored under the legacy key (`civil-and-code:v1`) in `localStorage`, on that device only. Nothing is synced or uploaded.
 - Stored data is validated on load. Malformed entries, or entries that refer to items that no longer exist, are dropped.
 - The About page shows what is stored. It can download the data as JSON or clear it after a confirmation.
 - The 150 most recent submitted sets are kept.
