@@ -63,7 +63,7 @@ export default function MockPage() {
               </tbody>
             </table>
           </div>
-          <p className="note"><T text=" The mock simulates the scored items only. It does not reproduce the EDQ, and this site never asks for your personal details. "/></p>
+          <p className="note"><T text=" The mock simulates the scored items only. It does not reproduce the EDQ or collect the EDQ’s personal-data answers. "/></p>
         </div>
       </section>
 

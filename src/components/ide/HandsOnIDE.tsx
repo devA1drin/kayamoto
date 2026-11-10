@@ -1,5 +1,5 @@
 "use client";
-import { T } from "@/components/features/LanguageProvider";
+import { T, translate, useLanguage } from "@/components/features/LanguageProvider";
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -19,6 +19,7 @@ export default function HandsOnIDE(props: Props) {
   return <Workbench key={`${props.taskId}:${user?.id ?? "guest"}`} {...props} />;
 }
 function Workbench({ taskId, sampleInput, sampleOutput, fixtures, database }: Props) {
+  const {lang}=useLanguage();
   const state = useStoredState();
   const ready = useHydrated();
   const [language, setLanguage] = useState<RunLanguage>("java");
@@ -64,9 +65,9 @@ function Workbench({ taskId, sampleInput, sampleOutput, fixtures, database }: Pr
     <div className={styles.controls}>
       <button className="btn btn--primary" disabled={!ready || !consent || running} onClick={run}><T text={running ? "Running…" : "Run sample test"}/></button>
       {running && <button className="btn" onClick={stop}><T text="Stop waiting"/></button>}
-      <button className="btn btn--quiet" onClick={() => { if (window.confirm("Replace this language’s saved code with the starter?")) { save(languages[language].starter); setRevision(v => v + 1); } }}><T text="Reset to starter"/></button>
+      <button className="btn btn--quiet" onClick={() => { if (window.confirm(translate("Replace this language’s saved code with the starter?",lang))) { save(languages[language].starter); setRevision(v => v + 1); } }}><T text="Reset to starter"/></button>
     </div>
-    <div role="status" aria-live="polite">{error || (result ? `${passed ? "PASS" : "FAIL"} · Sample 1 · ${result.status}` : "Sample 1 · not run. Passing a sample is not full rubric grading.")}</div>
+    <div role="status" aria-live="polite"><T text={error || (result ? `${passed ? "PASS" : "FAIL"} · ${translate("Sample 1",lang)} · ${result.status}` : "Sample 1 · not run. Passing a sample is not full rubric grading.")}/></div>
     <div className={styles.tests}><div><h3><T text="stdin · sample 1"/></h3><pre>{sampleInput}</pre></div><div><h3><T text="Expected stdout"/></h3><pre>{sampleOutput}</pre></div><div><h3><T text="Actual stdout"/></h3><pre>{result?.stdout ?? "—"}</pre></div></div>
     {result?.diagnostics && <div><h3><T text="Compiler / runtime diagnostics"/></h3><pre className={styles.diagnostics}>{result.diagnostics}</pre></div>}
   </section>;

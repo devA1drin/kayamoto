@@ -1,5 +1,5 @@
 "use client";
-import { T } from "@/components/features/LanguageProvider";
+import { T, translate, useLanguage } from "@/components/features/LanguageProvider";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
@@ -24,6 +24,7 @@ function subscribeReturn(callback: () => void) {
 function rememberedReturn() { try { return readAuthReturn(browserAuthStorage()); } catch { return null; } }
 
 export default function AccountPanel() {
+  const {lang}=useLanguage();
   const account=useAccount(); const state=useStoredState();
   const search=useSearchParams(); const remembered=useSyncExternalStore(subscribeReturn,rememberedReturn,()=>null); const next=safeNext(search.get("next")??remembered);
   const [username,setUsername]=useState("");
@@ -52,7 +53,7 @@ export default function AccountPanel() {
   }
   async function signOut() { setBusy(true); try { await account.syncNow(); const r=await getSupabase()?.auth.signOut(); if(r?.error) throw r.error; } catch(e) { setMessage(authErrorMessage(e, "signout")); } finally { setBusy(false); } }
   async function removeAccount() {
-    if(!account.user || !window.confirm("Permanently delete this account and ALL its cloud progress/code? Guest data is kept separately. This cannot be undone.")) return;
+    if(!account.user || !window.confirm(translate("Permanently delete this account and ALL its cloud progress/code? Guest data is kept separately. This cannot be undone.",lang))) return;
     setBusy(true);
     try {
       const client=getSupabase()!;

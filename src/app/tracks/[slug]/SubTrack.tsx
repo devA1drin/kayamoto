@@ -39,7 +39,7 @@ export default function SubTrack() {
           </tr>
           <tr>
             <th scope="row"><T text="Time limit"/></th>
-            <td>{level.timeLimit}</td>
+            <td><T text={level.timeLimit}/></td>
           </tr>
           <tr>
             <th scope="row"><T text="Passing requirement"/></th>
@@ -120,7 +120,7 @@ export default function SubTrack() {
     <div className={styles.card}>
       <h2 className={styles.cardTitle}><T text="Full-length mock"/></h2>
       <p className={styles.ruledText}>
-        {level.testProper}<T text=" different items in "/>{level.timeLimit}<T text=": the official scored count and time limit. The"/><T text={" "}/>
+        {level.testProper}<T text=" different items in "/><T text={level.timeLimit}/><T text=": the official scored count and time limit. The"/><T text={" "}/>
         {level.edq}<T text=" EDQ items are not simulated. For shorter timed sets, the official pace is about"/><T text={" "}/>
         {officialPaceSec(track.id)}<T text=" seconds per item. "/></p>
       <p className={styles.ruledText}><T text=" Your record: "/><TrackRecordCell track={track.id} />

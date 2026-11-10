@@ -80,7 +80,7 @@ export default function DeskPage() {
             </div>
             <div>
               <dt><T text="Time"/></dt>
-              <dd>{proLevel.timeLimit}</dd>
+              <dd><T text={proLevel.timeLimit}/></dd>
             </div>
           </dl>
           <p className={styles.coverRecord}><T text=" Your record: "/><TrackRecordCell track="cse-pro" />
@@ -101,7 +101,7 @@ export default function DeskPage() {
               <Link href={`/tracks/${sub.slug}`}><T text="CSE Subprofessional"/></Link>
             </h3>
             <p className={styles.subLine}>
-              <span className="num">{subLevel.testProper}</span><T text=" scored + "/><span className="num">{subLevel.edq}</span><T text={" "}/><T text=" EDQ · "/>{subLevel.timeLimit}
+              <span className="num">{subLevel.testProper}</span><T text=" scored + "/><span className="num">{subLevel.edq}</span><T text={" "}/><T text=" EDQ · "/><T text={subLevel.timeLimit}/>
             </p>
             <p className={styles.subLine}><T text="Adds "/>{getSubject("clerical").title}<T text=": filing and spelling."/></p>
             <p className={styles.subLine}><T text=" Record: "/><TrackRecordCell track="cse-sub" />

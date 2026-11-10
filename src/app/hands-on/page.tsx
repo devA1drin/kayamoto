@@ -63,7 +63,7 @@ export default function HandsOnPage() {
             <strong><T text="User-provided coverage."/></strong> {HANDS_ON_COVERAGE_NOTE}
           </p>
           <p>
-            <strong><T text="Self-assessed."/></strong><T text=" This site does not compile, run or grade your code. Rubric points are our own practice weighting, not DICT scoring. Exercises are original and are not DICT examination tasks. Fare tables, fees and contribution rates inside them are made up for practice. "/></p>
+            <strong><T text="Self-assessed."/></strong><T text=" This site can run sample code through Judge0 with your consent; full rubrics remain self-assessed. Rubric points are our own practice weighting, not DICT scoring. Exercises are original and are not DICT examination tasks. Fare tables, fees and contribution rates inside them are made up for practice. "/></p>
           <Cite ids={["user-outline", "dict-faq-2023-copy"]} prefix="Coverage from" />
         </div>
       </aside>

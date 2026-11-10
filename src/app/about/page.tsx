@@ -43,7 +43,7 @@ export default function AboutPage() {
           <h2 id="data-h"><T text="Your data"/></h2>
         </div>
         <div className="prose" style={{ maxWidth: "64ch" }}>
-          <p><T text=" Your private local copy of sets, answers, bookmarks, hands-on checklists and code drafts is saved in this browser's local storage, on this device only. They are not uploaded or synced. Clearing your browser data, using a private window, or switching devices will not carry them over. "/></p>
+          <p><T text=" Your study sets, answers, bookmarks, checklists and code have a private local cache in this browser. Signed-in accounts sync private progress to Supabase. Clearing browser storage does not delete already-synced cloud data. Existing guest work is only merged when you choose. "/></p>
           <p><T text="Sign-in is required before practice, mock exams, daily answers, review/history and code runs. Public lessons, previews, news and guides remain open. Accounts use Supabase Auth and private, row-protected cloud progress. Guest work is only merged after you choose. The hands-on workbench sends source, sample input and fixture files to the free shared Judge0 CE service only when you consent and run. Do not include secrets or personal data."/></p>
           <p><T text="The public visitor register uses a random browser ID kept on this device. Only its SHA-256 hash and the Manila calendar day are saved in Supabase, once per browser per day. No IP address, user agent, page history, email or account ID is saved in that register. Clearing browser storage or changing browsers counts as a new visitor. Public account counts include unconfirmed signups and exclude deleted accounts; no account details are exposed."/></p>
         </div>

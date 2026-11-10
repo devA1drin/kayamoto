@@ -55,7 +55,7 @@ export default function ProTrack() {
             </div>
             <div>
               <dt><T text="Time limit"/></dt>
-              <dd>{level.timeLimit}</dd>
+              <dd><T text={level.timeLimit}/></dd>
             </div>
             <div className={styles.wide}>
               <dt><T text="Passing requirement"/></dt>
@@ -113,7 +113,7 @@ export default function ProTrack() {
       <section className={styles.instr} aria-labelledby="mock-h">
         <h2 id="mock-h"><T text="Before the real sitting"/></h2>
         <div className={styles.instrGrid}>
-          <p><T text=" A full-length mock gives you "/>{level.testProper}<T text=" different items in "/>{level.timeLimit}<T text=", the official scored count and time limit. The "/>{level.edq}<T text=" EDQ items are not simulated. For shorter timed work, the official pace is about "/>{officialPaceSec(track.id)}<T text=" seconds per item. "/></p>
+          <p><T text=" A full-length mock gives you "/>{level.testProper}<T text=" different items in "/><T text={level.timeLimit}/><T text=", the official scored count and time limit. The "/>{level.edq}<T text=" EDQ items are not simulated. For shorter timed work, the official pace is about "/>{officialPaceSec(track.id)}<T text=" seconds per item. "/></p>
           <div className="stack-sm">
             <p className="small"><T text=" Your record: "/><TrackRecordCell track={track.id} />
             </p>
