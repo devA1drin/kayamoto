@@ -202,11 +202,11 @@ Preferred URL: https://kayamoto.vercel.app. The original civil-and-code-reviewer
 - CPU 3s, wall 8s, memory 128 MB, source/stdin 64K characters, client wait 30s. `Stop waiting` aborts the client request, not a sandbox already executing. Sample comparison normalizes CRLF and final newlines only. Fixture files are zipped with submissions. Generated files and SQLite JDBC/provider availability are not verified; use the supplied local setup for database exercises.
 - CheerpJ is feasible for Java, but a second .NET WASM/compiler toolchain adds large downloads and licensing/integration complexity. A single verified hosted CE runner supports both examination languages without keys or paid infrastructure. A private, institution-owned sandbox would be preferable for reliable high-volume use.
 
-### Supabase connection (pending organization choice)
+### Supabase connection
 
-No existing unrelated Supabase project is modified. Choose the organization first, quote a new project with `get_cost`, and proceed only at $0. Suggested region: `ap-southeast-1` (Singapore). Apply the generated `supabase/migrations/*_account_progress.sql` to the dedicated new project after describing `auth.users` and `auth.sessions`. Then run Supabase security advisors and ownership-isolation tests.
+Dedicated project `cysxptdzjskgzbrbsrtc` (`kayamoto`) was provisioned in RubikswithChess at a confirmed $0/month, region `ap-southeast-1` (Singapore). No unrelated project was modified. The account migration is applied; all five public tables have RLS. Security advisors returned no lints. `supabase/tests/owner_isolation.sql` passes owner insert/read/update, cross-user read/update/insert denial, session revocation and cascading account deletion using rollback-only synthetic database fixtures. It does not claim an email signup/login API test.
 
-Configure these **public** production Vercel environment variables and rebuild:
+These **public** Vercel environment variables are configured for production and preview:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (preferred; legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` accepted)
@@ -215,4 +215,6 @@ Never add a service-role/secret key to the frontend. Auth uses the browser impli
 
 `account_progress` stores a versioned snapshot with optimistic revision checks; `cse_results`, `mock_attempts`, `question_progress` and `hands_on_code` provide ledgers. All five tables use owner-only RLS with both `USING` and `WITH CHECK`. Client pass flags are self-reported practice status, not trusted certification. Account deletion uses a no-argument invoker wrapper into an unexposed, session-validated definer function; it revokes auth sessions first and deletes the user with cascading data cleanup. No admin key is needed by the web app.
 
-Until connected, `/account` explicitly shows setup pending and disables auth submissions. Guest review and the IDE remain usable. Account deletion and live signup must be verified against the provisioned project before declaring cloud accounts complete.
+If environment variables are absent, `/account` explicitly shows setup pending and disables auth submissions. Guest review and the IDE remain usable. Real email signup/login and magic-link delivery still require the owner’s email/SMTP setup and redirect configuration; do not interpret database-role tests as email-delivery verification.
+
+**Remaining hosted Auth configuration:** the installed connector has no Auth configuration write operation, and the local Supabase CLI is not signed in (`AccessTokenRequiredError`). In https://supabase.com/dashboard/project/cysxptdzjskgzbrbsrtc/auth/url-configuration set Site URL to `https://kayamoto.vercel.app`; allow `https://kayamoto.vercel.app/account`, `https://civil-and-code-reviewer.vercel.app/account`, and the two domain roots. Keep email confirmation enabled. No personal access token was extracted or asked for in chat. A test signup needs an owner-approved email address; no invented recipient is used.
