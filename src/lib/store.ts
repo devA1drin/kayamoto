@@ -1,5 +1,6 @@
 "use client";
 
+import { scopeKey } from "./sync";
 import { useSyncExternalStore } from "react";
 import {
   clearState,
@@ -17,6 +18,25 @@ import {
 
 const SERVER_STATE: StoredState = emptyState();
 let cache: StoredState | null = null;
+let persistenceKey = STORAGE_KEY;
+const scopedStore = () => {
+  const store = browserStore();
+  return store ? {
+    getItem: () => store.getItem(persistenceKey),
+    setItem: (_key: string, value: string) => store.setItem(persistenceKey, value),
+    removeItem: () => store.removeItem(persistenceKey),
+  } : null;
+};
+
+/** Guest and each account have separate local caches; never upload another user's cache. */
+export function setStorageScope(userId: string | null): void {
+  persistenceKey = scopeKey(userId);
+  cache = null;
+  emit();
+}
+export function readStorageScope(): string { return persistenceKey; }
+export function readCurrentState(): StoredState { return getSnapshot(); }
+export function subscribeState(listener: () => void): () => void { listeners.add(listener); return () => { listeners.delete(listener); }; }
 let lastWriteFailed = false;
 const listeners = new Set<() => void>();
 
@@ -29,7 +49,7 @@ function emit() {
 function subscribe(listener: () => void) {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === STORAGE_KEY || e.key === null) {
+    if (e.key === persistenceKey || e.key === null) {
       cache = null;
       listener();
     }
@@ -43,7 +63,7 @@ function subscribe(listener: () => void) {
 
 function getSnapshot(): StoredState {
   if (cache) return cache;
-  const store = browserStore();
+  const store = scopedStore();
   cache = store ? loadState(store) : emptyState();
   return cache;
 }
@@ -64,13 +84,13 @@ export function useHydrated(): boolean {
 export function updateState(fn: (s: StoredState) => StoredState): void {
   const next = fn(getSnapshot());
   cache = next;
-  const store = browserStore();
+  const store = scopedStore();
   lastWriteFailed = store ? !saveState(store, next) : true;
   emit();
 }
 
 export function resetAllData(): void {
-  const store = browserStore();
+  const store = scopedStore();
   if (store) clearState(store);
   cache = emptyState();
   emit();

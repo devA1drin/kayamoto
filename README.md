@@ -6,7 +6,7 @@ A study site for three Philippine examinations:
 - **CSE Subprofessional** — Career Service Examination, pen-and-paper, first level
 - **DICT ICT Proficiency** — the written diagnostic exam and the hands-on exam
 
-It has subject notes, a practice bank with explanations, timed or untimed practice sets, a full-length timed CSE mock, review of mistakes and bookmarks, and briefs for the DICT hands-on exam. There are no accounts, no server, and no paid services. Progress is saved in the browser's `localStorage`.
+It has subject notes, a practice bank with explanations, timed or untimed practice sets, a full-length timed CSE mock, review of mistakes and bookmarks, and briefs for the DICT hands-on exam. Guest mode saves progress in browser `localStorage`. Optional Supabase Auth accounts sync private progress when a dedicated project is connected; no paid service is required. The hands-on workbench runs Java, C#, Python and JavaScript through the free shared Judge0 CE endpoint, with explicit consent.
 
 > Kaya Mo ’To is an independent study aid. It is not affiliated with or endorsed by the Civil Service Commission (CSC) or the Department of Information and Communications Technology (DICT). Every practice item is original. None are actual or leaked exam questions.
 
@@ -41,7 +41,7 @@ There are also:
 
 - **15 subject lessons**, each with rules, tables, worked examples and common traps.
 - **8 generated numerical templates**: percent, discount, arithmetic and geometric sequences, work rate, ratio, simple interest, and missing average. They are off by default, never used in the mock, and not counted above. Every template is checked against an independent formula over 400 seeds.
-- **16 DICT hands-on exercises** (`/hands-on`), mapped to the seven coverage areas in the outline the site owner supplied: data manipulation, OOP, file handling, database manipulation, data structures and algorithms, control structures, and number systems. Each area has a warm-up and an exam-level exercise, and there are two six-hour capstones that cover all seven areas. Each spec sheet gives the scenario, requirements, input/output spec, a sample run, edge cases, a rubric tied to sub-skills (totalling 100), self-checks, an outline, hints, and reference solutions in Java and C# behind a reveal control. Database exercises use embedded SQLite. The outline is user-provided and unverified; the 2023 FAQ copy names only data manipulation, file handling and database manipulation. Exercises are self-assessed: the site does not run or grade your code.
+- **16 DICT hands-on exercises** (`/hands-on`), mapped to the seven coverage areas in the outline the site owner supplied: data manipulation, OOP, file handling, database manipulation, data structures and algorithms, control structures, and number systems. Each area has a warm-up and an exam-level exercise, and there are two six-hour capstones that cover all seven areas. Each spec sheet gives the scenario, requirements, input/output spec, a sample run, edge cases, a rubric tied to sub-skills (totalling 100), self-checks, an outline, hints, and reference solutions in Java and C# behind a reveal control. Database exercises use embedded SQLite. The outline is user-provided and unverified; the 2023 FAQ copy names only data manipulation, file handling and database manipulation. The lazy-loaded CodeMirror 6 workbench runs sample stdin and compares stdout; full rubric grading, generated files and database integration remain self-assessed.
 
 ## Study mode and tutor
 
@@ -166,7 +166,7 @@ When exam rules change, update `src/content/sources.ts`: the facts, the URLs, an
 
 ## Data and privacy
 
-- For compatibility with earlier saves, everything is still stored under the legacy key (`civil-and-code:v1`) in `localStorage`, on that device only. Nothing is synced or uploaded.
+- Guest progress retains the legacy key (`civil-and-code:v1`) for compatibility. Each signed-in account uses a separate local key. Account syncing uploads only that account’s progress; a first-login prompt offers to merge guest work. Newest code wins; attempt IDs deduplicate; revision checks reconcile concurrent saves. Unbookmarking and unticking use a three-way merge so removals are not silently resurrected.
 - Stored data is validated on load. Malformed entries, or entries that refer to items that no longer exist, are dropped.
 - The About page shows what is stored. It can download the data as JSON or clear it after a confirmation.
 - The 150 most recent submitted sets are kept.
@@ -176,7 +176,7 @@ When exam rules change, update `src/content/sources.ts`: the facts, the URLs, an
 - The mock's subject mix and part order are the site's own; CSC does not publish a per-subject distribution. Short practice sets balance subjects round-robin.
 - The bank is finite (183 / 181 items per CSE level), so repeated mocks will reuse items.
 - DICT facts rely on a third-party copy of a 2023 FAQ. The current item count, time limit and scoring were not verified.
-- Hands-on exercises are self-assessed. The site compiles and runs nothing; the reference solutions were verified offline with `scripts-verify.sh`. The hands-on coverage outline is user-provided and unverified.
+- Hands-on sample stdout is checked by a free shared Judge0 CE sandbox, not by this Vercel server. Passing samples is not full grading. The reference solutions were also verified offline with `scripts-verify.sh`. The hands-on coverage outline is user-provided and unverified.
 - Per-option "why this is wrong" notes exist only for the first verbal (English) and numerical items; other items fall back to the general explanation.
 - The 3D tutor chunk is about 0.9 MB raw / 240 KB gzip. It loads only when a study-mode session shows the tutor.
 - Timed sets use wall-clock time, so the clock keeps running if you close the tab.
@@ -187,3 +187,32 @@ When exam rules change, update `src/content/sources.ts`: the facts, the URLs, an
 ## Content provenance
 
 All practice items, lessons and hands-on briefs were written for this project. Legal facts cite the 1987 Constitution, RA 6713 and the other statutes named in each explanation. Check those against the primary texts when the law changes. No third-party reviewer content was copied.
+
+
+## Hosted URL and optional accounts
+
+Preferred URL: https://kayamoto.vercel.app. The original civil-and-code-reviewer.vercel.app alias remains attached to the same project.
+
+### Runner choice and limits (checked November 10, 2026)
+
+- Public Piston execution returned **401, whitelist required**. No signup or key was attempted.
+- `https://ce.judge0.com/submissions?base64_encoded=false&wait=true` executed real Java and C# snippets without a key. Browser-origin requests returned `Access-Control-Allow-Origin: *`. The official Python client documents this unauthenticated tier but does **not recommend it for production reliability**. Treat it as a best-effort educational lab, not an examination service.
+- Java/C# run as real sandboxed programs, not translations. Extra Python/JavaScript modes are optional practice; they do not change DICT’s exam language guidance.
+- Code goes directly browser → Judge0, never executes on the application server. It is third-party processing: users must consent before each browsing session’s first run. Do not enter sensitive data. Shared quotas/availability may change without notice; source remains saved locally on error.
+- CPU 3s, wall 8s, memory 128 MB, source/stdin 64K characters, client wait 30s. `Stop waiting` aborts the client request, not a sandbox already executing. Sample comparison normalizes CRLF and final newlines only. Fixture files are zipped with submissions. Generated files and SQLite JDBC/provider availability are not verified; use the supplied local setup for database exercises.
+- CheerpJ is feasible for Java, but a second .NET WASM/compiler toolchain adds large downloads and licensing/integration complexity. A single verified hosted CE runner supports both examination languages without keys or paid infrastructure. A private, institution-owned sandbox would be preferable for reliable high-volume use.
+
+### Supabase connection (pending organization choice)
+
+No existing unrelated Supabase project is modified. Choose the organization first, quote a new project with `get_cost`, and proceed only at $0. Suggested region: `ap-southeast-1` (Singapore). Apply the generated `supabase/migrations/*_account_progress.sql` to the dedicated new project after describing `auth.users` and `auth.sessions`. Then run Supabase security advisors and ownership-isolation tests.
+
+Configure these **public** production Vercel environment variables and rebuild:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (preferred; legacy `NEXT_PUBLIC_SUPABASE_ANON_KEY` accepted)
+
+Never add a service-role/secret key to the frontend. Auth uses the browser implicit flow and Supabase-managed email/password or magic links. Set Site URL to `https://kayamoto.vercel.app` and allow `https://kayamoto.vercel.app/account` (plus the original alias `/account` if desired). Hosted projects normally require email confirmation; the default mail sender may be limited to organization members, so public signup may require configuring SMTP. Google is deliberately omitted because it needs OAuth credentials.
+
+`account_progress` stores a versioned snapshot with optimistic revision checks; `cse_results`, `mock_attempts`, `question_progress` and `hands_on_code` provide ledgers. All five tables use owner-only RLS with both `USING` and `WITH CHECK`. Client pass flags are self-reported practice status, not trusted certification. Account deletion uses a no-argument invoker wrapper into an unexposed, session-validated definer function; it revokes auth sessions first and deletes the user with cascading data cleanup. No admin key is needed by the web app.
+
+Until connected, `/account` explicitly shows setup pending and disables auth submissions. Guest review and the IDE remain usable. Account deletion and live signup must be verified against the provisioned project before declaring cloud accounts complete.

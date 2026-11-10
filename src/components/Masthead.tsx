@@ -30,6 +30,7 @@ const tools: NavItem[] = [
   { href: "/hands-on", label: "Hands-on" },
   { href: "/sources", label: "Sources" },
   { href: "/about", label: "About" },
+  { href: "/account", label: "Account" },
 ];
 
 function isActive(item: NavItem, path: string) {
@@ -74,7 +75,7 @@ function MastheadView({ pathname }: { pathname: string }) {
       <div className={styles.strip}>
         <div className={styles.inner}>
           <span className="control">Independent reviewer · not a CSC or DICT publication</span>
-          <span className={`control ${styles.stripRight}`}>Saved on this device only</span>
+          <span className={`control ${styles.stripRight}`}>Guest / account study file</span>
         </div>
       </div>
       <div className={styles.inner}>

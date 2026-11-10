@@ -61,10 +61,11 @@ export default function AboutPage() {
         </div>
         <div className="prose" style={{ maxWidth: "64ch" }}>
           <p>
-            There are no accounts. Your sets, answers, bookmarks and hands-on checklists are saved in this
+            Guest sets, answers, bookmarks, hands-on checklists and code drafts are saved in this
             browser&apos;s local storage, on this device only. They are not uploaded or synced. Clearing your
             browser data, using a private window, or switching devices will not carry them over.
           </p>
+          <p>Optional accounts use Supabase Auth and private, row-protected cloud progress. Guest work is only merged after you choose. The hands-on workbench sends source, sample input and fixture files to the free shared Judge0 CE service only when you consent and run. Do not include secrets or personal data.</p>
         </div>
         <div style={{ marginTop: "var(--space-5)" }}>
           <DataControls />

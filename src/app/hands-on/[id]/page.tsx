@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import HandsOnIDE from "@/components/ide/HandsOnIDE";
 import HandsOnChecklist from "@/components/HandsOnChecklist";
 import SolutionReveal from "@/components/handson/SolutionReveal";
 import styles from "@/components/handson/handson.module.css";
@@ -110,6 +111,8 @@ async function HandsOnDetailContent({ params }: { params: PageProps<"/hands-on/[
           </tbody>
         </table>
       </section>
+
+      <HandsOnIDE taskId={task.id} sampleInput={sol.sampleInput} sampleOutput={sol.sampleOutput} fixtures={sol.fixtures} database={!!task.database} />
 
       <section className={styles.specSection} aria-labelledby="req-h">
         <h2 id="req-h" className={styles.secHead}>

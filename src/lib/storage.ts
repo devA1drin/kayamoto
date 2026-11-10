@@ -19,6 +19,14 @@ export interface StoredState {
   handsOn: Record<string, number[]>;
   /** Display preferences. Older saves have none; defaults apply. */
   settings: Settings;
+  codeDrafts: Record<string, CodeDraft>;
+}
+
+export type RunLanguage = "java" | "csharp" | "python" | "javascript";
+export interface CodeDraft {
+  code: string;
+  updatedAt: number;
+  passed: boolean;
 }
 
 export interface Settings {
@@ -42,6 +50,7 @@ export const emptyState = (): StoredState => ({
   bookmarks: [],
   handsOn: {},
   settings: defaultSettings(),
+  codeDrafts: {},
 });
 
 function sanitizeSettings(raw: unknown): Settings {
@@ -153,7 +162,16 @@ export function parseState(raw: string | null): StoredState {
       if (Array.isArray(v)) handsOn[k] = [...new Set(v.filter((x): x is number => isNum(x) && x >= 0))];
     }
   }
-  return { version: 1, sessions: uniqueSessions, bookmarks, handsOn, settings: sanitizeSettings(d.settings) };
+  const codeDrafts: Record<string, CodeDraft> = {};
+  if (d.codeDrafts && typeof d.codeDrafts === "object") {
+    for (const [key, value] of Object.entries(d.codeDrafts)) {
+      if (!/^[a-z0-9-]+:(java|csharp|python|javascript)$/.test(key) || !value || typeof value !== "object") continue;
+      const v = value as Record<string, unknown>;
+      if (typeof v.code !== "string" || v.code.length > 64000 || !isNum(v.updatedAt)) continue;
+      codeDrafts[key] = { code: v.code, updatedAt: v.updatedAt, passed: v.passed === true };
+    }
+  }
+  return { version: 1, sessions: uniqueSessions, bookmarks, handsOn, settings: sanitizeSettings(d.settings), codeDrafts };
 }
 
 /** Keep every open session plus the most recent submitted ones. */

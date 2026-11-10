@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono, Literata } from "next/font/google";
 import { Suspense } from "react";
+import AccountProvider from "@/components/account/AccountProvider";
 import Masthead, { MastheadFallback } from "@/components/Masthead";
 import "./globals.css";
 
@@ -51,6 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${serif.variable} ${mono.variable}`}>
       <body>
+        <AccountProvider>
         <a className="skip-link" href="#main">
           Skip to content
         </a>
@@ -69,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   by the Civil Service Commission or the Department of Information and Communications Technology.
                   Practice items are original and are not actual examination questions.
                 </p>
-                <p>Progress is stored only in this browser. Nothing is sent to a server.</p>
+                <p>Guest progress stays in this browser. Signed-in accounts sync progress to Supabase. Code runs send source to Judge0 only with your consent.</p>
               </div>
               <p className="control">
                 Exam facts: see Sources for dates and links. Confirm current rules with CSC or DICT before exam day.
@@ -77,6 +79,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </div>
           </footer>
         </div>
+        </AccountProvider>
       </body>
     </html>
   );
