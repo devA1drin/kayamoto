@@ -56,7 +56,7 @@ async def main():
                 await expect(link).to_be_visible()
                 await link.click()
                 await page.wait_for_url(BASE + (href if href != "/" else "/"))
-                    await expect(page.locator("h1").first).to_be_visible()
+                await expect(page.locator("h1").first).to_be_visible()
                 if width == 375:
                     await expect(page.locator("#site-nav")).to_be_hidden()
                     await expect(page.locator('button[aria-controls="site-nav"]')).to_have_attribute("aria-expanded", "false")
