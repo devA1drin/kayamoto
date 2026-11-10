@@ -109,6 +109,7 @@ npm run dev          # http://localhost:3000
 | `npm run test:content` | Only the content and generator checks |
 | `npm run test:navigation` | Headless Chromium: all 13 links at 375px/1280px, menu toggle, same-page close and Escape/focus |
 | `npm run test:auth-notice` | Headless Chromium with mocked Auth responses: confirmation notice, resend/cooldown, safe errors and callbacks; sends no emails |
+| `npm run test:counters` | Browser counter QA: same-browser daily dedupe and hashed-only requests; use `MOCK_COUNTERS=1` for local no-write checks |
 | `npm run check` | Lint, typecheck and test |
 
 The optional browser regression requires Python's `playwright` package and Chrome (`python3 -m pip install playwright`, then `python3 -m playwright install chrome`). Start the production server, then run `BASE_URL=http://localhost:3000 npm run test:navigation`. `QA_OUTPUT` selects the screenshot/JSON directory. The browser uses a new guest context, never an existing signed-in profile.
@@ -233,3 +234,14 @@ After a successful signup (when email confirmation is required) or magic-link se
 The browser handles `/account` code, token-hash and implicit-token callbacks explicitly, once per page load, then validates the new session and confirmed email with Auth before showing “Email confirmed, you're signed in.” Callback secrets are removed from the address. PKCE codes still need the verifier from the initiating browser; expired or invalid links show a safe retry message.
 
 For UI-only QA, build with the public Supabase variables, start the production server and run `BASE_URL=http://localhost:3000 npm run test:auth-notice`. Python Playwright/Chrome prerequisites are the same as navigation QA. Every Supabase request is intercepted and mocked, so the test creates no real users, sends no emails and writes no cloud progress. `QA_OUTPUT` selects the screenshots and JSON report directory. These checks cover rendering and API contracts, not real SMTP delivery.
+
+
+### Privacy-safe public counters
+
+The Study desk and footer show real aggregate visitor/account numbers from Supabase; loading/failure hides the counters, and there is no seeded starting number. Measurement starts November 10, 2026, not the site's original launch. Unique visitors mean browser installations, not people. A random UUID stays in `localStorage` under `kaya:visitor:v1`; the browser sends only a namespaced SHA-256 hash once per Manila day. Cookies/credentials, account sessions, email, page URLs, IP addresses and user agents are not saved in this register. Infrastructure providers may still maintain their ordinary operational HTTP logs. Clearing storage or using another browser counts separately; automated browsers can also count. These are not fraud-proof or historical reach estimates.
+
+`private.site_visitor_days` stores only `(visitor_hash, day)` with a composite primary key. RLS and an explicit deny policy plus revoked table privileges prevent direct access. `record_site_visit` is server-idempotent per hash/day, validates 64-character hashes and uses the database's Manila day, not a caller-supplied date. Public invoker RPCs delegate to narrowly granted SECURITY DEFINER functions in the unexposed private schema, all with empty search paths. `get_site_counters` returns only all-time unique browsers, today's unique browsers, current `auth.users` count (including unconfirmed signups), and measurement dates. Deleted accounts are excluded; no emails or user IDs are returned. Raw page-open totals are deliberately omitted: browser-days must not be mislabelled as page views. The client uses anonymous RPC requests without attaching an account JWT.
+
+`supabase/tests/site_counters.sql` verifies deduplication and denied table/Auth access with rollback-only fixtures; it leaves no fake visitor records behind. Vercel Web Analytics was not enabled: the connector exposes no Analytics enable switch, and current documentation says Pro events are usage-billed. No potentially paid add-on or analytics collection was activated.
+
+Counter browser QA uses the same Python Playwright/Chrome setup. Local checks: `MOCK_COUNTERS=1 BASE_URL=http://localhost:3000 npm run test:counters`. Live mode without that flag deliberately counts one real QA browser, verifies reload does not add another unique visitor, and repeats the same hash once to prove server-side idempotency. Screenshots/report go to `QA_OUTPUT`.

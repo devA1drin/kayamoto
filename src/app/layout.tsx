@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono, Literata } from "next/font/google";
 import { Suspense } from "react";
+import SiteCounters, { SiteCountersProvider } from "@/components/SiteCounters";
 import AccountProvider from "@/components/account/AccountProvider";
 import Masthead, { MastheadFallback } from "@/components/Masthead";
 import "./globals.css";
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${serif.variable} ${mono.variable}`}>
       <body>
+        <SiteCountersProvider>
         <AccountProvider>
         <a className="skip-link" href="#main">
           Skip to content
@@ -72,6 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   Practice items are original and are not actual examination questions.
                 </p>
                 <p>Guest progress stays in this browser. Signed-in accounts sync progress to Supabase. Code runs send source to Judge0 only with your consent.</p>
+                <SiteCounters compact />
               </div>
               <p className="control">
                 Exam facts: see Sources for dates and links. Confirm current rules with CSC or DICT before exam day.
@@ -80,6 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </footer>
         </div>
         </AccountProvider>
+        </SiteCountersProvider>
       </body>
     </html>
   );

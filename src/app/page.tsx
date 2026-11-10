@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SiteCounters from "@/components/SiteCounters";
 import QuickStart from "@/components/QuickStart";
 import { ResumeBanner, ReviewLedger, TrackRecordCell } from "@/components/desk/DeskLocal";
 import styles from "@/components/desk/Desk.module.css";
@@ -53,6 +54,7 @@ export default function DeskPage() {
         </dl>
       </header>
 
+      <SiteCounters />
       <ResumeBanner />
 
       <section aria-labelledby="booklets-h" className={styles.booklets}>

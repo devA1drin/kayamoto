@@ -1,0 +1,6 @@
+.register { margin: 0 0 var(--space-6); padding: var(--space-4) var(--space-5); background: var(--sheet); border: 1px solid var(--rule-strong); border-top: 3px double var(--ink); box-shadow: 3px 3px 0 var(--rule); }
+.totals { font-family: var(--font-display); font-size: clamp(1rem, 2vw, 1.3rem); line-height: 1.5; margin: 8px 0; }
+.totals strong { font-variant-numeric: tabular-nums; color: var(--accent-ink); }
+.note { font-size: .75rem; line-height: 1.6; color: var(--ink-2); margin: 4px 0; }
+.compact { font-family: var(--font-mono); font-size: .7rem; border-top: 1px dotted var(--rule-strong); padding-top: 10px; }
+@media(max-width:500px) { .register { padding: var(--space-4); } }

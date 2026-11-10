@@ -44,8 +44,8 @@ export default function AboutPage() {
             does not reproduce the unscored EDQ questionnaire.
           </li>
           <li>
-            The hands-on section does not compile or run code. Its rubrics and self-checks are for honest
-            self-assessment only.
+            The hands-on workbench can run sample code through Judge0 with your consent. Its full rubrics
+            and self-checks remain for honest self-assessment only.
           </li>
           <li>
             Kaya Mo ’To is not affiliated with or endorsed by the Civil Service Commission or the Department of
@@ -66,6 +66,7 @@ export default function AboutPage() {
             browser data, using a private window, or switching devices will not carry them over.
           </p>
           <p>Optional accounts use Supabase Auth and private, row-protected cloud progress. Guest work is only merged after you choose. The hands-on workbench sends source, sample input and fixture files to the free shared Judge0 CE service only when you consent and run. Do not include secrets or personal data.</p>
+          <p>The public visitor register uses a random browser ID kept on this device. Only its SHA-256 hash and the Manila calendar day are saved in Supabase, once per browser per day. No IP address, user agent, page history, email or account ID is saved in that register. Clearing browser storage or changing browsers counts as a new visitor. Public account counts include unconfirmed signups and exclude deleted accounts; no account details are exposed.</p>
         </div>
         <div style={{ marginTop: "var(--space-5)" }}>
           <DataControls />
