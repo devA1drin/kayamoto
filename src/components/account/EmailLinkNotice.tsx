@@ -2,7 +2,7 @@
 import { T } from "@/components/features/LanguageProvider";
 
 import { useEffect, useRef, useState } from "react";
-import { rememberAuthReturn } from "@/lib/auth-return";
+import { browserAuthStorage, rememberAuthReturn } from "@/lib/auth-return";
 import { getSupabase } from "@/lib/supabase";
 import { authErrorMessage, cooldownSeconds, EMAIL_LINK_COOLDOWN_SECONDS } from "@/lib/auth-feedback";
 import styles from "./account.module.css";
@@ -27,7 +27,7 @@ export default function EmailLinkNotice({ email, kind, next="/", onDifferentEmai
     // Cool down failed attempts too: do not hammer a slow SMTP server.
     setUntil(Date.now() + EMAIL_LINK_COOLDOWN_SECONDS * 1000); setRemaining(EMAIL_LINK_COOLDOWN_SECONDS);
     try {
-      rememberAuthReturn(window.localStorage,next);
+      rememberAuthReturn(browserAuthStorage(),next);
       const options = { emailRedirectTo: `${window.location.origin}/account` };
       const { error } = kind === "signup"
         ? await client.auth.resend({ type: "signup", email, options })

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } fro
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { safeNext } from "@/lib/auth-paths";
-import { rememberAuthReturn, readAuthReturn, clearAuthReturn } from "@/lib/auth-return";
+import { browserAuthStorage, rememberAuthReturn, readAuthReturn, clearAuthReturn } from "@/lib/auth-return";
 import { validUsername } from "@/lib/features";
 import UsernameField from "./UsernameField";
 import ProfileEditor from "./ProfileEditor";
@@ -21,13 +21,13 @@ function subscribeReturn(callback: () => void) {
   window.addEventListener("storage", callback);
   return () => window.removeEventListener("storage", callback);
 }
-function rememberedReturn() { try { return readAuthReturn(window.localStorage); } catch { return null; } }
+function rememberedReturn() { try { return readAuthReturn(browserAuthStorage()); } catch { return null; } }
 
 export default function AccountPanel() {
   const account=useAccount(); const state=useStoredState();
   const search=useSearchParams(); const remembered=useSyncExternalStore(subscribeReturn,rememberedReturn,()=>null); const next=safeNext(search.get("next")??remembered);
   const [username,setUsername]=useState("");
-  useEffect(()=>{if(account.user&&account.username&&!account.mergePending&&(search.has("next")||remembered)){clearAuthReturn(window.localStorage);window.location.assign(next);}},[account.user,account.username,account.mergePending,search,next,remembered]);
+  useEffect(()=>{if(account.user&&account.username&&!account.mergePending&&(search.has("next")||remembered)){clearAuthReturn(browserAuthStorage());window.location.assign(next);}},[account.user,account.username,account.mergePending,search,next,remembered]);
   const [mode,setMode]=useState<"login"|"signup"|"magic">("login");
   const [email,setEmail]=useState("");const [password,setPassword]=useState("");
   const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);
@@ -41,7 +41,7 @@ export default function AccountPanel() {
     try {
       const redirect=`${window.location.origin}/account`;
       if(mode==="signup"){if(!validUsername(username))throw new Error("Choose a valid username.");const available=await client.rpc("username_available",{p_name:username.toLowerCase()});if(available.error||!available.data){setMessage("That username is unavailable. Please choose another.");return;}}
-      rememberAuthReturn(window.localStorage,next);
+      rememberAuthReturn(browserAuthStorage(),next);
       const address=email.trim();
       const result=mode==="signup" ? await client.auth.signUp({email:address,password,options:{emailRedirectTo:redirect,data:{username:username.toLowerCase()}}}) : mode==="magic" ? await client.auth.signInWithOtp({email:address,options:{emailRedirectTo:redirect,shouldCreateUser:false}}) : await client.auth.signInWithPassword({email:address,password});
       if(result.error) throw result.error;

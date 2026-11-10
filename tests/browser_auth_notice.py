@@ -47,6 +47,8 @@ async def main():
                     response = SESSION
                 elif path.endswith("/user"):
                     response = USER
+                elif path.endswith("/rpc/username_available"):
+                    response = True
                 elif "/rest/" in path:
                     status = 400; response = {"message": PRIVATE}  # No real progress writes; safe UI fallback.
                 await route.fulfill(status=status, headers=headers, json=response)
@@ -57,6 +59,7 @@ async def main():
         await page.clock.install()
         await page.goto(BASE + "/account", wait_until="networkidle")
         await page.get_by_role("button", name="Create account", exact=True).click()
+        await page.get_by_label("Username", exact=False).fill("reviewer_qa")
         await page.get_by_label("Email", exact=True).fill(EMAIL)
         await page.get_by_label("Password", exact=True).fill("Mock-only-password-19")
         await page.locator('form button[type="submit"]').click()
@@ -96,6 +99,7 @@ async def main():
             page, calls, errors = await new_page(scenario)
             await page.goto(BASE + "/account", wait_until="networkidle")
             await page.get_by_role("button", name="Create account", exact=True).click()
+            await page.get_by_label("Username", exact=False).fill("reviewer_qa")
             await page.get_by_label("Email", exact=True).fill(EMAIL)
             await page.get_by_label("Password", exact=True).fill("Mock-only-password-19")
             await page.locator('form button[type="submit"]').click()
@@ -108,7 +112,7 @@ async def main():
 
         for kind, suffix in [("code", "?code=mock-code"), ("token_hash", "?token_hash=mock-hash&type=signup"), ("implicit", "#access_token=" + TOKEN + "&refresh_token=mock-refresh&expires_in=3600&token_type=bearer&type=signup")]:
             page, calls, errors = await new_page()
-            await page.add_init_script("localStorage.setItem('sb-cysxptdzjskgzbrbsrtc-auth-token-code-verifier', JSON.stringify('mock-verifier'))")
+            await page.context.add_cookies([{"name":"sb-cysxptdzjskgzbrbsrtc-auth-token-code-verifier","value":"base64-"+encoded("mock-verifier"),"url":BASE}])
             await page.goto(BASE + "/account" + suffix, wait_until="networkidle")
             confirmation = page.locator('section[aria-labelledby="callback-notice-heading"]')
             await expect(confirmation).to_contain_text("Email confirmed, you're signed in")

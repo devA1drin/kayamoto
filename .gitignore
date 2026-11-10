@@ -42,3 +42,7 @@ next-env.d.ts
 
 # Supabase CLI local cache
 supabase/.temp/
+
+# Python browser-QA bytecode
+__pycache__/
+*.py[cod]
