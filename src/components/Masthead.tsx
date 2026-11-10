@@ -28,6 +28,7 @@ const tools: NavItem[] = [
   { href: "/review", label: "Review" },
   { href: "/history", label: "History" },
   { href: "/hands-on", label: "Hands-on" },
+  { href: "/news", label: "News" },
   { href: "/sources", label: "Sources" },
   { href: "/about", label: "About" },
   { href: "/account", label: "Account" },

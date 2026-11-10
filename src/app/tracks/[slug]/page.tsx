@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { trackBySlug, tracks } from "@/content/taxonomy";
+import NewsStrip from "@/components/news/NewsStrip";
 import DictTrack from "./DictTrack";
 import ProTrack from "./ProTrack";
 import SubTrack from "./SubTrack";
@@ -21,9 +22,8 @@ async function TrackPageContent({ params }: { params: PageProps<"/tracks/[slug]"
   const track = trackBySlug(slug);
   if (!track) notFound();
   // Each track has its own object and layout: a booklet spread, a filing drawer, a blueprint.
-  if (track.id === "cse-pro") return <ProTrack />;
-  if (track.id === "cse-sub") return <SubTrack />;
-  return <DictTrack />;
+  const content = track.id === "cse-pro" ? <ProTrack /> : track.id === "cse-sub" ? <SubTrack /> : <DictTrack />;
+  return <>{content}<div className="page"><Suspense fallback={null}><NewsStrip agency={track.id === "dict" ? "dict" : "cse"} /></Suspense></div></>;
 }
 
 // Params are read inside Suspense so navigation can show the static shell instantly.

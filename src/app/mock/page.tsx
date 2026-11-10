@@ -42,8 +42,8 @@ export default function MockPage() {
             The 170 and 165 figures are the totals printed for the whole examination. Each includes 20 items of the
             Examinee Descriptive Questionnaire (EDQ), a questionnaire about the examinee that is not scored. The
             scored part, the test proper, is 150 items for Professional and 145 for Subprofessional.
-            <Cite ids={cseFormat.sourceIds} />
           </p>
+          <Cite ids={cseFormat.sourceIds} />
           <div className="table-wrap">
             <table className="data-table">
               <thead>

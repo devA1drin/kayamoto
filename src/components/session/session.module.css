@@ -252,12 +252,14 @@
   list-style: none;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 5px;
   max-height: 50vh;
   overflow-y: auto;
 }
 .navBtn {
+  min-width: 0;
+  padding: 0;
   width: 100%;
   aspect-ratio: 1;
   min-height: 30px;

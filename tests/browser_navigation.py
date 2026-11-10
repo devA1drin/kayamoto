@@ -9,7 +9,7 @@ from playwright.async_api import async_playwright, expect
 
 BASE = os.environ.get("BASE_URL", "http://127.0.0.1:3210").rstrip("/")
 OUT = Path(os.environ.get("QA_OUTPUT", "/workspace/cse-qa/navigation"))
-EXPECTED = ["/", "/tracks/cse-professional", "/tracks/cse-subprofessional", "/tracks/dict", "/practice", "/mock", "/bank", "/review", "/history", "/hands-on", "/sources", "/about", "/account"]
+EXPECTED = ["/", "/tracks/cse-professional", "/tracks/cse-subprofessional", "/tracks/dict", "/practice", "/mock", "/bank", "/review", "/history", "/hands-on", "/news", "/sources", "/about", "/account"]
 
 async def main():
     OUT.mkdir(parents=True, exist_ok=True)
@@ -21,7 +21,7 @@ async def main():
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-            await page.goto(BASE, wait_until="networkidle")
+            await page.goto(BASE, wait_until="domcontentloaded")
             button = page.locator('button[aria-controls="site-nav"]')
             nav = page.locator("#site-nav")
             assert await nav.count() == 1, "Duplicate fallback/live mastheads"
@@ -46,7 +46,7 @@ async def main():
                 await page.screenshot(path=str(OUT / "desktop-navigation-open.png"), full_page=True)
             checked = []
             for href in EXPECTED:
-                await page.goto(BASE + "/", wait_until="networkidle")
+                await page.goto(BASE + "/", wait_until="domcontentloaded")
                 nav = page.locator("#site-nav")
                 button = page.locator('button[aria-controls="site-nav"]')
                 if width == 375:
@@ -56,8 +56,7 @@ async def main():
                 await expect(link).to_be_visible()
                 await link.click()
                 await page.wait_for_url(BASE + (href if href != "/" else "/"))
-                await page.wait_for_load_state("networkidle")
-                await expect(page.locator("h1").first).to_be_visible()
+                    await expect(page.locator("h1").first).to_be_visible()
                 if width == 375:
                     await expect(page.locator("#site-nav")).to_be_hidden()
                     await expect(page.locator('button[aria-controls="site-nav"]')).to_have_attribute("aria-expanded", "false")

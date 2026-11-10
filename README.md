@@ -245,3 +245,16 @@ The Study desk and footer show real aggregate visitor/account numbers from Supab
 `supabase/tests/site_counters.sql` verifies deduplication and denied table/Auth access with rollback-only fixtures; it leaves no fake visitor records behind. Vercel Web Analytics was not enabled: the connector exposes no Analytics enable switch, and current documentation says Pro events are usage-billed. No potentially paid add-on or analytics collection was activated.
 
 Counter browser QA uses the same Python Playwright/Chrome setup. Local checks: `MOCK_COUNTERS=1 BASE_URL=http://localhost:3000 npm run test:counters`. Live mode without that flag deliberately counts one real QA browser, verifies reload does not add another unique visitor, and repeats the same hash once to prove server-side idempotency. Screenshots/report go to `QA_OUTPUT`.
+
+
+## Official-source bulletin board
+
+`/news` and latest-three strips on the desk and track pages use server-side RSS/HTML fetching. The Cache Components data cache revalidates after 10,800 seconds (about three hours on the next visit). A free daily Vercel cron at 9 AM Asia/Manila invalidates and warms the same cache. `/api/cron/news` requires the production-only sensitive `CRON_SECRET` bearer value and fails closed if missing; `/api/news` is a public read-only diagnostic of cached public news.
+
+CSC official news/examination listings and CSC, DICT and ILCDB RSS are attempted. Labelled Google News RSS queries restricted to `csc.gov.ph`/`dict.gov.ph` and genuine subdomains provide a fallback. Indexed entries must identify an allowed official source host. Google links are explicitly labelled redirects to the original, not direct agency URLs; index dates may differ from agency publication dates. The source disclosure records outages and retrieved counts. Headlines are not rewritten. Only an official feed/listing's own short excerpt is shown, never a generated summary or Google description. Missing/older dates stay honestly labelled. Default filtering is exam-related; all-agency mode includes other retrieved agency items.
+
+No Supabase persistence or service-role key is used for news: ISR is the approved no-secret fallback. Public fetches have eight-second timeouts, streamed two-megabyte limits, strict source/link validation, and no private Google decoding APIs. Outages do not fabricate replacement notices. The refresh secret is not committed or exposed to browsers. Parser tests use real saved RSS/error fixtures plus a clearly synthetic Joomla contract fixture. `npm run test:news-mock` verifies the news UI/API and both mock regressions at mobile/desktop widths.
+
+### Mock regressions
+
+The mock page previously nested Cite's `<p>` inside a paragraph, causing HTML parser repair and React hydration #418. The citation now follows the paragraph as a sibling. The six-column answer sheet uses `minmax(0,1fr)` plus zero button padding/min-width so three-digit labels cannot force the grid wider than its sidebar.

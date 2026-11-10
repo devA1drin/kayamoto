@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import NewsStrip from "@/components/news/NewsStrip";
 import SiteCounters from "@/components/SiteCounters";
 import QuickStart from "@/components/QuickStart";
 import { ResumeBanner, ReviewLedger, TrackRecordCell } from "@/components/desk/DeskLocal";
@@ -176,6 +178,8 @@ export default function DeskPage() {
           </div>
         </article>
       </section>
+
+      <Suspense fallback={null}><NewsStrip /></Suspense>
 
       <div className={styles.lower}>
         <section aria-labelledby="queue-h" className={styles.queue}>
