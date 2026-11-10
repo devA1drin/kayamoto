@@ -12,3 +12,13 @@
 .summary dd { font: 700 2rem var(--font-display); margin: 8px 0 0; }
 .danger { border-top: 3px double var(--stamp); margin-top: 32px; padding-top: 20px; }
 @media(max-width:500px) { .summary { grid-template-columns: 1fr; } }
+
+.emailNotice { border-top: 4px double var(--ink); box-shadow: 4px 4px 0 var(--rule); scroll-margin-top: 24px; }
+.emailNotice:focus { outline: 3px solid var(--accent-ink); outline-offset: 4px; }
+.emailNotice h2 { font-family: var(--font-display); line-height: 1.15; max-width: 24ch; }
+.recipient { overflow-wrap: anywhere; }
+.emailSteps { padding-left: 1.5rem; margin: 20px 0; }
+.emailSteps li { padding-left: 6px; margin: 12px 0; max-width: 65ch; }
+.emailSteps li::marker { font-family: var(--font-mono); font-weight: 700; }
+.encouragement { font-family: var(--font-serif); font-style: italic; color: var(--ink-2); }
+@media(max-width:500px) { .emailNotice { padding: 16px; } .emailNotice .actions { align-items: stretch; flex-direction: column; } .emailNotice .actions button { white-space: normal; padding: 10px 12px; } }

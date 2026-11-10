@@ -2,6 +2,8 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
+import { authErrorMessage } from "@/lib/auth-feedback";
+import { cleanCallbackUrl, completeEmailCallback, hasEmailCallback } from "@/lib/auth-callback";
 import { pullProgress, pushProgress } from "@/lib/account-sync";
 import { emptyState, parseState, STORAGE_KEY, type StoredState } from "@/lib/storage";
 import { hasProgress, mergeProgress, reconcileProgress, scopeKey } from "@/lib/sync";
@@ -9,17 +11,20 @@ import { readCurrentState, setStorageScope, subscribeState, updateState } from "
 
 interface AccountContext {
   user: User | null;
+  confirmation: { state: "confirmed" | "error"; message: string } | null;
   configured: boolean;
   status: string;
   mergePending: boolean;
   chooseMerge: (merge: boolean) => void;
   syncNow: () => Promise<void>;
 }
-const Context = createContext<AccountContext>({ user:null, configured:false, status:"Guest mode", mergePending:false, chooseMerge:()=>{}, syncNow:async()=>{} });
+const Context = createContext<AccountContext>({ user:null, confirmation:null, configured:false, status:"Guest mode", mergePending:false, chooseMerge:()=>{}, syncNow:async()=>{} });
 export const useAccount = () => useContext(Context);
 
 export default function AccountProvider({ children }: { children: React.ReactNode }) {
   const [user,setUser]=useState<User|null>(null);
+  const [confirmation,setConfirmation]=useState<AccountContext["confirmation"]>(null);
+  const callback=useRef<Promise<AccountContext["confirmation"]> | null>(null);
   const [status,setStatus]=useState("Guest mode · saved on this device");
   const [mergePending,setMergePending]=useState(false);
   const active=useRef<string|null|undefined>(undefined);
@@ -60,7 +65,7 @@ export default function AccountProvider({ children }: { children: React.ReactNod
             const latest=reconcileProgress(readCurrentState(),saved,snapshot);
             if(JSON.stringify(latest)!==JSON.stringify(readCurrentState())) { applying=true; updateState(()=>latest); applying=false; }
             setStatus("Account synced");
-          } catch(e) { if(run===generation && !disposed) setStatus(`Sync paused · ${e instanceof Error ? e.message : "check your connection"}. Local copy is safe; retry from Account.`); }
+          } catch { if(run===generation && !disposed) setStatus("Sync paused. Your local copy is safe; check your connection and retry from Account."); }
         });
         return queue;
       };
@@ -72,16 +77,34 @@ export default function AccountProvider({ children }: { children: React.ReactNod
         const previousBase=parseState(window.localStorage.getItem(`${scopeKey(next.id)}:sync-base`));
         updateState(local=>reconcileProgress(local,cloud,previousBase));
         setStatus("Account loaded · saving changes");
-      } catch(e) {
+      } catch {
         if(disposed || run!==generation) return;
-        setStatus(`Account unavailable · ${e instanceof Error ? e.message : "check setup or connection"}. Local copy is safe.`);
+        setStatus("Account unavailable. Check your connection and try again. Your local copy is safe.");
       }
       if(disposed || run!==generation) return;
       unsubscribeStore=subscribeState(()=>{ if(applying) return; clearTimeout(timer); timer=setTimeout(send,1200); });
       await send();
     };
-    const { data:{ subscription } }=client.auth.onAuthStateChange((_event,session)=>{ void Promise.resolve().then(()=>activate(session?.user ?? null)); });
-    void client.auth.getSession().then(({data})=>activate(data.session?.user ?? null));
+    const { data:{ subscription } }=client.auth.onAuthStateChange((event,session)=>{
+      if (event === "SIGNED_OUT") setConfirmation(null);
+      void Promise.resolve().then(()=>activate(session?.user ?? null));
+    });
+    const url = new URL(window.location.href);
+    if (hasEmailCallback(url)) {
+      // Reuse the promise across Strict Mode's effect replay; one-time links must not be consumed twice.
+      callback.current ??= completeEmailCallback(client.auth, url)
+        .then(() => ({ state: "confirmed" as const, message: "Email confirmed, you're signed in." }))
+        .catch(error => ({ state: "error" as const, message: authErrorMessage(error, "callback") }))
+        .finally(() => { if (window.location.href === url.href) window.history.replaceState(window.history.state, "", cleanCallbackUrl(url)); });
+    }
+    void (async () => {
+      if (callback.current) {
+        const result = await callback.current;
+        if (!disposed) setConfirmation(result);
+      }
+      const { data } = await client.auth.getSession();
+      if (!disposed) await activate(data.session?.user ?? null);
+    })().catch(() => { if (!disposed) setStatus("Account unavailable. Your local copy is safe; please try again."); });
     const onOnline=()=>{ void sync.current(); };
     window.addEventListener("online",onOnline);
     return ()=>{ disposed=true; generation++; active.current=undefined; subscription.unsubscribe(); unsubscribeStore?.(); clearTimeout(timer); window.removeEventListener("online",onOnline); };
@@ -93,5 +116,5 @@ export default function AccountProvider({ children }: { children: React.ReactNod
     setMergePending(false);
     void sync.current();
   }
-  return <Context value={{ user,configured,status,mergePending,chooseMerge,syncNow:()=>sync.current() }}>{children}</Context>;
+  return <Context value={{ user,confirmation,configured,status,mergePending,chooseMerge,syncNow:()=>sync.current() }}>{children}</Context>;
 }

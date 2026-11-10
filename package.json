@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:content": "vitest run tests/content.test.ts tests/generators.test.ts",
     "check": "npm run lint && npm run typecheck && npm run test",
-    "test:navigation": "python3 tests/browser_navigation.py"
+    "test:navigation": "python3 tests/browser_navigation.py",
+    "test:auth-notice": "python3 tests/browser_auth_notice.py"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.1",

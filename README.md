@@ -108,6 +108,7 @@ npm run dev          # http://localhost:3000
 | `npm test` | Vitest: content validation, generators, quiz logic, study mode, storage, hands-on coverage |
 | `npm run test:content` | Only the content and generator checks |
 | `npm run test:navigation` | Headless Chromium: all 13 links at 375px/1280px, menu toggle, same-page close and Escape/focus |
+| `npm run test:auth-notice` | Headless Chromium with mocked Auth responses: confirmation notice, resend/cooldown, safe errors and callbacks; sends no emails |
 | `npm run check` | Lint, typecheck and test |
 
 The optional browser regression requires Python's `playwright` package and Chrome (`python3 -m pip install playwright`, then `python3 -m playwright install chrome`). Start the production server, then run `BASE_URL=http://localhost:3000 npm run test:navigation`. `QA_OUTPUT` selects the screenshot/JSON directory. The browser uses a new guest context, never an existing signed-in profile.
@@ -223,3 +224,12 @@ Never add a service-role/secret key to the frontend. Auth uses the browser impli
 If environment variables are absent, `/account` explicitly shows setup pending and disables auth submissions. Guest review and the IDE remain usable. Real email signup/login and magic-link delivery still require the owner’s email/SMTP setup and redirect configuration; do not interpret database-role tests as email-delivery verification.
 
 **Remaining hosted Auth configuration:** the installed connector has no Auth configuration write operation, and the local Supabase CLI is not signed in (`AccessTokenRequiredError`). In https://supabase.com/dashboard/project/cysxptdzjskgzbrbsrtc/auth/url-configuration set Site URL to `https://kayamoto.vercel.app`; allow `https://kayamoto.vercel.app/account`, `https://civil-and-code-reviewer.vercel.app/account`, and the two domain roots. Keep email confirmation enabled. No personal access token was extracted or asked for in chat. A test signup needs an owner-approved email address; no invented recipient is used.
+
+
+### Email confirmation feedback
+
+After a successful signup (when email confirmation is required) or magic-link send, a focused booklet-style status notice names the recipient and asks them to check their inbox, spam/junk folder and Gmail Promotions tab. The notice offers a 60-second resend cooldown and a different-email action. Signup resend uses `auth.resend({type: 'signup', email, options: {emailRedirectTo}})`; magic-link resend uses `signInWithOtp`. Failed requests show human-written error messages, never raw SMTP/API details or a false “sent” notice. A successful API response means the request was accepted; it does not prove inbox delivery. This UI change does not alter SMTP or Supabase Auth settings.
+
+The browser handles `/account` code, token-hash and implicit-token callbacks explicitly, once per page load, then validates the new session and confirmed email with Auth before showing “Email confirmed, you're signed in.” Callback secrets are removed from the address. PKCE codes still need the verifier from the initiating browser; expired or invalid links show a safe retry message.
+
+For UI-only QA, build with the public Supabase variables, start the production server and run `BASE_URL=http://localhost:3000 npm run test:auth-notice`. Python Playwright/Chrome prerequisites are the same as navigation QA. Every Supabase request is intercepted and mocked, so the test creates no real users, sends no emails and writes no cloud progress. `QA_OUTPUT` selects the screenshots and JSON report directory. These checks cover rendering and API contracts, not real SMTP delivery.
