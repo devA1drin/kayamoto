@@ -1,10 +1,11 @@
 "use client";
 import { T } from "@/components/features/LanguageProvider";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { safeNext } from "@/lib/auth-paths";
+import { rememberAuthReturn, readAuthReturn, clearAuthReturn } from "@/lib/auth-return";
 import { validUsername } from "@/lib/features";
 import UsernameField from "./UsernameField";
 import ProfileEditor from "./ProfileEditor";
@@ -16,11 +17,17 @@ import { authErrorMessage } from "@/lib/auth-feedback";
 import EmailLinkNotice from "./EmailLinkNotice";
 import styles from "./account.module.css";
 
+function subscribeReturn(callback: () => void) {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+}
+function rememberedReturn() { try { return readAuthReturn(window.localStorage); } catch { return null; } }
+
 export default function AccountPanel() {
   const account=useAccount(); const state=useStoredState();
-  const search=useSearchParams(); const next=safeNext(search.get("next"));
+  const search=useSearchParams(); const remembered=useSyncExternalStore(subscribeReturn,rememberedReturn,()=>null); const next=safeNext(search.get("next")??remembered);
   const [username,setUsername]=useState("");
-  useEffect(()=>{if(account.user&&account.username&&!account.mergePending&&search.has("next"))window.location.assign(next);},[account.user,account.username,account.mergePending,search,next]);
+  useEffect(()=>{if(account.user&&account.username&&!account.mergePending&&(search.has("next")||remembered)){clearAuthReturn(window.localStorage);window.location.assign(next);}},[account.user,account.username,account.mergePending,search,next,remembered]);
   const [mode,setMode]=useState<"login"|"signup"|"magic">("login");
   const [email,setEmail]=useState("");const [password,setPassword]=useState("");
   const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);
@@ -32,8 +39,9 @@ export default function AccountPanel() {
     event.preventDefault(); const client=getSupabase(); if(!client) return;
     setBusy(true); setMessage("");
     try {
-      const redirect=`${window.location.origin}/account?next=${encodeURIComponent(next)}`;
+      const redirect=`${window.location.origin}/account`;
       if(mode==="signup"){if(!validUsername(username))throw new Error("Choose a valid username.");const available=await client.rpc("username_available",{p_name:username.toLowerCase()});if(available.error||!available.data){setMessage("That username is unavailable. Please choose another.");return;}}
+      rememberAuthReturn(window.localStorage,next);
       const address=email.trim();
       const result=mode==="signup" ? await client.auth.signUp({email:address,password,options:{emailRedirectTo:redirect,data:{username:username.toLowerCase()}}}) : mode==="magic" ? await client.auth.signInWithOtp({email:address,options:{emailRedirectTo:redirect,shouldCreateUser:false}}) : await client.auth.signInWithPassword({email:address,password});
       if(result.error) throw result.error;
@@ -56,7 +64,7 @@ export default function AccountPanel() {
     } catch(e) {setMessage(authErrorMessage(e, "delete"));} finally {setBusy(false);}
   }
   return <div className={styles.panel}>
-    {!account.user&&search.has("next")&&<section className="feature-card"><p className="control"><T text="YOUR STUDY ACCOUNT"/></p><h2><T text="Sign up to start your exam"/></h2><p><T text="Create an account or sign in to answer questions and keep your study progress. Lessons, news and exam-day guides remain open to everyone. We’ll return you to your requested page after sign-in."/></p></section>}
+    {!account.user&&(search.has("next")||remembered)&&<section className="feature-card"><p className="control"><T text="YOUR STUDY ACCOUNT"/></p><h2><T text="Sign up to start your exam"/></h2><p><T text="Create an account or sign in to answer questions and keep your study progress. Lessons, news and exam-day guides remain open to everyone. We’ll return you to your requested page after sign-in."/></p></section>}
     <p className="control" role="status">{account.status}</p>
     {message && <p className={styles.notice} role="status"><T text={message}/></p>}
     {account.confirmation && (account.confirmation.state === "error" || account.user) && <section ref={callbackNotice} role="status" tabIndex={-1} className={`${styles.notice} ${styles.emailNotice}`} aria-labelledby="callback-notice-heading"><p className="control"><T text="ACCOUNT FILE · EMAIL CHECK"/></p><h2 id="callback-notice-heading"><T text={account.confirmation.state === "confirmed" ? "Email confirmed, you're signed in" : "We couldn't open that email link"}/></h2><p><T text={account.confirmation.state === "confirmed" ? "Your study account is ready. Kaya mo ’to!" : account.confirmation.message}/></p></section>}
