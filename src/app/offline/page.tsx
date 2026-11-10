@@ -1,0 +1,4 @@
+
+import { T } from "@/components/features/LanguageProvider";
+import Link from "next/link";
+export default function Page(){return <div className="page"><h1><T text="Your offline study desk"/></h1><p><T text="Read the lessons and preview questions already saved on this device. Reconnect to sign in, start an exam, answer the daily question, fetch news or run code. Private account pages are never cached by the service worker."/></p><ul><li><Link href="/learn/numerical"><T text="Numerical lesson"/></Link></li><li><Link href="/learn/verbal-en"><T text="English lesson"/></Link></li><li><Link href="/bank"><T text="Question previews"/></Link></li><li><Link href="/exam-day"><T text="Saved exam-day checklist"/></Link></li></ul><p><T text="Install from your browser’s menu: “Install app” or “Add to Home Screen.” Offline availability requires an initial online visit."/></p></div>;}

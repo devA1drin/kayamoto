@@ -1,3 +1,5 @@
+
+import { T } from "@/components/features/LanguageProvider";
 import Link from "next/link";
 import { sourceById } from "@/content/sources";
 
@@ -8,12 +10,12 @@ export default function Cite({ ids, prefix = "Source" }: { ids: string[]; prefix
   return (
     <p className="small muted">
       {prefix}
-      {items.length > 1 ? "s" : ""}:{" "}
+      <T text={items.length > 1 ? "s" : ""}/><T text=":"/><T text={" "}/>
       {items.map((s, i) => (
         <span key={s.id}>
-          {i > 0 ? "; " : ""}
+          <T text={i > 0 ? "; " : ""}/>
           <Link href={`/sources#${s.id}`}>{shortTitle(s.title)}</Link>
-          {s.kind === "secondary-copy" ? " (third-party copy)" : s.kind === "user-provided" ? " (unverified)" : ""}
+          <T text={s.kind === "secondary-copy" ? " (third-party copy)" : s.kind === "user-provided" ? " (unverified)" : ""}/>
         </span>
       ))}
     </p>

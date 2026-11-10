@@ -1,3 +1,5 @@
+
+
 import type { Subject } from "@/content/types";
 
 const LABELS: Record<Subject["coverageBasis"], { text: string; cls: string; title: string }> = {

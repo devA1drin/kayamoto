@@ -1,3 +1,5 @@
+
+import { T } from "@/components/features/LanguageProvider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Cite from "@/components/Cite";
@@ -20,39 +22,32 @@ export default function MockPage() {
     <div className="page">
       <header className="form-head">
         <div className="form-head__control">
-          <span className="control">Form CC-04 · Full mock examination</span>
-          <span className="control">Facts rev. {LAST_VERIFIED}</span>
+          <span className="control"><T text="Form CC-04 · Full mock examination"/></span>
+          <span className="control"><T text="Facts rev. "/>{LAST_VERIFIED}</span>
         </div>
         <div className="form-head__body">
-        <p className="eyebrow">Practice</p>
-        <h1>Full-length CSE mock</h1>
-        <p className="lede">
-          One sitting, the official number of scored items and the official time limit. Every item is different
-          within a mock, and each new mock draws a fresh selection from the bank.
-        </p>
+        <p className="eyebrow"><T text="Practice"/></p>
+        <h1><T text="Full-length CSE mock"/></h1>
+        <p className="lede"><T text=" One sitting, the official number of scored items and the official time limit. Every item is different within a mock, and each new mock draws a fresh selection from the bank. "/></p>
       </div>
       </header>
 
       <section className="section" aria-labelledby="why-h">
         <div className="section-head">
-          <h2 id="why-h">Why 150 and 145, not 170 and 165</h2>
+          <h2 id="why-h"><T text="Why 150 and 145, not 170 and 165"/></h2>
         </div>
         <div className="stack" style={{ maxWidth: "66ch" }}>
-          <p>
-            The 170 and 165 figures are the totals printed for the whole examination. Each includes 20 items of the
-            Examinee Descriptive Questionnaire (EDQ), a questionnaire about the examinee that is not scored. The
-            scored part, the test proper, is 150 items for Professional and 145 for Subprofessional.
-          </p>
+          <p><T text=" The 170 and 165 figures are the totals printed for the whole examination. Each includes 20 items of the Examinee Descriptive Questionnaire (EDQ), a questionnaire about the examinee that is not scored. The scored part, the test proper, is 150 items for Professional and 145 for Subprofessional. "/></p>
           <Cite ids={cseFormat.sourceIds} />
           <div className="table-wrap">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th scope="col">Level</th>
-                  <th scope="col">Scored items</th>
-                  <th scope="col">EDQ (not scored)</th>
-                  <th scope="col">Total</th>
-                  <th scope="col">Time limit</th>
+                  <th scope="col"><T text="Level"/></th>
+                  <th scope="col"><T text="Scored items"/></th>
+                  <th scope="col"><T text="EDQ (not scored)"/></th>
+                  <th scope="col"><T text="Total"/></th>
+                  <th scope="col"><T text="Time limit"/></th>
                 </tr>
               </thead>
               <tbody>
@@ -68,10 +63,7 @@ export default function MockPage() {
               </tbody>
             </table>
           </div>
-          <p className="note">
-            The mock simulates the scored items only. It does not reproduce the EDQ, and this site never asks for
-            your personal details.
-          </p>
+          <p className="note"><T text=" The mock simulates the scored items only. It does not reproduce the EDQ, and this site never asks for your personal details. "/></p>
         </div>
       </section>
 
@@ -82,9 +74,9 @@ export default function MockPage() {
         return (
           <section key={track} className="section" aria-labelledby={`${track}-h`}>
             <div className="section-head">
-              <h2 id={`${track}-h`}>{t.name}</h2>
+              <h2 id={`${track}-h`}><T text={t.name}/></h2>
               <span className="small muted">
-                {fmt.items} items · {fmt.timeLimit}
+                {fmt.items}<T text=" items · "/>{fmt.timeLimit}
               </span>
             </div>
             <div className="stack">
@@ -92,9 +84,9 @@ export default function MockPage() {
                 <table className="data-table">
                   <thead>
                     <tr>
-                      <th scope="col">Part</th>
-                      <th scope="col">Items in the mock</th>
-                      <th scope="col">Items in the bank</th>
+                      <th scope="col"><T text="Part"/></th>
+                      <th scope="col"><T text="Items in the mock"/></th>
+                      <th scope="col"><T text="Items in the bank"/></th>
                     </tr>
                   </thead>
                   <tbody>
@@ -106,19 +98,17 @@ export default function MockPage() {
                       </tr>
                     ))}
                     <tr>
-                      <th scope="row">Total</th>
+                      <th scope="row"><T text="Total"/></th>
                       <td>{fmt.items}</td>
                       <td>{questionsForTrack(track).length}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-              <p className="small muted">Our practice mix. CSC does not publish how many items each subject has.</p>
+              <p className="small muted"><T text="Our practice mix. CSC does not publish how many items each subject has."/></p>
               {short.length ? (
-                <p className="note">
-                  Not available yet: the bank needs more items in{" "}
-                  {short.map((s) => `${getSubject(s.subject).short} (${s.have} of ${s.need})`).join(", ")}.
-                </p>
+                <p className="note"><T text=" Not available yet: the bank needs more items in"/><T text={" "}/>
+                  {short.map((s) => `${getSubject(s.subject).short} (${s.have} of ${s.need})`).join(", ")}<T text=". "/></p>
               ) : (
                 <MockStart track={track} />
               )}
@@ -129,25 +119,13 @@ export default function MockPage() {
 
       <section className="section" aria-labelledby="read-h">
         <div className="section-head">
-          <h2 id="read-h">Reading your result</h2>
+          <h2 id="read-h"><T text="Reading your result"/></h2>
         </div>
         <ul className="ruled-list" style={{ maxWidth: "66ch" }}>
-          <li>
-            The result shows the percent of items you answered correctly. It is not a CSC general rating. CSC
-            passes examinees with a general rating of at least 80.00 and does not publish how raw scores convert
-            to that rating.
-          </li>
-          <li>
-            Items appear part by part in the order above, which is our choice. Items that share a reading passage
-            or table are kept together.
-          </li>
-          <li>
-            The mock uses written items only, not generated number drills. The bank is still finite, so later mocks
-            will repeat some items you have seen.
-          </li>
-          <li>
-            For shorter or untimed work, <Link href="/practice">build a practice set</Link> instead.
-          </li>
+          <li><T text=" The result shows the percent of items you answered correctly. It is not a CSC general rating. CSC passes examinees with a general rating of at least 80.00 and does not publish how raw scores convert to that rating. "/></li>
+          <li><T text=" Items appear part by part in the order above, which is our choice. Items that share a reading passage or table are kept together. "/></li>
+          <li><T text=" The mock uses written items only, not generated number drills. The bank is still finite, so later mocks will repeat some items you have seen. "/></li>
+          <li><T text=" For shorter or untimed work, "/><Link href="/practice"><T text="build a practice set"/></Link><T text=" instead. "/></li>
         </ul>
       </section>
     </div>

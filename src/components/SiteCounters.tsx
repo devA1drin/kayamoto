@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
+
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { loadSiteCounts, type SiteCounts, type VisitorStore } from "@/lib/site-counters";
 import styles from "./SiteCounters.module.css";
@@ -24,11 +26,11 @@ export default function SiteCounters({ compact = false }: { compact?: boolean })
   const counts = useContext(Context);
   if (!counts) return null;
   const visitors = numbers.format(counts.unique_visitors), accounts = numbers.format(counts.accounts_created);
-  if (compact) return <p className={styles.compact} data-site-counter="footer">{visitors} unique browsers · {accounts} accounts</p>;
+  if (compact) return <p className={styles.compact} data-site-counter="footer">{visitors}<T text=" unique browsers · "/>{accounts}<T text=" accounts"/></p>;
   return <aside className={styles.register} aria-label="Reviewer visitor register" data-site-counter="desk" data-visitors={counts.unique_visitors} data-accounts={counts.accounts_created}>
-    <p className="control">STUDY DESK · VISITOR REGISTER</p>
-    <p className={styles.totals}>Opened by <strong>{visitors}</strong> reviewers · <strong>{accounts}</strong> accounts created</p>
-    <p className={styles.note}>{numbers.format(counts.visitors_today)} unique browsers today · Counting since November 10, 2026 (Manila).</p>
-    <p className={styles.note}>Visitors are unique browsers, not people. Accounts include unconfirmed signups; deleted accounts are excluded. No IP addresses or user agents are stored in this register.</p>
+    <p className="control"><T text="STUDY DESK · VISITOR REGISTER"/></p>
+    <p className={styles.totals}><T text="Opened by "/><strong>{visitors}</strong><T text=" reviewers · "/><strong>{accounts}</strong><T text=" accounts created"/></p>
+    <p className={styles.note}>{numbers.format(counts.visitors_today)}<T text=" unique browsers today · Counting since November 10, 2026 (Manila)."/></p>
+    <p className={styles.note}><T text="Visitors are unique browsers, not people. Accounts include unconfirmed signups; deleted accounts are excluded. No IP addresses or user agents are stored in this register."/></p>
   </aside>;
 }

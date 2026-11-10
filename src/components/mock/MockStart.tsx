@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
+
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -39,13 +41,9 @@ export default function MockStart({ track }: { track: CseTrack }) {
   return (
     <div className="row">
       {open ? (
-        <Link className="btn" href={`/session/${open.id}`}>
-          Resume your open mock
-        </Link>
+        <Link className="btn" href={`/session/${open.id}`}><T text=" Resume your open mock "/></Link>
       ) : null}
-      <button type="button" className={open ? "btn btn--quiet" : "btn"} onClick={() => setConfirming(true)}>
-        Start {fmt.items}-item mock
-      </button>
+      <button type="button" className={open ? "btn btn--quiet" : "btn"} onClick={() => setConfirming(true)}><T text=" Start "/>{fmt.items}<T text="-item mock "/></button>
       <ConfirmDialog
         open={confirming}
         title={`Start a full-length ${name} mock?`}
@@ -57,10 +55,8 @@ export default function MockStart({ track }: { track: CseTrack }) {
         }}
       >
         <p>
-          {fmt.items} items, {fmt.timeLimit}. The clock starts now and keeps running if you close the tab, as it
-          would in the exam room. When time runs out, the set is submitted with whatever you have answered.
-        </p>
-        {open ? <p>Your open mock stays in History; this starts a separate one.</p> : null}
+          {fmt.items}<T text=" items, "/>{fmt.timeLimit}<T text=". The clock starts now and keeps running if you close the tab, as it would in the exam room. When time runs out, the set is submitted with whatever you have answered. "/></p>
+        {open ? <p><T text="Your open mock stays in History; this starts a separate one."/></p> : null}
       </ConfirmDialog>
     </div>
   );

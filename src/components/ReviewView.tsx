@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
+
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -31,7 +33,7 @@ function ItemList({ ids, bookmarks }: { ids: string[]; bookmarks: string[] }) {
           <li key={id}>
             <details>
               <summary style={{ cursor: "pointer" }}>
-                <span className="tag">{getSubject(q.subject).short}</span>{" "}
+                <span className="tag">{getSubject(q.subject).short}</span><T text={" "}/>
                 <span style={{ fontFamily: "var(--font-serif)" }} lang={q.lang === "fil" ? "fil" : undefined}>
                   {q.prompt.split("\n")[0]}
                 </span>
@@ -47,7 +49,7 @@ function ItemList({ ids, bookmarks }: { ids: string[]; bookmarks: string[] }) {
                     aria-pressed={marked}
                     onClick={() => updateState((st) => toggleBookmark(st, id))}
                   >
-                    {marked ? "Remove bookmark" : "Bookmark"}
+                    <T text={marked ? "Remove bookmark" : "Bookmark"}/>
                   </button>
                 </div>
               </div>
@@ -65,7 +67,7 @@ export default function ReviewView() {
   const hydrated = useHydrated();
   const mistakes = useMemo(() => mistakeIds(state.sessions), [state.sessions]);
 
-  if (!hydrated) return <p className="muted">Loading…</p>;
+  if (!hydrated) return <p className="muted"><T text="Loading…"/></p>;
 
   const practise = (ids: string[], label: string) => {
     const subjects = [...new Set(ids.map((id) => resolveQuestion(id)!.subject))] as SubjectId[];
@@ -84,46 +86,40 @@ export default function ReviewView() {
     <div className="stack" style={{ gap: "var(--space-7)" }}>
       <section aria-labelledby="mistakes" className="stack">
         <div className="section-head">
-          <h2 id="mistakes">Mistakes ({mistakes.length})</h2>
+          <h2 id="mistakes"><T text="Mistakes ("/>{mistakes.length}<T text=")"/></h2>
           {mistakes.length ? (
             <button
               type="button"
               className="btn btn--small"
               onClick={() => practise(mistakes, `Mistakes review · ${plural(mistakes.length, "item")}`)}
-            >
-              Practise all {mistakes.length}
+            ><T text=" Practise all "/>{mistakes.length}
             </button>
           ) : null}
         </div>
         {mistakes.length ? (
           <ItemList ids={mistakes} bookmarks={state.bookmarks} />
         ) : (
-          <p className="muted">
-            No mistakes recorded. Items you answer incorrectly in a submitted set will be listed here.{" "}
-            <Link href="/practice">Start a set</Link>.
-          </p>
+          <p className="muted"><T text=" No mistakes recorded. Items you answer incorrectly in a submitted set will be listed here."/><T text={" "}/>
+            <Link href="/practice"><T text="Start a set"/></Link><T text=". "/></p>
         )}
       </section>
 
       <section aria-labelledby="bookmarks" className="stack">
         <div className="section-head">
-          <h2 id="bookmarks">Bookmarks ({state.bookmarks.length})</h2>
+          <h2 id="bookmarks"><T text="Bookmarks ("/>{state.bookmarks.length}<T text=")"/></h2>
           {state.bookmarks.length ? (
             <button
               type="button"
               className="btn btn--small"
               onClick={() => practise(state.bookmarks, `Bookmarks · ${plural(state.bookmarks.length, "item")}`)}
-            >
-              Practise all {state.bookmarks.length}
+            ><T text=" Practise all "/>{state.bookmarks.length}
             </button>
           ) : null}
         </div>
         {state.bookmarks.length ? (
           <ItemList ids={state.bookmarks} bookmarks={state.bookmarks} />
         ) : (
-          <p className="muted">
-            No bookmarks yet. Use “Bookmark” during a set or in the <Link href="/bank">question bank</Link>.
-          </p>
+          <p className="muted"><T text=" No bookmarks yet. Use “Bookmark” during a set or in the "/><Link href="/bank"><T text="question bank"/></Link><T text=". "/></p>
         )}
       </section>
     </div>

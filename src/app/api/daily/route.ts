@@ -1,0 +1,3 @@
+import { serverAccount,sameOrigin } from "@/lib/server-auth";
+import { dailyQuestion,manilaDay } from "@/lib/features";
+export async function POST(request:Request){if(!sameOrigin(request))return Response.json({error:"Invalid origin"},{status:403});if(!await serverAccount())return Response.json({error:"Sign in required"},{status:401});try{const data=await request.json();const q=dailyQuestion(manilaDay());if(data.day!==manilaDay()||!Number.isInteger(data.answer)||data.answer<0||data.answer>=q.choices.length)return Response.json({error:"Reload today’s question"},{status:400});return Response.json({correct:data.answer===q.answer},{headers:{"Cache-Control":"private, no-store"}});}catch{return Response.json({error:"Invalid answer"},{status:400});}}

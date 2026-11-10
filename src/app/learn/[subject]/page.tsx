@@ -1,3 +1,5 @@
+
+import { T } from "@/components/features/LanguageProvider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -39,11 +41,10 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
   return (
     <div className={styles.layout} data-track={theme}>
       <header className={styles.head}>
-        <p className="control">
-          Study notes · {subject.short} ·{" "}
+        <p className="control"><T text=" Study notes · "/>{subject.short}<T text=" ·"/><T text={" "}/>
           {subject.tracks.map((t, i) => (
             <span key={t}>
-              {i > 0 ? " / " : ""}
+              <T text={i > 0 ? " / " : ""}/>
               <Link href={`/tracks/${getTrack(t).slug}`}>{getTrack(t).short}</Link>
             </span>
           ))}
@@ -52,7 +53,7 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
         {lesson ? <p className={styles.dek}>{lesson.summary}</p> : null}
         <div className="row">
           <BasisTag basis={subject.coverageBasis} />
-          <span className="small muted">Scope: {subject.scope}</span>
+          <span className="small muted"><T text="Scope: "/>{subject.scope}</span>
         </div>
       </header>
 
@@ -64,7 +65,7 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
                 <section key={sec.heading} className={styles.section}>
                   <div className={styles.secMain}>
                     <h2>
-                      <span className="sec-no">§{n + 1}</span> {sec.heading}
+                      <span className="sec-no"><T text="§"/>{n + 1}</span> {sec.heading}
                     </h2>
                     {sec.paragraphs?.map((p) => (
                       <p key={p.slice(0, 40)}>{p}</p>
@@ -111,12 +112,12 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
                 <section className={styles.section}>
                   <div className={styles.secMain}>
                     <h2>
-                      <span className="sec-no">§{lesson.sections.length + 1}</span> {label.ex}
+                      <span className="sec-no"><T text="§"/>{lesson.sections.length + 1}</span> {label.ex}
                     </h2>
                     {lesson.examples.map((ex, k) => (
                       <div key={ex.problem} className={styles.example}>
                         <p className={styles.exNo}>
-                          {isFil ? "Halimbawa" : "Example"} {k + 1}
+                          <T text={isFil ? "Halimbawa" : "Example"}/> {k + 1}
                         </p>
                         <p className={styles.exProblem}>{ex.problem}</p>
                         <ol className={styles.steps}>
@@ -137,7 +138,7 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
                 <section className={styles.section}>
                   <div className={styles.secMain}>
                     <h2>
-                      <span className="sec-no">!</span> {label.traps}
+                      <span className="sec-no"><T text="!"/></span> {label.traps}
                     </h2>
                     <ul className={styles.traps}>
                       {lesson.pitfalls.map((p) => (
@@ -149,7 +150,7 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
               ) : null}
             </>
           ) : (
-            <p className="muted">Notes for this subject have not been written yet.</p>
+            <p className="muted"><T text="Notes for this subject have not been written yet."/></p>
           )}
           <div className={styles.cite}>
             <Cite ids={subject.sourceIds} prefix="Coverage source" />
@@ -158,8 +159,8 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
 
         <aside className={styles.rail} aria-label="Practise this subject">
           <div className={styles.railInner}>
-            <p className="eyebrow">Practise this subject</p>
-            <p className="small muted num">{total} items in the bank</p>
+            <p className="eyebrow"><T text="Practise this subject"/></p>
+            <p className="small muted num">{total}<T text=" items in the bank"/></p>
             <table className={styles.skillTable}>
               <tbody>
                 {subject.skills.map((sk) => (
@@ -180,12 +181,10 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
                   label={`${subject.short} · ${getTrack(t).short}`}
                   className="btn btn--small"
                 >
-                  {subject.tracks.length > 1 ? `10 items · ${getTrack(t).short}` : "Start 10 items"}
+                  <T text={subject.tracks.length > 1 ? `10 items · ${getTrack(t).short}` : "Start 10 items"}/>
                 </QuickStart>
               ))}
-              <Link className="btn btn--quiet btn--small" href={`/bank?subject=${subject.id}`}>
-                Browse these items
-              </Link>
+              <Link className="btn btn--quiet btn--small" href={`/bank?subject=${subject.id}`}><T text=" Browse these items "/></Link>
             </div>
           </div>
         </aside>

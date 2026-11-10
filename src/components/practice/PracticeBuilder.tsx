@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
+
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
@@ -95,12 +97,10 @@ export default function PracticeBuilder() {
 
   return (
     <form className={styles.layout} onSubmit={start} aria-labelledby={`${formId}-h`}>
-      <h2 id={`${formId}-h`} className="visually-hidden">
-        Practice set options
-      </h2>
+      <h2 id={`${formId}-h`} className="visually-hidden"><T text=" Practice set options "/></h2>
       <div className={styles.options}>
         <fieldset className={styles.block}>
-          <legend className={styles.legend}>1. Track</legend>
+          <legend className={styles.legend}><T text="1. Track"/></legend>
           <div className="segmented" role="radiogroup">
             {tracks.map((t) => (
               <label key={t.id}>
@@ -111,14 +111,14 @@ export default function PracticeBuilder() {
                   checked={track === t.id}
                   onChange={() => changeTrack(t.id)}
                 />
-                <span>{t.name}</span>
+                <span><T text={t.name}/></span>
               </label>
             ))}
           </div>
         </fieldset>
 
         <fieldset className={styles.block}>
-          <legend className={styles.legend}>2. Subjects</legend>
+          <legend className={styles.legend}><T text="2. Subjects"/></legend>
           <div className={styles.subjectGrid}>
             {trackInfo.subjects.map((sid) => {
               const s = getSubject(sid);
@@ -128,34 +128,27 @@ export default function PracticeBuilder() {
                   <input type="checkbox" checked={selected.includes(sid)} onChange={() => toggleSubject(sid)} />
                   <span>
                     {s.title}
-                    <span className="small muted num"> · {n}</span>
-                    {s.coverageBasis === "supplementary" ? <span className="small muted"> · supplementary</span> : null}
+                    <span className="small muted num"><T text=" · "/>{n}</span>
+                    {s.coverageBasis === "supplementary" ? <span className="small muted"><T text=" · supplementary"/></span> : null}
                   </span>
                 </label>
               );
             })}
           </div>
           <div className="row small">
-            <button type="button" className="linkish" onClick={() => setSelected(trackInfo.subjects)}>
-              Select all
-            </button>
-            <button type="button" className="linkish" onClick={() => setSelected([])}>
-              Clear
-            </button>
+            <button type="button" className="linkish" onClick={() => setSelected(trackInfo.subjects)}><T text=" Select all "/></button>
+            <button type="button" className="linkish" onClick={() => setSelected([])}><T text=" Clear "/></button>
           </div>
           {generatedAllowed ? (
             <label className="check small">
               <input type="checkbox" checked={withGenerated} onChange={(e) => setWithGenerated(e.target.checked)} />
-              <span>
-                Add generated numerical drills (percent, discount, sequences, work, ratio, interest, averages). They
-                are built from tested templates and let you practise longer sets; they are not hand-written items.
-              </span>
+              <span><T text=" Add generated numerical drills (percent, discount, sequences, work, ratio, interest, averages). They are built from tested templates and let you practise longer sets; they are not hand-written items. "/></span>
             </label>
           ) : null}
         </fieldset>
 
         <fieldset className={styles.block}>
-          <legend className={styles.legend}>3. Length</legend>
+          <legend className={styles.legend}><T text="3. Length"/></legend>
           <div className="segmented">
             {COUNTS.map((c) => (
               <label key={c}>
@@ -171,22 +164,20 @@ export default function PracticeBuilder() {
             ))}
             <label>
               <input type="radio" name="count" checked={count === "all"} onChange={() => setCount("all")} />
-              <span>All available ({maxItems})</span>
+              <span><T text="All available ("/>{maxItems}<T text=")"/></span>
             </label>
           </div>
           {wanted > maxItems ? (
-            <p className="small" role="status">
-              Only {maxItems} items match your selection, so the set will have {maxItems}.
-            </p>
+            <p className="small" role="status"><T text=" Only "/>{maxItems}<T text=" items match your selection, so the set will have "/>{maxItems}<T text=". "/></p>
           ) : null}
         </fieldset>
 
         <fieldset className={styles.block}>
-          <legend className={styles.legend}>4. Timing</legend>
+          <legend className={styles.legend}><T text="4. Timing"/></legend>
           <div className="segmented">
             <label>
               <input type="radio" name="timer" checked={timer === "off"} onChange={() => setTimer("off")} />
-              <span>Untimed</span>
+              <span><T text="Untimed"/></span>
             </label>
             <label>
               <input
@@ -196,16 +187,16 @@ export default function PracticeBuilder() {
                 disabled={!pace}
                 onChange={() => setTimer("official")}
               />
-              <span>Official pace</span>
+              <span><T text="Official pace"/></span>
             </label>
             <label>
               <input type="radio" name="timer" checked={timer === "custom"} onChange={() => setTimer("custom")} />
-              <span>Custom</span>
+              <span><T text="Custom"/></span>
             </label>
           </div>
           {timer === "custom" ? (
             <label className={`field ${styles.minutes}`}>
-              <span className="field-label">Minutes</span>
+              <span className="field-label"><T text="Minutes"/></span>
               <input
                 className="input"
                 type="number"
@@ -217,15 +208,13 @@ export default function PracticeBuilder() {
             </label>
           ) : null}
           <p className="small muted">
-            {pace
+            <T text={pace
               ? `Official pace is about ${pace} seconds per item (${level?.timeLimit} ÷ ${level?.testProper} scored items).`
-              : "No official time limit for the DICT diagnostic has been verified, so there is no official-pace option."}{" "}
-            Timed sets keep counting if you leave the page and submit automatically at zero.
-          </p>
+              : "No official time limit for the DICT diagnostic has been verified, so there is no official-pace option."}/><T text={" "}/><T text=" Timed sets keep counting if you leave the page and submit automatically at zero. "/></p>
         </fieldset>
 
         <fieldset className={styles.block}>
-          <legend className={styles.legend}>5. Feedback</legend>
+          <legend className={styles.legend}><T text="5. Feedback"/></legend>
           <div className="segmented">
             <label>
               <input
@@ -234,48 +223,45 @@ export default function PracticeBuilder() {
                 checked={feedback === "study"}
                 onChange={() => setFeedbackPick("study")}
               />
-              <span>Check each answer</span>
+              <span><T text="Check each answer"/></span>
             </label>
             <label>
               <input type="radio" name="feedback" checked={feedback === "exam"} onChange={() => setFeedbackPick("exam")} />
-              <span>Exam style</span>
+              <span><T text="Exam style"/></span>
             </label>
           </div>
           <p className="small muted">
-            {feedback === "study"
+            <T text={feedback === "study"
               ? "Press Check after each answer to lock it and see why it is right or wrong, with the tutor explaining."
-              : "No feedback until you submit, like the real sitting. Explanations appear on the score sheet."}
+              : "No feedback until you submit, like the real sitting. Explanations appear on the score sheet."}/>
           </p>
         </fieldset>
       </div>
 
       <aside className={styles.summary} aria-live="polite">
-        <p className="eyebrow">This set</p>
+        <p className="eyebrow"><T text="This set"/></p>
         <p className={styles.bigCount}>
-          <span className="num">{finalCount}</span> items
-        </p>
+          <span className="num">{finalCount}</span><T text=" items "/></p>
         <dl className="dl-grid small">
-          <dt>Subjects</dt>
-          <dd>{selected.length ? plural(selected.length, "subject") : "None selected"}</dd>
-          <dt>Drawn from</dt>
+          <dt><T text="Subjects"/></dt>
+          <dd><T text={selected.length ? plural(selected.length, "subject") : "None selected"}/></dd>
+          <dt><T text="Drawn from"/></dt>
           <dd>
-            {authored} hand-written{useGenerated ? " + generated numerical" : ""}
+            {authored}<T text=" hand-written"/><T text={useGenerated ? " + generated numerical" : ""}/>
           </dd>
-          <dt>Timing</dt>
-          <dd>{timeLimitSec ? formatMinutes(timeLimitSec) : "Untimed"}</dd>
-          <dt>Feedback</dt>
-          <dd>{feedback === "study" ? "After each Check" : "After submitting"}</dd>
+          <dt><T text="Timing"/></dt>
+          <dd><T text={timeLimitSec ? formatMinutes(timeLimitSec) : "Untimed"}/></dd>
+          <dt><T text="Feedback"/></dt>
+          <dd><T text={feedback === "study" ? "After each Check" : "After submitting"}/></dd>
         </dl>
         <p className={`small ${styles.reference}`}>
-          <strong>Official exam, for reference:</strong>{" "}
-          {level
+          <strong><T text="Official exam, for reference:"/></strong><T text={" "}/>
+          <T text={level
             ? `${level.testProper} scored items + ${level.edq} EDQ, ${level.timeLimit}.`
-            : "item count and time limit not verified."}
+            : "item count and time limit not verified."}/>
         </p>
-        <button className="btn" type="submit" disabled={!selected.length || finalCount === 0}>
-          Start set
-        </button>
-        {!selected.length ? <p className="small">Choose at least one subject.</p> : null}
+        <button className="btn" type="submit" disabled={!selected.length || finalCount === 0}><T text=" Start set "/></button>
+        {!selected.length ? <p className="small"><T text="Choose at least one subject."/></p> : null}
       </aside>
     </form>
   );

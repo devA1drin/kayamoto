@@ -1,17 +1,1 @@
-{
-  "name": "Kaya Mo ’To",
-  "short_name": "Kaya Mo ’To",
-  "description": "Independent reviewer for CSE Professional, CSE Subprofessional and DICT.",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#f2eee3",
-  "theme_color": "#f2eee3",
-  "icons": [
-    {
-      "src": "/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ]
-}
+{"id":"/","name":"Kaya Mo ’To — CSE & DICT Reviewer","short_name":"Kaya Mo ’To","start_url":"/","scope":"/","display":"standalone","background_color":"#f2eee3","theme_color":"#192634","lang":"en-PH","description":"Private practice, public lessons and offline review.","icons":[{"src":"/icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"/icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}

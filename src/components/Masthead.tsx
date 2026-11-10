@@ -1,5 +1,9 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
 
+
+import { LanguageControls } from "./features/LanguageProvider";
+import { useAccount } from "./account/AccountProvider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -29,6 +33,9 @@ const tools: NavItem[] = [
   { href: "/history", label: "History" },
   { href: "/hands-on", label: "Hands-on" },
   { href: "/news", label: "News" },
+  { href: "/daily", label: "Daily question" },
+  { href: "/exam-day", label: "Exam-day checklist" },
+  { href: "/leaderboard", label: "Organization leaderboard" },
   { href: "/sources", label: "Sources" },
   { href: "/about", label: "About" },
   { href: "/account", label: "Account" },
@@ -50,6 +57,7 @@ export function MastheadFallback() {
 }
 
 function MastheadView({ pathname }: { pathname: string }) {
+  const {user,username}=useAccount();
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const [openedAt, setOpenedAt] = useState(pathname);
@@ -79,17 +87,17 @@ function MastheadView({ pathname }: { pathname: string }) {
     <header className={styles.mast}>
       <div className={styles.strip}>
         <div className={styles.inner}>
-          <span className="control">Independent reviewer · not a CSC or DICT publication</span>
-          <span className={`control ${styles.stripRight}`}>Guest / account study file</span>
+          <span className="control"><T text="Independent reviewer · not a CSC or DICT publication"/></span>
+          <span className={`control ${styles.stripRight}`}><T text={user?`Signed in as @${username??"choose_username"}`:"Sign in to practice"}/></span>
+          <LanguageControls/>
         </div>
       </div>
       <div className={styles.inner}>
         <div className={styles.top}>
           <Link href="/" className={styles.brand}>
-            <span className={styles.wordmark}>
-              Kaya Mo{" "}<span className={styles.contraction}>’To</span>
+            <span className={styles.wordmark}><T text=" Kaya Mo"/><T text={" "}/><span className={styles.contraction}><T text="’To"/></span>
             </span>
-            <span className={styles.tagline}>Reviewer for the Career Service and DICT ICT Proficiency exams</span>
+            <span className={styles.tagline}><T text="Reviewer for the Career Service and DICT ICT Proficiency exams"/></span>
           </Link>
           <button
             ref={menuButton}
@@ -99,7 +107,7 @@ function MastheadView({ pathname }: { pathname: string }) {
             aria-controls="site-nav"
             onClick={() => setOpen((v) => !v)}
           >
-            {open ? "Close" : "Menu"}
+            <T text={open ? "Close" : "Menu"}/>
           </button>
         </div>
         <nav id="site-nav" aria-label="Site" className={`${styles.nav} ${open ? styles.open : ""}`}>
@@ -117,7 +125,7 @@ function MastheadView({ pathname }: { pathname: string }) {
                     <span className={styles.tabCode} aria-hidden="true">
                       {t.code}
                     </span>
-                    {t.label}
+                    <T text={t.label}/>
                   </Link>
                 </li>
               );
@@ -134,12 +142,12 @@ function MastheadView({ pathname }: { pathname: string }) {
                     className={`${styles.tool} ${active ? styles.toolOn : ""}`}
                     aria-current={active ? "page" : undefined}
                   >
-                    {t.label}
+                    <T text={t.label}/>
                     {t.href === "/review" && reviewCount > 0 ? (
                       <span className={styles.count}>
-                        <span className="visually-hidden">, </span>
+                        <span className="visually-hidden"><T text=", "/></span>
                         {reviewCount}
-                        <span className="visually-hidden"> items</span>
+                        <span className="visually-hidden"><T text=" items"/></span>
                       </span>
                     ) : null}
                   </Link>

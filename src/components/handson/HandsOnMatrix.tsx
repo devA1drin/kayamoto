@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
+
 
 import Link from "next/link";
 import { useId, useState } from "react";
@@ -43,19 +45,16 @@ export default function HandsOnMatrix({ areas, rows, languageNote }: { areas: Ha
   return (
     <section className={styles.matrixWrap} aria-labelledby={`${ids}-h`}>
       <div className={styles.sheetBar}>
-        <h2 id={`${ids}-h`} className={styles.sheetTitle}>
-          Sheet 1 — Coverage matrix
-        </h2>
+        <h2 id={`${ids}-h`} className={styles.sheetTitle}><T text=" Sheet 1 — Coverage matrix "/></h2>
         <span className="control">
-          {shown.length} of {rows.length} exercises shown
-        </span>
+          {shown.length}<T text=" of "/>{rows.length}<T text=" exercises shown "/></span>
       </div>
 
       <div className={styles.filters} role="group" aria-label="Filter exercises">
         <label className={styles.filter}>
-          <span className={styles.filterLabel}>Area</span>
+          <span className={styles.filterLabel}><T text="Area"/></span>
           <select value={area} onChange={(e) => setArea(e.target.value as HandsOnAreaId | "all")}>
-            <option value="all">All areas</option>
+            <option value="all"><T text="All areas"/></option>
             {areas.map((a) => (
               <option key={a.id} value={a.id}>
                 {String(a.no).padStart(2, "0")} {a.title}
@@ -64,7 +63,7 @@ export default function HandsOnMatrix({ areas, rows, languageNote }: { areas: Ha
           </select>
         </label>
         <label className={styles.filter}>
-          <span className={styles.filterLabel}>Difficulty</span>
+          <span className={styles.filterLabel}><T text="Difficulty"/></span>
           <select value={level} onChange={(e) => setLevel(e.target.value as HandsOnDifficulty | "all")}>
             {LEVELS.map((l) => (
               <option key={l.id} value={l.id}>
@@ -74,7 +73,7 @@ export default function HandsOnMatrix({ areas, rows, languageNote }: { areas: Ha
           </select>
         </label>
         <fieldset className={styles.filter}>
-          <legend className={styles.filterLabel}>Solution language</legend>
+          <legend className={styles.filterLabel}><T text="Solution language"/></legend>
           <div className={styles.seg}>
             {(["java", "csharp"] as const).map((l) => (
               <label key={l} className={styles.segOpt}>
@@ -86,7 +85,7 @@ export default function HandsOnMatrix({ areas, rows, languageNote }: { areas: Ha
                   disabled={!hydrated}
                   onChange={() => updateState((s) => updateSettings(s, { codeLang: l }))}
                 />
-                <span>{l === "java" ? "Java" : "C#"}</span>
+                <span><T text={l === "java" ? "Java" : "C#"}/></span>
               </label>
             ))}
           </div>
@@ -96,27 +95,20 @@ export default function HandsOnMatrix({ areas, rows, languageNote }: { areas: Ha
 
       <div className={styles.scroller} role="region" aria-label="Coverage matrix, scrolls sideways" tabIndex={0}>
         <table className={styles.matrix}>
-          <caption className="visually-hidden">
-            Exercises against the seven coverage areas. A filled mark is the exercise&apos;s primary area; a hollow mark
-            means it also practises that area.
-          </caption>
+          <caption className="visually-hidden"><T text=" Exercises against the seven coverage areas. A filled mark is the exercise's primary area; a hollow mark means it also practises that area. "/></caption>
           <thead>
             <tr>
-              <th scope="col" className={styles.colNo}>
-                No.
-              </th>
-              <th scope="col" className={styles.colTitle}>
-                Exercise
-              </th>
-              <th scope="col">Level</th>
-              <th scope="col">Time</th>
+              <th scope="col" className={styles.colNo}><T text=" No. "/></th>
+              <th scope="col" className={styles.colTitle}><T text=" Exercise "/></th>
+              <th scope="col"><T text="Level"/></th>
+              <th scope="col"><T text="Time"/></th>
               {areas.map((a) => (
                 <th key={a.id} scope="col" className={`${styles.colArea} ${area === a.id ? styles.colOn : ""}`} title={a.title}>
                   <span aria-hidden="true">{String(a.no).padStart(2, "0")}</span>
                   <span className={styles.areaShort}>{a.title}</span>
                 </th>
               ))}
-              <th scope="col">Checks</th>
+              <th scope="col"><T text="Checks"/></th>
             </tr>
           </thead>
           <tbody>
@@ -142,35 +134,31 @@ export default function HandsOnMatrix({ areas, rows, languageNote }: { areas: Ha
                         {skills ? (
                           <>
                             <span aria-hidden="true" className={primary ? styles.markPrimary : styles.markAlso}>
-                              {primary ? "●" : "○"}
+                              <T text={primary ? "●" : "○"}/>
                             </span>
                             <span className="visually-hidden">
-                              {primary ? "Primary" : "Also"}: {skills.join(", ")}
+                              <T text={primary ? "Primary" : "Also"}/><T text=": "/>{skills.join(", ")}
                             </span>
                           </>
                         ) : (
-                          <span className="visually-hidden">not covered</span>
+                          <span className="visually-hidden"><T text="not covered"/></span>
                         )}
                       </td>
                     );
                   })}
-                  <td className="num">{done === null ? "…" : `${done}/${r.checks}`}</td>
+                  <td className="num"><T text={done === null ? "…" : `${done}/${r.checks}`}/></td>
                 </tr>
               );
             })}
             {shown.length === 0 ? (
               <tr>
-                <td colSpan={5 + areas.length} className={styles.empty}>
-                  No exercise matches both filters.
-                </td>
+                <td colSpan={5 + areas.length} className={styles.empty}><T text=" No exercise matches both filters. "/></td>
               </tr>
             ) : null}
           </tbody>
           <tfoot>
             <tr>
-              <th scope="row" colSpan={4}>
-                Primary exercises per area
-              </th>
+              <th scope="row" colSpan={4}><T text=" Primary exercises per area "/></th>
               {areas.map((a) => (
                 <td key={a.id} className="num">
                   {primaryCount(a.id)}
@@ -179,11 +167,9 @@ export default function HandsOnMatrix({ areas, rows, languageNote }: { areas: Ha
               <td />
             </tr>
             <tr>
-              <th scope="row" colSpan={4}>
-                Named in the 2023 FAQ copy
-              </th>
+              <th scope="row" colSpan={4}><T text=" Named in the 2023 FAQ copy "/></th>
               {areas.map((a) => (
-                <td key={a.id}>{a.inFaq2023 ? "Yes" : "—"}</td>
+                <td key={a.id}><T text={a.inFaq2023 ? "Yes" : "—"}/></td>
               ))}
               <td />
             </tr>
@@ -191,16 +177,8 @@ export default function HandsOnMatrix({ areas, rows, languageNote }: { areas: Ha
         </table>
       </div>
       <p className={styles.legend}>
-        <span aria-hidden="true" className={styles.markPrimary}>
-          ●
-        </span>{" "}
-        primary area &nbsp;{" "}
-        <span aria-hidden="true" className={styles.markAlso}>
-          ○
-        </span>{" "}
-        also practised &nbsp; WU warm-up · EX exam-level · CAP six-hour capstone · Checks = self-checks ticked on this
-        device. Hover or focus a mark to see the sub-skills.
-      </p>
+        <span aria-hidden="true" className={styles.markPrimary}><T text=" ● "/></span><T text={" "}/><T text=" primary area "/><T text={" "}/>
+        <span aria-hidden="true" className={styles.markAlso}><T text=" ○ "/></span><T text={" "}/><T text=" also practised WU warm-up · EX exam-level · CAP six-hour capstone · Checks = self-checks ticked on this device. Hover or focus a mark to see the sub-skills. "/></p>
     </section>
   );
 }

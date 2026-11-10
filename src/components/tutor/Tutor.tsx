@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
+
 
 import dynamic from "next/dynamic";
 import { useEffect, useEffectEvent, useState } from "react";
@@ -90,9 +92,7 @@ export default function Tutor({ line, track }: { line: TutorLine | null; track: 
           type="button"
           className="btn btn--quiet btn--small"
           onClick={() => updateState((s) => updateSettings(s, { tutor: true }))}
-        >
-          Show tutor
-        </button>
+        ><T text=" Show tutor "/></button>
       </div>
     );
   }
@@ -125,7 +125,7 @@ export default function Tutor({ line, track }: { line: TutorLine | null; track: 
             {typing ? <span className={styles.caret} /> : null}
           </p>
         ) : (
-          <p className={styles.waiting}>Choose an answer, then press Check. I will tell you why.</p>
+          <p className={styles.waiting}><T text="Choose an answer, then press Check. I will tell you why."/></p>
         )}
       </div>
       <div className={styles.controls}>
@@ -135,17 +135,14 @@ export default function Tutor({ line, track }: { line: TutorLine | null; track: 
             className="btn btn--quiet btn--small"
             aria-pressed={settings.readAloud}
             onClick={() => updateState((s) => updateSettings(s, { readAloud: !s.settings.readAloud }))}
-          >
-            Read aloud: {settings.readAloud ? "on" : "off"}
+          ><T text=" Read aloud: "/><T text={settings.readAloud ? "on" : "off"}/>
           </button>
         ) : null}
         <button
           type="button"
           className="btn btn--quiet btn--small"
           onClick={() => updateState((s) => updateSettings(s, { tutor: false }))}
-        >
-          Hide tutor
-        </button>
+        ><T text=" Hide tutor "/></button>
       </div>
     </aside>
   );

@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
+
 
 import Link from "next/link";
 import type { Session } from "@/lib/quiz";
@@ -17,7 +19,7 @@ export default function SessionView({ id }: { id: string }) {
   if (!hydrated) {
     return (
       <div className="page" aria-busy="true">
-        <p className="muted">Loading your set…</p>
+        <p className="muted"><T text="Loading your set…"/></p>
       </div>
     );
   }
@@ -26,20 +28,13 @@ export default function SessionView({ id }: { id: string }) {
     return (
       <div className="page">
         <header className="page-head">
-          <p className="eyebrow">Practice set</p>
-          <h1>This set is not in this browser</h1>
-          <p className="lede">
-            Sets are saved only in the browser where you started them. It may have been cleared, or you may be
-            using a different device or browser profile.
-          </p>
+          <p className="eyebrow"><T text="Practice set"/></p>
+          <h1><T text="This set is not in this browser"/></h1>
+          <p className="lede"><T text=" Sets are saved only in the browser where you started them. It may have been cleared, or you may be using a different device or browser profile. "/></p>
         </header>
         <div className="row">
-          <Link className="btn" href="/practice">
-            Start a new set
-          </Link>
-          <Link className="btn btn--quiet" href="/history">
-            Open history
-          </Link>
+          <Link className="btn" href="/practice"><T text=" Start a new set "/></Link>
+          <Link className="btn btn--quiet" href="/history"><T text=" Open history "/></Link>
         </div>
       </div>
     );

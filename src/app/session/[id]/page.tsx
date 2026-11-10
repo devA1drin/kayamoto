@@ -1,3 +1,5 @@
+
+import { T } from "@/components/features/LanguageProvider";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import SessionView from "@/components/session/SessionView";
@@ -17,7 +19,7 @@ export default function SessionPage({ params }: PageProps<"/session/[id]">) {
     <Suspense
       fallback={
         <div className="page" aria-busy="true">
-          <p className="muted">Loading your set…</p>
+          <p className="muted"><T text="Loading your set…"/></p>
         </div>
       }
     >

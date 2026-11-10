@@ -1,3 +1,5 @@
+
+import { T } from "@/components/features/LanguageProvider";
 import Link from "next/link";
 import BasisTag from "@/components/BasisTag";
 import Cite from "@/components/Cite";
@@ -33,65 +35,53 @@ export default function DictTrack() {
     <div className={styles.wrap} data-track="dict">
       <header className={styles.head}>
         <div className={styles.headBar} aria-hidden="true">
-          <span>~/dict/ict-proficiency</span>
-          <span>sheet 1 of 1 · rev 2023 guidance</span>
+          <span><T text="~/dict/ict-proficiency"/></span>
+          <span><T text="sheet 1 of 1 · rev 2023 guidance"/></span>
         </div>
         <div className={styles.headBody}>
           <p className={styles.prompt}>
-            <span aria-hidden="true">$ </span>open track --exam=dict
-          </p>
-          <h1 className={styles.title}>DICT ICT Proficiency</h1>
+            <span aria-hidden="true"><T text="$ "/></span><T text="open track --exam=dict "/></p>
+          <h1 className={styles.title}><T text="DICT ICT Proficiency"/></h1>
           <p className={styles.lede}>{track.summary}</p>
           <div className={styles.actions}>
-            <Link className={styles.primary} href={`/practice?track=${track.id}`}>
-              build practice set
-            </Link>
-            <QuickStart track={track.id} count={10} className={styles.ghost}>
-              quick 10 written
-            </QuickStart>
-            <Link className={styles.ghost} href="/hands-on">
-              hands-on briefs
-            </Link>
+            <Link className={styles.primary} href={`/practice?track=${track.id}`}><T text=" build practice set "/></Link>
+            <QuickStart track={track.id} count={10} className={styles.ghost}><T text=" quick 10 written "/></QuickStart>
+            <Link className={styles.ghost} href="/hands-on"><T text=" hands-on briefs "/></Link>
           </div>
-          <p className={styles.record}>
-            record: <TrackRecordCell track={track.id} />
+          <p className={styles.record}><T text=" record: "/><TrackRecordCell track={track.id} />
           </p>
         </div>
       </header>
 
       <section aria-labelledby="pipe-h" className={styles.blueprint}>
-        <h2 id="pipe-h" className={styles.bpTitle}>
-          Fig. 1 — Examination stages
-        </h2>
+        <h2 id="pipe-h" className={styles.bpTitle}><T text=" Fig. 1 — Examination stages "/></h2>
         <ol className={styles.pipeline}>
           <li className={styles.node}>
-            <span className={styles.nodeNo}>STAGE 1 · {written.kind}</span>
+            <span className={styles.nodeNo}><T text="STAGE 1 · "/>{written.kind}</span>
             <h3>{written.name}</h3>
             <p>{written.detail}</p>
-            <p className={styles.nodeMeta}>Items · time · scoring: not verified</p>
+            <p className={styles.nodeMeta}><T text="Items · time · scoring: not verified"/></p>
           </li>
           <li className={styles.arrow} aria-hidden="true">
-            <span>then</span>
+            <span><T text="then"/></span>
           </li>
           <li className={styles.node}>
-            <span className={styles.nodeNo}>STAGE 2 · {practical.kind}</span>
+            <span className={styles.nodeNo}><T text="STAGE 2 · "/>{practical.kind}</span>
             <h3>{practical.name}</h3>
             <p>{practical.detail}</p>
-            <p className={styles.nodeMeta}>
-              Practice: {handsOnTasks.length} self-assessed briefs over {handsOnAreas.length} areas
-            </p>
+            <p className={styles.nodeMeta}><T text=" Practice: "/>{handsOnTasks.length}<T text=" self-assessed briefs over "/>{handsOnAreas.length}<T text=" areas "/></p>
           </li>
         </ol>
         <p className="note">
-          <strong>2023 historical guidance.</strong> {dictFacts.caveat}
+          <strong><T text="2023 historical guidance."/></strong> {dictFacts.caveat}
         </p>
         <Cite ids={dictFacts.sourceIds} />
       </section>
 
       <section aria-labelledby="topics-h">
         <div className={styles.gridHead}>
-          <h2 id="topics-h">Fig. 2 — Written diagnostic topics</h2>
-          <span className="control">{bankTotal} practice items</span>
+          <h2 id="topics-h"><T text="Fig. 2 — Written diagnostic topics"/></h2>
+          <span className="control">{bankTotal}<T text=" practice items"/></span>
         </div>
         <ul className={styles.topics}>
           {track.subjects.map((id) => {
@@ -113,19 +103,13 @@ export default function DictTrack() {
                 <p className="small muted">{s.scope}</p>
                 <div className={styles.topicFoot}>
                   <BasisTag basis={s.coverageBasis} />
-                  <Link className="small" href={`/practice?track=${track.id}&subject=${id}`}>
-                    practise
-                  </Link>
+                  <Link className="small" href={`/practice?track=${track.id}&subject=${id}`}><T text=" practise "/></Link>
                 </div>
               </li>
             );
           })}
         </ul>
-        <p className="small muted" style={{ marginTop: "var(--space-3)" }}>
-          The 2023 FAQ copy lists eight diagnostic areas: program simulation, number systems, data structures, SDLC,
-          OOP concepts, networking concepts, file access methods and database concepts. ICT trends is extra study from
-          the outline supplied to us; it is not in that list.
-        </p>
+        <p className="small muted" style={{ marginTop: "var(--space-3)" }}><T text=" The 2023 FAQ copy lists eight diagnostic areas: program simulation, number systems, data structures, SDLC, OOP concepts, networking concepts, file access methods and database concepts. ICT trends is extra study from the outline supplied to us; it is not in that list. "/></p>
         <p className="small muted" style={{ marginTop: "var(--space-2)" }}>
           {dictFacts.eligibility}
         </p>

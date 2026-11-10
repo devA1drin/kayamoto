@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
+
 
 import Link from "next/link";
 import { useState } from "react";
@@ -14,7 +16,7 @@ export default function HistoryView() {
   const hydrated = useHydrated();
   const [toDelete, setToDelete] = useState<string | null>(null);
 
-  if (!hydrated) return <p className="muted">Loading…</p>;
+  if (!hydrated) return <p className="muted"><T text="Loading…"/></p>;
 
   const rows = [...state.sessions].sort(
     (a, b) => (b.submittedAt ?? b.startedAt) - (a.submittedAt ?? a.startedAt),
@@ -22,9 +24,7 @@ export default function HistoryView() {
 
   if (rows.length === 0) {
     return (
-      <p className="muted">
-        No sets yet. <Link href="/practice">Build your first practice set</Link>.
-      </p>
+      <p className="muted"><T text=" No sets yet. "/><Link href="/practice"><T text="Build your first practice set"/></Link><T text=". "/></p>
     );
   }
 
@@ -36,17 +36,13 @@ export default function HistoryView() {
         <table className="data-table">
           <thead>
             <tr>
-              <th scope="col">Date</th>
-              <th scope="col">Set</th>
-              <th scope="col">Track</th>
-              <th scope="col" className="num">
-                Score
-              </th>
-              <th scope="col" className="num">
-                Time
-              </th>
+              <th scope="col"><T text="Date"/></th>
+              <th scope="col"><T text="Set"/></th>
+              <th scope="col"><T text="Track"/></th>
+              <th scope="col" className="num"><T text=" Score "/></th>
+              <th scope="col" className="num"><T text=" Time "/></th>
               <th scope="col">
-                <span className="visually-hidden">Actions</span>
+                <span className="visually-hidden"><T text="Actions"/></span>
               </th>
             </tr>
           </thead>
@@ -61,17 +57,15 @@ export default function HistoryView() {
                   </td>
                   <td>
                     <Link href={`/session/${s.id}`}>{s.label}</Link>
-                    {!done ? <span className="tag tag--ochre" style={{ marginLeft: 8 }}>In progress</span> : null}
+                    {!done ? <span className="tag tag--ochre" style={{ marginLeft: 8 }}><T text="In progress"/></span> : null}
                   </td>
-                  <td>{s.track === "mixed" ? "Review set" : getTrack(s.track).short}</td>
+                  <td><T text={s.track === "mixed" ? "Review set" : getTrack(s.track).short}/></td>
                   <td className="num">
-                    {done ? `${sc.correct}/${sc.total}` : `${sc.answered}/${sc.total} answered`}
+                    <T text={done ? `${sc.correct}/${sc.total}` : `${sc.answered}/${sc.total} answered`}/>
                   </td>
-                  <td className="num">{done ? formatMinutes((s.submittedAt! - s.startedAt) / 1000) : "—"}</td>
+                  <td className="num"><T text={done ? formatMinutes((s.submittedAt! - s.startedAt) / 1000) : "—"}/></td>
                   <td>
-                    <button type="button" className="linkish small" onClick={() => setToDelete(s.id)}>
-                      Delete
-                    </button>
+                    <button type="button" className="linkish small" onClick={() => setToDelete(s.id)}><T text=" Delete "/></button>
                   </td>
                 </tr>
               );
@@ -90,10 +84,7 @@ export default function HistoryView() {
           setToDelete(null);
           if (id) updateState((st) => removeSession(st, id));
         }}
-      >
-        “{target?.label}” and its answers will be removed from this browser. Mistakes recorded only in this set
-        will also disappear from Review.
-      </ConfirmDialog>
+      ><T text=" “"/>{target?.label}<T text="” and its answers will be removed from this browser. Mistakes recorded only in this set will also disappear from Review. "/></ConfirmDialog>
     </>
   );
 }

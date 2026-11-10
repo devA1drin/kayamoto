@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
+
 
 import { useEffect, useId, useRef } from "react";
 
@@ -44,7 +46,7 @@ export default function ConfirmDialog({
         onCancel();
       }}
     >
-      <h2 id={titleId}>{title}</h2>
+      <h2 id={titleId}><T text={title}/></h2>
       <div className="muted small">{children}</div>
       <div className="dialog-actions">
         <button type="button" className="btn btn--quiet" onClick={onCancel} autoFocus>
@@ -55,7 +57,7 @@ export default function ConfirmDialog({
           className={`btn ${destructive ? "btn--danger-solid" : ""}`}
           onClick={onConfirm}
         >
-          {confirmLabel}
+          <T text={confirmLabel}/>
         </button>
       </div>
     </dialog>

@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
+
 
 import { useEffect, useEffectEvent, useState } from "react";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -113,13 +115,13 @@ export default function Runner({
       <header className={styles.bar}>
         <div className={styles.barTitle}>
           <p className="control">
-            {session.kind === "mock" ? "Full-length mock · exam conditions" : study ? "Study set · instant feedback" : "Practice set · exam style"}
+            <T text={session.kind === "mock" ? "Full-length mock · exam conditions" : study ? "Study set · instant feedback" : "Practice set · exam style"}/>
           </p>
           <p className={styles.label}>{session.label}</p>
         </div>
         <div className={styles.barStats}>
           <span className={`small num ${styles.answered}`}>
-            {score.answered}/{total} answered{study ? ` · ${checkedCount(session)} checked` : ""}
+            {score.answered}<T text="/"/>{total}<T text=" answered"/><T text={study ? ` · ${checkedCount(session)} checked` : ""}/>
           </span>
           {timed ? (
             <span
@@ -130,11 +132,9 @@ export default function Runner({
               {formatClock(remaining!)}
             </span>
           ) : (
-            <span className="small muted">Untimed</span>
+            <span className="small muted"><T text="Untimed"/></span>
           )}
-          <button type="button" className="btn btn--small" onClick={() => setPending("submit")}>
-            Submit
-          </button>
+          <button type="button" className="btn btn--small" onClick={() => setPending("submit")}><T text=" Submit "/></button>
         </div>
       </header>
 
@@ -142,25 +142,24 @@ export default function Runner({
         <section className={styles.item} aria-labelledby="q-prompt">
           <div className={styles.itemHead}>
             <span className={styles.itemNo}>
-              <span className="visually-hidden">Item </span>
+              <span className="visually-hidden"><T text="Item "/></span>
               <span className="num">{i + 1}</span>
               <span className={styles.itemOf}>
-                <span className="visually-hidden"> </span>of {total}
+                <span className="visually-hidden"> </span><T text="of "/>{total}
               </span>
             </span>
             <div className="row">
               <span className="tag">{getSubject(q.subject).short}</span>
               <span className="tag">{skillLabel(q.subject, q.skill)}</span>
-              {isGeneratedId(q.id) ? <span className="tag tag--ochre">Generated drill</span> : null}
+              {isGeneratedId(q.id) ? <span className="tag tag--ochre"><T text="Generated drill"/></span> : null}
             </div>
           </div>
 
           <QuestionBody q={q} headingId="q-prompt" />
 
           <fieldset className={styles.choiceSet} disabled={locked}>
-            <legend className="visually-hidden">
-              Choices for item {i + 1}
-              {locked ? " (checked, locked)" : ""}
+            <legend className="visually-hidden"><T text=" Choices for item "/>{i + 1}
+              <T text={locked ? " (checked, locked)" : ""}/>
             </legend>
             {order.map((orig, pos) => {
               const checked = picked === orig;
@@ -182,41 +181,39 @@ export default function Runner({
                     {LETTERS[pos]}
                   </span>
                   <span lang={q.lang === "fil" ? "fil" : undefined}>{q.choices[orig]}</span>
-                  {isRight ? <span className={styles.markRight}>Correct answer</span> : null}
-                  {isWrongPick ? <span className={styles.markWrong}>Your answer</span> : null}
+                  {isRight ? <span className={styles.markRight}><T text="Correct answer"/></span> : null}
+                  {isWrongPick ? <span className={styles.markWrong}><T text="Your answer"/></span> : null}
                 </label>
               );
             })}
           </fieldset>
 
           <p className="visually-hidden" aria-live="polite">
-            {verdict ? verdict.announce : ""}
+            <T text={verdict ? verdict.announce : ""}/>
           </p>
 
           {study ? (
             locked && verdict ? (
               <div className={`${styles.feedback} ${verdict.correct ? styles.fbRight : styles.fbWrong}`}>
                 <p className={styles.fbVerdict}>
-                  <span className={styles.fbStamp}>{verdict.correct ? "Correct" : "Incorrect"}</span>
+                  <span className={styles.fbStamp}><T text={verdict.correct ? "Correct" : "Incorrect"}/></span>
                   <span>{verdict.announce}</span>
                 </p>
                 {verdict.note ? (
                   <p>
-                    <strong>Why your answer is wrong: </strong>
+                    <strong><T text="Why your answer is wrong: "/></strong>
                     {verdict.note}
                   </p>
                 ) : null}
                 <p lang={q.lang === "fil" ? "fil" : undefined}>
-                  <strong>{verdict.correct ? "Why: " : "Why the answer is right: "}</strong>
+                  <strong><T text={verdict.correct ? "Why: " : "Why the answer is right: "}/></strong>
                   {q.explanation}
                 </p>
               </div>
             ) : (
               <div className={styles.checkRow}>
-                <button type="button" className="btn" disabled={picked === null} onClick={check}>
-                  Check answer
-                </button>
-                <span className="small muted">Checking locks this item.</span>
+                <button type="button" className="btn" disabled={picked === null} onClick={check}><T text=" Check answer "/></button>
+                <span className="small muted"><T text="Checking locks this item."/></span>
               </div>
             )
           ) : null}
@@ -244,7 +241,7 @@ export default function Runner({
               aria-pressed={flagged}
               onClick={() => update((s) => toggleFlag(s, s.current))}
             >
-              {flagged ? "Flagged" : "Flag for later"}
+              <T text={flagged ? "Flagged" : "Flag for later"}/>
             </button>
             <button
               type="button"
@@ -252,46 +249,32 @@ export default function Runner({
               aria-pressed={bookmarked}
               onClick={() => updateState((st) => toggleBookmark(st, q.id))}
             >
-              {bookmarked ? "Bookmarked" : "Bookmark"}
+              <T text={bookmarked ? "Bookmarked" : "Bookmark"}/>
             </button>
             <button
               type="button"
               className="btn btn--quiet btn--small"
               disabled={picked === null || locked}
               onClick={() => update((s) => clearAnswer(s, s.current))}
-            >
-              Clear answer
-            </button>
+            ><T text=" Clear answer "/></button>
           </div>
 
           <div className={styles.pager}>
-            <button type="button" className="btn btn--quiet" disabled={i === 0} onClick={() => move(i - 1)}>
-              Previous
-            </button>
+            <button type="button" className="btn btn--quiet" disabled={i === 0} onClick={() => move(i - 1)}><T text=" Previous "/></button>
             {i < total - 1 ? (
-              <button type="button" className="btn" onClick={() => move(i + 1)}>
-                Next
-              </button>
+              <button type="button" className="btn" onClick={() => move(i + 1)}><T text=" Next "/></button>
             ) : (
-              <button type="button" className="btn" onClick={() => setPending("submit")}>
-                Review and submit
-              </button>
+              <button type="button" className="btn" onClick={() => setPending("submit")}><T text=" Review and submit "/></button>
             )}
           </div>
-          <p className="small muted">
-            Keys: <kbd>A</kbd>–<kbd>D</kbd> or <kbd>1</kbd>–<kbd>4</kbd> choose
-            {study ? (
+          <p className="small muted"><T text=" Keys: "/><kbd><T text="A"/></kbd><T text="–"/><kbd><T text="D"/></kbd><T text=" or "/><kbd><T text="1"/></kbd><T text="–"/><kbd><T text="4"/></kbd><T text=" choose "/>{study ? (
               <>
-                {" "}
-                · <kbd>Enter</kbd> check
-              </>
-            ) : null}{" "}
-            · <kbd>N</kbd> next · <kbd>P</kbd> previous · <kbd>F</kbd> flag
-          </p>
+                <T text={" "}/><T text=" · "/><kbd><T text="Enter"/></kbd><T text=" check "/></>
+            ) : null}<T text={" "}/><T text=" · "/><kbd><T text="N"/></kbd><T text=" next · "/><kbd><T text="P"/></kbd><T text=" previous · "/><kbd><T text="F"/></kbd><T text=" flag "/></p>
         </section>
 
         <nav className={styles.navigator} aria-label="Items in this set">
-          <p className={styles.sheetHead}>Answer sheet</p>
+          <p className={styles.sheetHead}><T text="Answer sheet"/></p>
           <ol className={styles.navGrid}>
             {session.questionIds.map((id, idx) => {
               const answered = session.answers[idx] !== null;
@@ -317,25 +300,20 @@ export default function Runner({
           </ol>
           <ul className={styles.legendList}>
             <li>
-              <span className={`${styles.swatch} ${styles.navDone}`} /> Answered
-            </li>
+              <span className={`${styles.swatch} ${styles.navDone}`} /><T text=" Answered "/></li>
             {study ? (
               <li>
-                <span className={`${styles.swatch} ${styles.navDone} ${styles.navChecked}`} /> Checked
-              </li>
+                <span className={`${styles.swatch} ${styles.navDone} ${styles.navChecked}`} /><T text=" Checked "/></li>
             ) : null}
             <li>
-              <span className={`${styles.swatch} ${styles.navFlag}`} /> Flagged
-            </li>
+              <span className={`${styles.swatch} ${styles.navFlag}`} /><T text=" Flagged "/></li>
           </ul>
           <button
             type="button"
             className="btn btn--danger btn--small"
             disabled={score.answered === 0 && score.flagged === 0}
             onClick={() => setPending("clear-all")}
-          >
-            Clear all answers
-          </button>
+          ><T text=" Clear all answers "/></button>
         </nav>
       </div>
 
@@ -349,12 +327,10 @@ export default function Runner({
           submit();
         }}
       >
-        {score.unanswered
+        <T text={score.unanswered
           ? `${plural(score.unanswered, "item")} still unanswered and will be marked wrong.`
-          : "All items are answered."}
-        {score.flagged ? ` ${plural(score.flagged, "item")} flagged.` : ""} You cannot change answers after
-        submitting.
-      </ConfirmDialog>
+          : "All items are answered."}/>
+        <T text={score.flagged ? ` ${plural(score.flagged, "item")} flagged.` : ""}/><T text=" You cannot change answers after submitting. "/></ConfirmDialog>
 
       <ConfirmDialog
         open={pending === "clear-all"}
@@ -366,10 +342,7 @@ export default function Runner({
           setPending(null);
           update((s) => clearAllAnswers(s));
         }}
-      >
-        This removes your {plural(score.answered, "answer")} and all flags in this set
-        {study ? ", except answers you have already checked" : ""}. The items and the timer stay as they are.
-      </ConfirmDialog>
+      ><T text=" This removes your "/>{plural(score.answered, "answer")}<T text=" and all flags in this set "/><T text={study ? ", except answers you have already checked" : ""}/><T text=". The items and the timer stay as they are. "/></ConfirmDialog>
     </div>
   );
 }

@@ -1,5 +1,8 @@
 "use client";
 
+
+
+import { useAccount } from "@/components/account/AccountProvider";
 import { useRouter } from "next/navigation";
 import { getTrack } from "@/content/taxonomy";
 import type { SubjectId, TrackId } from "@/content/types";
@@ -20,8 +23,11 @@ interface Props {
 /** One-click short practice set: balanced across subjects, untimed. */
 export default function QuickStart({ track, subjects, count, label, className, children }: Props) {
   const router = useRouter();
+  const {user}=useAccount();
   const { settings } = useStoredState();
   const onClick = () => {
+    if(!navigator.onLine){router.push("/offline");return;}
+    if(!user){router.push(`/account?next=${encodeURIComponent(`/practice?track=${track}`)}`);return;}
     const seed = newSeed();
     const subs = subjects ?? getTrack(track).subjects;
     const ids = selectQuestions({ track, subjects: subs, count, seed });

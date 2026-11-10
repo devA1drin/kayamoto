@@ -1,6 +1,13 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { safeNext } from "@/lib/auth-paths";
+import { validUsername } from "@/lib/features";
+import UsernameField from "./UsernameField";
+import ProfileEditor from "./ProfileEditor";
 import { useAccount } from "./AccountProvider";
 import { getSupabase } from "@/lib/supabase";
 import { useStoredState } from "@/lib/store";
@@ -11,6 +18,9 @@ import styles from "./account.module.css";
 
 export default function AccountPanel() {
   const account=useAccount(); const state=useStoredState();
+  const search=useSearchParams(); const next=safeNext(search.get("next"));
+  const [username,setUsername]=useState("");
+  useEffect(()=>{if(account.user&&account.username&&!account.mergePending&&search.has("next"))window.location.assign(next);},[account.user,account.username,account.mergePending,search,next]);
   const [mode,setMode]=useState<"login"|"signup"|"magic">("login");
   const [email,setEmail]=useState("");const [password,setPassword]=useState("");
   const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);
@@ -22,9 +32,10 @@ export default function AccountPanel() {
     event.preventDefault(); const client=getSupabase(); if(!client) return;
     setBusy(true); setMessage("");
     try {
-      const redirect=`${window.location.origin}/account`;
+      const redirect=`${window.location.origin}/account?next=${encodeURIComponent(next)}`;
+      if(mode==="signup"){if(!validUsername(username))throw new Error("Choose a valid username.");const available=await client.rpc("username_available",{p_name:username.toLowerCase()});if(available.error||!available.data){setMessage("That username is unavailable. Please choose another.");return;}}
       const address=email.trim();
-      const result=mode==="signup" ? await client.auth.signUp({email:address,password,options:{emailRedirectTo:redirect}}) : mode==="magic" ? await client.auth.signInWithOtp({email:address,options:{emailRedirectTo:redirect}}) : await client.auth.signInWithPassword({email:address,password});
+      const result=mode==="signup" ? await client.auth.signUp({email:address,password,options:{emailRedirectTo:redirect,data:{username:username.toLowerCase()}}}) : mode==="magic" ? await client.auth.signInWithOtp({email:address,options:{emailRedirectTo:redirect,shouldCreateUser:false}}) : await client.auth.signInWithPassword({email:address,password});
       if(result.error) throw result.error;
       setPassword("");
       if (mode === "magic" || (mode === "signup" && !result.data.session)) setPending({ email: address, kind: mode });
@@ -45,29 +56,31 @@ export default function AccountPanel() {
     } catch(e) {setMessage(authErrorMessage(e, "delete"));} finally {setBusy(false);}
   }
   return <div className={styles.panel}>
+    {!account.user&&search.has("next")&&<section className="feature-card"><p className="control"><T text="YOUR STUDY ACCOUNT"/></p><h2><T text="Sign up to start your exam"/></h2><p><T text="Create an account or sign in to answer questions and keep your study progress. Lessons, news and exam-day guides remain open to everyone. We’ll return you to your requested page after sign-in."/></p></section>}
     <p className="control" role="status">{account.status}</p>
-    {message && <p className={styles.notice} role="status">{message}</p>}
-    {account.confirmation && (account.confirmation.state === "error" || account.user) && <section ref={callbackNotice} role="status" tabIndex={-1} className={`${styles.notice} ${styles.emailNotice}`} aria-labelledby="callback-notice-heading"><p className="control">ACCOUNT FILE · EMAIL CHECK</p><h2 id="callback-notice-heading">{account.confirmation.state === "confirmed" ? "Email confirmed, you're signed in" : "We couldn't open that email link"}</h2><p>{account.confirmation.state === "confirmed" ? "Your study account is ready. Kaya mo ’to!" : account.confirmation.message}</p></section>}
-    {!account.configured && <div className={styles.notice}><h2>Account connection pending</h2><p>Guest review and the code workbench work now. Cloud sign-in will be enabled after the site owner chooses the Supabase organization and the free project is connected. No progress has been uploaded.</p></div>}
+    {message && <p className={styles.notice} role="status"><T text={message}/></p>}
+    {account.confirmation && (account.confirmation.state === "error" || account.user) && <section ref={callbackNotice} role="status" tabIndex={-1} className={`${styles.notice} ${styles.emailNotice}`} aria-labelledby="callback-notice-heading"><p className="control"><T text="ACCOUNT FILE · EMAIL CHECK"/></p><h2 id="callback-notice-heading"><T text={account.confirmation.state === "confirmed" ? "Email confirmed, you're signed in" : "We couldn't open that email link"}/></h2><p><T text={account.confirmation.state === "confirmed" ? "Your study account is ready. Kaya mo ’to!" : account.confirmation.message}/></p></section>}
+    {!account.configured && <div className={styles.notice}><h2><T text="Account connection pending"/></h2><p><T text="Public lessons remain open. Sign-in is temporarily unavailable; practice and code runs stay locked. Please try again later."/></p></div>}
     {account.user ? <>
-      <h2>Your account file</h2><p>Signed in as {account.user.email}. Your account cache is separate from guest mode and other accounts on this device.</p>
-      {account.mergePending && <div className={styles.notice}><h3>Bring your guest work along?</h3><p>Merge this browser’s guest attempts, bookmarks, checklists and code into this account. Matching attempt IDs are deduplicated; the newest code draft wins.</p><div className={styles.actions}><button className="btn btn--primary" onClick={()=>account.chooseMerge(true)}>Merge guest progress</button><button className="btn" onClick={()=>account.chooseMerge(false)}>Keep guest work separate</button></div></div>}
-      <div className={styles.actions}><button className="btn" disabled={busy} onClick={()=>void account.syncNow()}>Sync now</button><button className="btn" disabled={busy} onClick={signOut}>Sign out</button></div>
-    </> : pending ? <EmailLinkNotice email={pending.email} kind={pending.kind} onDifferentEmail={() => {
+      <h2><T text="Your account file"/></h2><ProfileEditor/><p><T text="Your private account cache is separate from other accounts on this device. Existing guest work is preserved until you choose whether to merge it."/></p>
+      {account.mergePending && <div className={styles.notice}><h3><T text="Bring your guest work along?"/></h3><p><T text="Merge this browser’s guest attempts, bookmarks, checklists and code into this account. Matching attempt IDs are deduplicated; the newest code draft wins."/></p><div className={styles.actions}><button className="btn btn--primary" onClick={()=>account.chooseMerge(true)}><T text="Merge guest progress"/></button><button className="btn" onClick={()=>account.chooseMerge(false)}><T text="Keep guest work separate"/></button></div></div>}
+      <div className={styles.actions}><button className="btn" disabled={busy} onClick={()=>void account.syncNow()}><T text="Sync now"/></button><button className="btn" disabled={busy} onClick={signOut}><T text="Sign out"/></button></div>
+    </> : pending ? <EmailLinkNotice email={pending.email} kind={pending.kind} next={next} onDifferentEmail={() => {
       setPending(null); setEmail(""); setMessage("");
       window.requestAnimationFrame(() => emailInput.current?.focus());
     }} /> : <form onSubmit={authenticate} className={styles.form}>
-      <h2>{mode==="login" ? "Sign in" : mode==="signup" ? "Open a study account" : "Email me a magic link"}</h2>
-      <fieldset disabled={!account.configured || busy}><legend>Email sign-in</legend>
-        <label>Email<input ref={emailInput} type="email" autoComplete="email" value={email} required onChange={e=>setEmail(e.target.value)} /></label>
-        {mode!=="magic" && <label>Password<input type="password" autoComplete={mode==="signup" ? "new-password" : "current-password"} minLength={8} value={password} required onChange={e=>setPassword(e.target.value)} /></label>}
-        <button className="btn btn--primary" type="submit">{busy ? "Working…" : mode==="magic" ? "Send magic link" : mode==="signup" ? "Create account" : "Sign in"}</button>
+      <h2><T text={mode==="login" ? "Sign in" : mode==="signup" ? "Open a study account" : "Email me a magic link"}/></h2>
+      <fieldset disabled={!account.configured || busy}><legend><T text="Email sign-in"/></legend>
+        {mode==="signup"&&<UsernameField value={username} onChange={setUsername}/>}
+        <label><T text="Email"/><input ref={emailInput} type="email" autoComplete="email" value={email} required onChange={e=>setEmail(e.target.value)} /></label>
+        {mode!=="magic" && <label><T text="Password"/><input type="password" autoComplete={mode==="signup" ? "new-password" : "current-password"} minLength={8} value={password} required onChange={e=>setPassword(e.target.value)} /></label>}
+        <button className="btn btn--primary" type="submit"><T text={busy ? "Working…" : mode==="magic" ? "Send magic link" : mode==="signup" ? "Create account" : "Sign in"}/></button>
       </fieldset>
-      <div className={styles.actions}><button className="btn btn--quiet" type="button" disabled={busy} onClick={()=>setMode("login")}>Sign in</button><button className="btn btn--quiet" type="button" disabled={busy} onClick={()=>setMode("signup")}>Create account</button><button className="btn btn--quiet" type="button" disabled={busy} onClick={()=>setMode("magic")}>Use magic link</button></div>
-      <p className="muted">Guest mode needs no account. Google login is not enabled: it requires separately configured OAuth credentials. Account email delivery depends on Supabase confirmation and SMTP settings.</p>
+      <div className={styles.actions}><button className="btn btn--quiet" type="button" disabled={busy} onClick={()=>setMode("login")}><T text="Sign in"/></button><button className="btn btn--quiet" type="button" disabled={busy} onClick={()=>setMode("signup")}><T text="Create account"/></button><button className="btn btn--quiet" type="button" disabled={busy} onClick={()=>setMode("magic")}><T text="Use magic link"/></button></div>
+      <p className="muted"><T text="Sign-in is required for practice, mocks, daily answers, history and code runs. Public lessons and question previews need no account. Google login is not enabled: it requires separately configured OAuth credentials. Account email delivery depends on Supabase confirmation and SMTP settings."/></p>
     </form>}
-    <dl className={styles.summary}><div><dt>Completed sets</dt><dd>{state.sessions.filter(s=>s.submittedAt!==null && s.kind!=="mock").length}</dd></div><div><dt>Full mock attempts</dt><dd>{state.sessions.filter(s=>s.submittedAt!==null && s.kind==="mock").length}</dd></div><div><dt>Questions answered</dt><dd>{new Set(state.sessions.flatMap(s=>s.questionIds.filter((_,i)=>s.answers[i]!==null))).size}</dd></div><div><dt>Code drafts / sample passes</dt><dd>{Object.keys(state.codeDrafts).length} / {Object.values(state.codeDrafts).filter(d=>d.passed).length}</dd></div></dl>
-    <p>Sample passes are self-service practice results, not verified examination grades. <Link href="/history">View attempt history</Link> · <Link href="/hands-on">Open the DICT workbench</Link></p>
-    {account.user && <section className={styles.danger}><h2>Delete account and data</h2><p>Permanently removes the account, cloud attempts, question progress, saved code, active sessions and this device’s account cache. Guest data stays separate.</p><button className="btn" disabled={busy} onClick={removeAccount}>Delete my account and cloud data</button></section>}
+    <dl className={styles.summary}><div><dt><T text="Completed sets"/></dt><dd>{state.sessions.filter(s=>s.submittedAt!==null && s.kind!=="mock").length}</dd></div><div><dt><T text="Full mock attempts"/></dt><dd>{state.sessions.filter(s=>s.submittedAt!==null && s.kind==="mock").length}</dd></div><div><dt><T text="Questions answered"/></dt><dd>{new Set(state.sessions.flatMap(s=>s.questionIds.filter((_,i)=>s.answers[i]!==null))).size}</dd></div><div><dt><T text="Code drafts / sample passes"/></dt><dd>{Object.keys(state.codeDrafts).length}<T text=" / "/>{Object.values(state.codeDrafts).filter(d=>d.passed).length}</dd></div></dl>
+    <p><T text="Sample passes are self-service practice results, not verified examination grades. "/><Link href="/history"><T text="View attempt history"/></Link><T text=" · "/><Link href="/hands-on"><T text="Open the DICT workbench"/></Link></p>
+    {account.user && <section className={styles.danger}><h2><T text="Delete account and data"/></h2><p><T text="Permanently removes the account, cloud attempts, question progress, saved code, active sessions and this device’s account cache. Guest data stays separate."/></p><button className="btn" disabled={busy} onClick={removeAccount}><T text="Delete my account and cloud data"/></button></section>}
   </div>;
 }

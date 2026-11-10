@@ -48,7 +48,7 @@ interface JudgeResult {
   status: { id: number; description: string };
 }
 
-/** Direct browser → Judge0. No app-server code execution, keys or paid subscription. */
+/** Authenticated app proxy → Judge0. No app-server code execution or paid keys. */
 export async function runCode(language: RunLanguage, code: string, stdin: string, fixtures: HandsOnFile[], signal: AbortSignal): Promise<RunResult> {
   if (!code.trim() || code.length > 64000 || stdin.length > 64000) throw new Error("Source and stdin must each be 1–64,000 characters.");
   const additional: Record<string, string> = {};
@@ -58,7 +58,7 @@ export async function runCode(language: RunLanguage, code: string, stdin: string
     const bytes = zipSync(files);
     additional.additional_files = btoa(Array.from(bytes, b => String.fromCharCode(b)).join(""));
   }
-  const response = await fetch(`${RUNNER_URL}/submissions?base64_encoded=false&wait=true`, {
+  const response = await fetch("/api/runner", {
     method: "POST", headers: { "Content-Type": "application/json" }, signal,
     body: JSON.stringify({ language_id: languages[language].id, source_code: code, stdin, cpu_time_limit: 3, wall_time_limit: 8, memory_limit: 128000, ...additional }),
   });

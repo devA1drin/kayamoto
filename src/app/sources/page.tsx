@@ -1,3 +1,5 @@
+
+import { T } from "@/components/features/LanguageProvider";
 import type { Metadata } from "next";
 import { cseFormat, dictFacts, LAST_VERIFIED, sources } from "@/content/sources";
 import FormHead from "@/components/FormHead";
@@ -28,30 +30,23 @@ export default function SourcesPage() {
         lede={`Facts on this site were last checked on ${formatIsoDate(LAST_VERIFIED)}. Rules change between examination rounds — read the current announcement from CSC or DICT before exam day.`}
       >
         <p className={styles.regKey}>
-          {sources.length} documents registered · {sources.filter((x) => x.kind === "official").length} official ·{" "}
-          {sources.filter((x) => x.kind !== "official").length} copy or unverified
-        </p>
+          {sources.length}<T text=" documents registered · "/>{sources.filter((x) => x.kind === "official").length}<T text=" official ·"/><T text={" "}/>
+          {sources.filter((x) => x.kind !== "official").length}<T text=" copy or unverified "/></p>
       </FormHead>
 
       <section className="section" aria-labelledby="cse-h">
         <div className="section-head">
-          <h2 id="cse-h">Career Service Examination (pen and paper)</h2>
+          <h2 id="cse-h"><T text="Career Service Examination (pen and paper)"/></h2>
         </div>
         <div className="table-wrap">
           <table className="data-table">
             <thead>
               <tr>
-                <th scope="col">Level</th>
-                <th scope="col" className="num">
-                  Scored items
-                </th>
-                <th scope="col" className="num">
-                  EDQ
-                </th>
-                <th scope="col" className="num">
-                  Total
-                </th>
-                <th scope="col">Time limit</th>
+                <th scope="col"><T text="Level"/></th>
+                <th scope="col" className="num"><T text=" Scored items "/></th>
+                <th scope="col" className="num"><T text=" EDQ "/></th>
+                <th scope="col" className="num"><T text=" Total "/></th>
+                <th scope="col"><T text="Time limit"/></th>
               </tr>
             </thead>
             <tbody>
@@ -68,63 +63,55 @@ export default function SourcesPage() {
           </table>
         </div>
         <ul className="stack-sm" style={{ marginTop: "var(--space-4)" }}>
-          <li>Passing: {cseFormat.passing}</li>
+          <li><T text="Passing: "/>{cseFormat.passing}</li>
           <li>{cseFormat.edqNote}</li>
           <li>{cseFormat.conversionNote}</li>
-          <li>
-            Both levels: General Information, Verbal Ability (English and Filipino) and Numerical Ability.
-            Professional adds Analytical Ability; Subprofessional adds Clerical Ability (filing, spelling).
-          </li>
+          <li><T text=" Both levels: General Information, Verbal Ability (English and Filipino) and Numerical Ability. Professional adds Analytical Ability; Subprofessional adds Clerical Ability (filing, spelling). "/></li>
         </ul>
       </section>
 
       <section className="section" aria-labelledby="dict-h">
         <div className="section-head">
-          <h2 id="dict-h">DICT ICT Proficiency examination</h2>
+          <h2 id="dict-h"><T text="DICT ICT Proficiency examination"/></h2>
         </div>
         <ul className="stack-sm">
           {dictFacts.stages.map((s) => (
             <li key={s.name}>
-              <strong>{s.name}.</strong> {s.detail}
+              <strong>{s.name}<T text="."/></strong> {s.detail}
             </li>
           ))}
           <li>{dictFacts.eligibility}</li>
         </ul>
         <p className="note" style={{ marginTop: "var(--space-4)" }}>
-          <strong>What we could not verify.</strong> {dictFacts.caveat}
+          <strong><T text="What we could not verify."/></strong> {dictFacts.caveat}
         </p>
       </section>
 
       <section className={styles.errata} aria-labelledby="corr-h">
-        <h2 id="corr-h" className={styles.errataTitle}>
-          Errata — common claims, corrected
-        </h2>
+        <h2 id="corr-h" className={styles.errataTitle}><T text=" Errata — common claims, corrected "/></h2>
         <table className={styles.errataTable}>
           <thead>
             <tr>
-              <th scope="col">For</th>
-              <th scope="col">Read</th>
+              <th scope="col"><T text="For"/></th>
+              <th scope="col"><T text="Read"/></th>
             </tr>
           </thead>
           <tbody>
               <tr>
-                <td>“Both CSE levels have 170 items.”</td>
-                <td>Professional has 170 (150 scored + 20 EDQ); Subprofessional has 165 (145 scored + 20 EDQ).</td>
+                <td><T text="“Both CSE levels have 170 items.”"/></td>
+                <td><T text="Professional has 170 (150 scored + 20 EDQ); Subprofessional has 165 (145 scored + 20 EDQ)."/></td>
               </tr>
               <tr>
-                <td>“You need 80% correct to pass.”</td>
-                <td>
-                  CSC requires a general rating of at least 80.00. CSC does not publish how raw scores convert to
-                  that rating.
-                </td>
+                <td><T text="“You need 80% correct to pass.”"/></td>
+                <td><T text=" CSC requires a general rating of at least 80.00. CSC does not publish how raw scores convert to that rating. "/></td>
               </tr>
               <tr>
-                <td>“Each subject has a fixed number of items.”</td>
-                <td>The announcements list the subjects but not an item count per subject.</td>
+                <td><T text="“Each subject has a fixed number of items.”"/></td>
+                <td><T text="The announcements list the subjects but not an item count per subject."/></td>
               </tr>
               <tr>
-                <td>“ICT trends is part of the DICT diagnostic.”</td>
-                <td>It is not in the 2023 coverage list we could read. It is offered here as supplementary study.</td>
+                <td><T text="“ICT trends is part of the DICT diagnostic.”"/></td>
+                <td><T text="It is not in the 2023 coverage list we could read. It is offered here as supplementary study."/></td>
               </tr>
             </tbody>
         </table>
@@ -132,8 +119,8 @@ export default function SourcesPage() {
 
       <section className={styles.register} aria-labelledby="list-h">
         <div className={styles.registerBar}>
-          <h2 id="list-h">Register of documents</h2>
-          <span className="control">Ref · kind · document · dated · checked</span>
+          <h2 id="list-h"><T text="Register of documents"/></h2>
+          <span className="control"><T text="Ref · kind · document · dated · checked"/></span>
         </div>
         <ol className={styles.regList}>
           {sources.map((s) => (
@@ -144,7 +131,7 @@ export default function SourcesPage() {
                   {s.url ? (
                     <a href={s.url} target="_blank" rel="noopener noreferrer">
                       {s.title}
-                      <span className="visually-hidden"> (opens in a new tab)</span>
+                      <span className="visually-hidden"><T text=" (opens in a new tab)"/></span>
                     </a>
                   ) : (
                     s.title
@@ -155,17 +142,17 @@ export default function SourcesPage() {
               </div>
               <dl className={styles.regMeta}>
                 <div>
-                  <dt>Kind</dt>
+                  <dt><T text="Kind"/></dt>
                   <dd>
                     <span className={styles.kind}>{KIND[s.kind].text}</span>
                   </dd>
                 </div>
                 <div>
-                  <dt>Dated</dt>
+                  <dt><T text="Dated"/></dt>
                   <dd>{s.documentDate}</dd>
                 </div>
                 <div>
-                  <dt>Checked</dt>
+                  <dt><T text="Checked"/></dt>
                   <dd>{formatIsoDate(s.lastChecked)}</dd>
                 </div>
               </dl>

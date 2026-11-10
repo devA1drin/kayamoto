@@ -1,3 +1,5 @@
+
+import { T } from "@/components/features/LanguageProvider";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -24,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/hands-on/[id]">):
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className={styles.block}>
-      <span className={styles.blockLabel}>{title}</span>
+      <span className={styles.blockLabel}><T text={title}/></span>
       {children}
     </div>
   );
@@ -50,37 +52,35 @@ async function HandsOnDetailContent({ params }: { params: PageProps<"/hands-on/[
     <article className={`page ${styles.page}`} data-track="dict">
       <header className={styles.specHead}>
         <div className={styles.headBar}>
-          <span>
-            $ cat <Link href="/hands-on">hands-on</Link>/{task.id}.spec
-          </span>
+          <span><T text=" $ cat "/><Link href="/hands-on"><T text="hands-on"/></Link><T text="/"/>{task.id}<T text=".spec "/></span>
           <span>{specNo(task.id)}</span>
         </div>
         <div className={styles.specTop}>
           <div className={styles.specIntro}>
-            <p className={styles.kicker}>{primary ? `Area ${String(primary.no).padStart(2, "0")} · ${primary.title}` : "Capstone · all seven areas"}</p>
+            <p className={styles.kicker}><T text={primary ? `Area ${String(primary.no).padStart(2, "0")} · ${primary.title}` : "Capstone · all seven areas"}/></p>
             <h1 className={styles.title}>{task.title}</h1>
             <p className={styles.lede}>{task.scenario}</p>
           </div>
           <dl className={styles.titleBlock} aria-label="Spec details">
             <div>
-              <dt>Spec no.</dt>
+              <dt><T text="Spec no."/></dt>
               <dd>{specNo(task.id)}</dd>
             </div>
             <div>
-              <dt>Level</dt>
+              <dt><T text="Level"/></dt>
               <dd>{DIFFICULTY_LABEL[task.difficulty]}</dd>
             </div>
             <div>
-              <dt>Time box</dt>
+              <dt><T text="Time box"/></dt>
               <dd>{formatMinutes(task.minutes * 60)}</dd>
             </div>
             <div>
-              <dt>Reference</dt>
-              <dd>Java · C#</dd>
+              <dt><T text="Reference"/></dt>
+              <dd><T text="Java · C#"/></dd>
             </div>
             <div className={styles.titleBlockWide}>
-              <dt>Grading</dt>
-              <dd>Self-assessed · rubric is ours, not DICT&apos;s</dd>
+              <dt><T text="Grading"/></dt>
+              <dd><T text="Self-assessed · rubric is ours, not DICT's"/></dd>
             </div>
           </dl>
         </div>
@@ -88,14 +88,13 @@ async function HandsOnDetailContent({ params }: { params: PageProps<"/hands-on/[
 
       <section className={styles.specSection} aria-labelledby="cov-h">
         <h2 id="cov-h" className={styles.secHead}>
-          <span className={styles.secNo}>{n()}</span> Coverage
-        </h2>
+          <span className={styles.secNo}>{n()}</span><T text=" Coverage "/></h2>
         <table className={styles.specTable}>
           <thead>
             <tr>
-              <th scope="col">Area</th>
-              <th scope="col">Sub-skills practised</th>
-              <th scope="col">Role</th>
+              <th scope="col"><T text="Area"/></th>
+              <th scope="col"><T text="Sub-skills practised"/></th>
+              <th scope="col"><T text="Role"/></th>
             </tr>
           </thead>
           <tbody>
@@ -105,7 +104,7 @@ async function HandsOnDetailContent({ params }: { params: PageProps<"/hands-on/[
                   {String(a.no).padStart(2, "0")} {a.title}
                 </th>
                 <td>{task.covers[a.id]!.join(", ")}</td>
-                <td>{task.area === a.id ? "Primary" : "Also"}</td>
+                <td><T text={task.area === a.id ? "Primary" : "Also"}/></td>
               </tr>
             ))}
           </tbody>
@@ -116,8 +115,7 @@ async function HandsOnDetailContent({ params }: { params: PageProps<"/hands-on/[
 
       <section className={styles.specSection} aria-labelledby="req-h">
         <h2 id="req-h" className={styles.secHead}>
-          <span className={styles.secNo}>{n()}</span> Requirements
-        </h2>
+          <span className={styles.secNo}>{n()}</span><T text=" Requirements "/></h2>
         <ol className={styles.reqs}>
           {task.requirements.map((r) => (
             <li key={r}>{r}</li>
@@ -127,8 +125,7 @@ async function HandsOnDetailContent({ params }: { params: PageProps<"/hands-on/[
 
       <section className={styles.specSection} aria-labelledby="io-h">
         <h2 id="io-h" className={styles.secHead}>
-          <span className={styles.secNo}>{n()}</span> Input and output
-        </h2>
+          <span className={styles.secNo}>{n()}</span><T text=" Input and output "/></h2>
         <div className={styles.twoCol}>
           <Block title="Input">
             <ul className={styles.dashList}>
@@ -171,13 +168,12 @@ async function HandsOnDetailContent({ params }: { params: PageProps<"/hands-on/[
             </pre>
           </Block>
         ))}
-        <p className="small muted">Match the sample exactly first, then write at least two test inputs of your own.</p>
+        <p className="small muted"><T text="Match the sample exactly first, then write at least two test inputs of your own."/></p>
       </section>
 
       <section className={styles.specSection} aria-labelledby="edge-h">
         <h2 id="edge-h" className={styles.secHead}>
-          <span className={styles.secNo}>{n()}</span> Edge cases to test
-        </h2>
+          <span className={styles.secNo}>{n()}</span><T text=" Edge cases to test "/></h2>
         <ul className={styles.edgeList}>
           {task.edgeCases.map((x) => (
             <li key={x}>{x}</li>
@@ -188,11 +184,9 @@ async function HandsOnDetailContent({ params }: { params: PageProps<"/hands-on/[
       {task.database ? (
         <section className={styles.specSection} aria-labelledby="db-h">
           <h2 id="db-h" className={styles.secHead}>
-            <span className={styles.secNo}>{n()}</span> Database
-          </h2>
+            <span className={styles.secNo}>{n()}</span><T text=" Database "/></h2>
           <p>
-            <strong>Engine:</strong> {task.database.engine}. An embedded database needs no server, which suits a timed sitting.
-          </p>
+            <strong><T text="Engine:"/></strong> {task.database.engine}<T text=". An embedded database needs no server, which suits a timed sitting. "/></p>
           <ul className={styles.dashList}>
             {task.database.notes.map((x) => (
               <li key={x}>{x}</li>
@@ -205,15 +199,14 @@ async function HandsOnDetailContent({ params }: { params: PageProps<"/hands-on/[
               </pre>
             </Block>
           ) : (
-            <p className="small muted">The table definitions are in the requirements above and in the reference solution.</p>
+            <p className="small muted"><T text="The table definitions are in the requirements above and in the reference solution."/></p>
           )}
         </section>
       ) : null}
 
       <section className={styles.specSection} aria-labelledby="start-h">
         <h2 id="start-h" className={styles.secHead}>
-          <span className={styles.secNo}>{n()}</span> Starter outline and hints
-        </h2>
+          <span className={styles.secNo}>{n()}</span><T text=" Starter outline and hints "/></h2>
         <div className={styles.twoCol}>
           <Block title={task.difficulty === "capstone" ? "Suggested six-hour plan" : "Outline"}>
             <ol className={styles.outline}>
@@ -227,7 +220,7 @@ async function HandsOnDetailContent({ params }: { params: PageProps<"/hands-on/[
           <Block title="Hints">
             {task.hints.map((h, i) => (
               <details key={h} className={styles.hint}>
-                <summary>Hint {i + 1}</summary>
+                <summary><T text="Hint "/>{i + 1}</summary>
                 <p>{h}</p>
               </details>
             ))}
@@ -237,18 +230,15 @@ async function HandsOnDetailContent({ params }: { params: PageProps<"/hands-on/[
 
       <section className={styles.specSection} aria-labelledby="rub-h">
         <h2 id="rub-h" className={styles.secHead}>
-          <span className={styles.secNo}>{n()}</span> Practice rubric
-        </h2>
+          <span className={styles.secNo}>{n()}</span><T text=" Practice rubric "/></h2>
         <div className={styles.scroller} role="region" aria-label="Rubric" tabIndex={0}>
           <table className={styles.specTable}>
             <thead>
               <tr>
-                <th scope="col">Criterion</th>
-                <th scope="col">Sub-skills</th>
-                <th scope="col">Look for</th>
-                <th scope="col" className="num">
-                  Pts
-                </th>
+                <th scope="col"><T text="Criterion"/></th>
+                <th scope="col"><T text="Sub-skills"/></th>
+                <th scope="col"><T text="Look for"/></th>
+                <th scope="col" className="num"><T text=" Pts "/></th>
               </tr>
             </thead>
             <tbody>
@@ -272,32 +262,27 @@ async function HandsOnDetailContent({ params }: { params: PageProps<"/hands-on/[
             </tbody>
             <tfoot>
               <tr>
-                <th scope="row" colSpan={3}>
-                  Total
-                </th>
+                <th scope="row" colSpan={3}><T text=" Total "/></th>
                 <td className="num">{totalPoints}</td>
               </tr>
             </tfoot>
           </table>
         </div>
-        <p className="small muted">Our own weighting for practice. It is not the DICT scoring scheme.</p>
+        <p className="small muted"><T text="Our own weighting for practice. It is not the DICT scoring scheme."/></p>
       </section>
 
       <section className={styles.specSection} aria-labelledby="chk-h">
         <h2 id="chk-h" className={styles.secHead}>
-          <span className={styles.secNo}>{n()}</span> Self-check
-        </h2>
-        <p className="small muted">Tick only what you have verified by running your own program.</p>
+          <span className={styles.secNo}>{n()}</span><T text=" Self-check "/></h2>
+        <p className="small muted"><T text="Tick only what you have verified by running your own program."/></p>
         <HandsOnChecklist taskId={task.id} items={task.selfChecks} />
       </section>
 
       <section className={styles.specSection} aria-labelledby="sol-h">
         <h2 id="sol-h" className={styles.secHead}>
-          <span className={styles.secNo}>{n()}</span> Reference solution
-        </h2>
+          <span className={styles.secNo}>{n()}</span><T text=" Reference solution "/></h2>
         <p className="small muted">
-          {task.difficulty === "capstone" ? "A compilable sketch of one structure for the capstone. " : ""}
-          Both versions compiled and reproduced the sample output on Java 21 and .NET 8 when this site was built. {LANGUAGE_NOTE}
+          <T text={task.difficulty === "capstone" ? "A compilable sketch of one structure for the capstone. " : ""}/><T text=" Both versions compiled and reproduced the sample output on Java 21 and .NET 8 when this site was built. "/>{LANGUAGE_NOTE}
         </p>
         <SolutionReveal key={task.id} java={sol.java} csharp={sol.csharp} usesSqlite={usesSqlite} />
       </section>
@@ -305,8 +290,7 @@ async function HandsOnDetailContent({ params }: { params: PageProps<"/hands-on/[
       {task.notes?.length ? (
         <section className={styles.specSection} aria-labelledby="notes-h">
           <h2 id="notes-h" className={styles.secHead}>
-            <span className={styles.secNo}>{n()}</span> Exam-day habits
-          </h2>
+            <span className={styles.secNo}>{n()}</span><T text=" Exam-day habits "/></h2>
           <ul className={styles.dashList}>
             {task.notes.map((x) => (
               <li key={x}>{x}</li>
@@ -318,15 +302,15 @@ async function HandsOnDetailContent({ params }: { params: PageProps<"/hands-on/[
       <nav className={styles.pager} aria-label="Other exercises">
         {prev ? (
           <Link href={`/hands-on/${prev.id}`}>
-            <span className="control">← {specNo(prev.id)}</span> {prev.title}
+            <span className="control"><T text="← "/>{specNo(prev.id)}</span> {prev.title}
           </Link>
         ) : (
           <span />
         )}
-        <Link href="/hands-on">Coverage matrix</Link>
+        <Link href="/hands-on"><T text="Coverage matrix"/></Link>
         {next ? (
           <Link href={`/hands-on/${next.id}`}>
-            {next.title} <span className="control">{specNo(next.id)} →</span>
+            {next.title} <span className="control">{specNo(next.id)}<T text=" →"/></span>
           </Link>
         ) : (
           <span />

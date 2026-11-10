@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
+
 
 import { useState } from "react";
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -24,29 +26,23 @@ export default function DataControls() {
     URL.revokeObjectURL(url);
   };
 
-  if (!hydrated) return <p className="muted small">Checking stored data…</p>;
+  if (!hydrated) return <p className="muted small"><T text="Checking stored data…"/></p>;
 
   return (
     <div className="panel stack">
       <dl className="dl-grid">
-        <dt>Practice sets</dt>
+        <dt><T text="Practice sets"/></dt>
         <dd className="num">{state.sessions.length}</dd>
-        <dt>Bookmarks</dt>
+        <dt><T text="Bookmarks"/></dt>
         <dd className="num">{state.bookmarks.length}</dd>
-        <dt>Hands-on checks ticked</dt>
+        <dt><T text="Hands-on checks ticked"/></dt>
         <dd className="num">{checks}</dd>
       </dl>
       <div className="row">
-        <button type="button" className="btn btn--quiet btn--small" onClick={exportData} disabled={empty}>
-          Download a copy (JSON)
-        </button>
-        <button type="button" className="btn btn--danger btn--small" onClick={() => setConfirming(true)} disabled={empty}>
-          Clear all data
-        </button>
+        <button type="button" className="btn btn--quiet btn--small" onClick={exportData} disabled={empty}><T text=" Download a copy (JSON) "/></button>
+        <button type="button" className="btn btn--danger btn--small" onClick={() => setConfirming(true)} disabled={empty}><T text=" Clear all data "/></button>
         {cleared ? (
-          <span className="small" role="status">
-            All data cleared.
-          </span>
+          <span className="small" role="status"><T text=" All data cleared. "/></span>
         ) : null}
       </div>
       <ConfirmDialog
@@ -60,11 +56,8 @@ export default function DataControls() {
           setConfirming(false);
           setCleared(true);
         }}
-      >
-        This permanently removes {plural(state.sessions.length, "practice set")},{" "}
-        {plural(state.bookmarks.length, "bookmark")} and your hands-on checklists from this browser. It cannot be
-        undone.
-      </ConfirmDialog>
+      ><T text=" This permanently removes "/>{plural(state.sessions.length, "practice set")}<T text=","/><T text={" "}/>
+        {plural(state.bookmarks.length, "bookmark")}<T text=" and your hands-on checklists from this browser. It cannot be undone. "/></ConfirmDialog>
     </div>
   );
 }

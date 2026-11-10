@@ -4,12 +4,13 @@ Requires Python Playwright and Chrome; no existing browser session is attached.
 import asyncio
 import json
 import os
+from urllib.parse import quote
 from pathlib import Path
 from playwright.async_api import async_playwright, expect
 
 BASE = os.environ.get("BASE_URL", "http://127.0.0.1:3210").rstrip("/")
 OUT = Path(os.environ.get("QA_OUTPUT", "/workspace/cse-qa/navigation"))
-EXPECTED = ["/", "/tracks/cse-professional", "/tracks/cse-subprofessional", "/tracks/dict", "/practice", "/mock", "/bank", "/review", "/history", "/hands-on", "/news", "/sources", "/about", "/account"]
+EXPECTED = ["/", "/tracks/cse-professional", "/tracks/cse-subprofessional", "/tracks/dict", "/practice", "/mock", "/bank", "/review", "/history", "/hands-on", "/news", "/daily", "/exam-day", "/leaderboard", "/sources", "/about", "/account"]
 
 async def main():
     OUT.mkdir(parents=True, exist_ok=True)
@@ -55,7 +56,8 @@ async def main():
                 link = nav.locator(f'a[href="{href}"]')
                 await expect(link).to_be_visible()
                 await link.click()
-                await page.wait_for_url(BASE + (href if href != "/" else "/"))
+                destination="/account?next="+quote(href,safe="") if href in ["/practice","/mock","/review","/history"] else href
+                await page.wait_for_url(BASE + destination)
                 await expect(page.locator("h1").first).to_be_visible()
                 if width == 375:
                     await expect(page.locator("#site-nav")).to_be_hidden()

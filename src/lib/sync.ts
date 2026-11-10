@@ -17,7 +17,7 @@ export function mergeProgress(local: StoredState, remote: StoredState): StoredSt
     const previous = codeDrafts[key];
     if (!previous || draft.updatedAt > previous.updatedAt || (draft.updatedAt === previous.updatedAt && draft.code > previous.code)) codeDrafts[key] = draft;
   }
-  return prune({ ...local, sessions: [...sessions.values()].sort((a,b) => b.startedAt-a.startedAt || a.id.localeCompare(b.id)), bookmarks: [...new Set([...local.bookmarks,...remote.bookmarks])].sort(), handsOn, codeDrafts });
+  return prune({ ...local, dailyDays:[...new Set([...local.dailyDays,...remote.dailyDays])].sort(), sessions: [...sessions.values()].sort((a,b) => b.startedAt-a.startedAt || a.id.localeCompare(b.id)), bookmarks: [...new Set([...local.bookmarks,...remote.bookmarks])].sort(), handsOn, codeDrafts });
 }
 export function decodeCloudState(data: unknown): StoredState { return parseState(JSON.stringify(data ?? emptyState())); }
 export function hasProgress(state: StoredState): boolean { return !!(state.sessions.length || state.bookmarks.length || Object.keys(state.handsOn).length || Object.keys(state.codeDrafts).length); }
@@ -47,5 +47,6 @@ export function reconcileProgress(local: StoredState, remote: StoredState, base:
     const next = a && b && !equal(a,c) && !equal(b,c) ? (a.updatedAt >= b.updatedAt ? a : b) : chosen;
     if(next) codeDrafts[key]=next;
   }
-  return prune({ version:1, sessions:[...sessions.values()], bookmarks,handsOn,codeDrafts,settings:select(local.settings,remote.settings,base.settings) });
+  const dailyDays=[...new Set([...local.dailyDays,...remote.dailyDays,...base.dailyDays])].filter(day=>select(local.dailyDays.includes(day),remote.dailyDays.includes(day),base.dailyDays.includes(day))).sort();
+  return prune({ version:1, dailyDays, sessions:[...sessions.values()], bookmarks,handsOn,codeDrafts,settings:select(local.settings,remote.settings,base.settings) });
 }

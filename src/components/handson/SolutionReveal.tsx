@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
+
 
 import { useId, useRef, useState } from "react";
 import { updateSettings, type CodeLang } from "@/lib/storage";
@@ -28,13 +30,8 @@ export default function SolutionReveal({ java, csharp, usesSqlite }: { java: str
     <div className={styles.reveal}>
       {!open ? (
         <div className={styles.revealGate}>
-          <p>
-            Try the whole brief first. The reference is one correct approach, not the only one, and reading it early
-            removes most of the practice value.
-          </p>
-          <button type="button" className="btn" aria-expanded={false} aria-controls={`${base}-sol`} onClick={() => setOpen(true)}>
-            Reveal reference solution
-          </button>
+          <p><T text=" Try the whole brief first. The reference is one correct approach, not the only one, and reading it early removes most of the practice value. "/></p>
+          <button type="button" className="btn" aria-expanded={false} aria-controls={`${base}-sol`} onClick={() => setOpen(true)}><T text=" Reveal reference solution "/></button>
         </div>
       ) : (
         <div id={`${base}-sol`}>
@@ -67,21 +64,19 @@ export default function SolutionReveal({ java, csharp, usesSqlite }: { java: str
                 </button>
               ))}
             </div>
-            <button type="button" className={styles.hide} aria-expanded={true} aria-controls={`${base}-sol`} onClick={() => setOpen(false)}>
-              Hide solution
-            </button>
+            <button type="button" className={styles.hide} aria-expanded={true} aria-controls={`${base}-sol`} onClick={() => setOpen(false)}><T text=" Hide solution "/></button>
           </div>
           <div role="tabpanel" id={`${base}-p`} aria-labelledby={`${base}-t-${lang}`} className={styles.codePanel}>
             <pre className={styles.code} tabIndex={0} aria-label={`${meta.label} reference solution`}>
               <code>{code}</code>
             </pre>
             <p className={styles.codeFoot}>
-              <span className="mono">$ {meta.run}</span>
-              {usesSqlite
+              <span className="mono"><T text="$ "/>{meta.run}</span>
+              <T text={usesSqlite
                 ? lang === "java"
                   ? " — add sqlite-jdbc (and slf4j-api) to the classpath."
                   : " — run dotnet add package Microsoft.Data.Sqlite first."
-                : null}
+                : null}/>
             </p>
           </div>
         </div>

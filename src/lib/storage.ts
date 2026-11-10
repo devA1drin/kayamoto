@@ -13,6 +13,7 @@ export const MAX_STORED_SESSIONS = 150;
 
 export interface StoredState {
   version: 1;
+  dailyDays:string[];
   sessions: Session[];
   bookmarks: string[];
   /** Hands-on task id → indices of self-check items the user ticked. */
@@ -46,6 +47,7 @@ export const defaultSettings = (): Settings => ({ tutor: true, readAloud: false,
 
 export const emptyState = (): StoredState => ({
   version: 1,
+  dailyDays:[],
   sessions: [],
   bookmarks: [],
   handsOn: {},
@@ -171,7 +173,7 @@ export function parseState(raw: string | null): StoredState {
       codeDrafts[key] = { code: v.code, updatedAt: v.updatedAt, passed: v.passed === true };
     }
   }
-  return { version: 1, sessions: uniqueSessions, bookmarks, handsOn, settings: sanitizeSettings(d.settings), codeDrafts };
+  return { version: 1, dailyDays:[...new Set((Array.isArray(d.dailyDays)?d.dailyDays:[]).filter((v):v is string=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)))].sort().slice(-5000), sessions: uniqueSessions, bookmarks, handsOn, settings: sanitizeSettings(d.settings), codeDrafts };
 }
 
 /** Keep every open session plus the most recent submitted ones. */

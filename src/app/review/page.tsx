@@ -1,3 +1,5 @@
+
+import { T } from "@/components/features/LanguageProvider";
 import type { Metadata } from "next";
 import ReviewView from "@/components/ReviewView";
 import { LAST_VERIFIED } from "@/content/sources";
@@ -12,16 +14,13 @@ export default function ReviewPage() {
     <div className="page">
       <header className="form-head">
         <div className="form-head__control">
-          <span className="control">Form CC-05 · Items for review</span>
-          <span className="control">Facts rev. {LAST_VERIFIED}</span>
+          <span className="control"><T text="Form CC-05 · Items for review"/></span>
+          <span className="control"><T text="Facts rev. "/>{LAST_VERIFIED}</span>
         </div>
         <div className="form-head__body">
-        <p className="eyebrow">Practice</p>
-        <h1>Review</h1>
-        <p className="lede">
-          Mistakes are items whose latest submitted attempt was wrong; answer one correctly in a later set and it
-          leaves this list. Bookmarks stay until you remove them.
-        </p>
+        <p className="eyebrow"><T text="Practice"/></p>
+        <h1><T text="Review"/></h1>
+        <p className="lede"><T text=" Mistakes are items whose latest submitted attempt was wrong; answer one correctly in a later set and it leaves this list. Bookmarks stay until you remove them. "/></p>
       </div>
       </header>
       <ReviewView />

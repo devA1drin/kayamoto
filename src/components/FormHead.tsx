@@ -1,3 +1,5 @@
+
+import { T } from "@/components/features/LanguageProvider";
 import { LAST_VERIFIED } from "@/content/sources";
 
 /**
@@ -23,14 +25,13 @@ export default function FormHead({
   return (
     <header className="form-head">
       <div className="form-head__control">
-        <span className="control">
-          Form CC-{form} · {section}
+        <span className="control"><T text=" Form CC-"/>{form}<T text=" · "/>{section}
         </span>
-        <span className="control">Facts rev. {LAST_VERIFIED}</span>
+        <span className="control"><T text="Facts rev. "/>{LAST_VERIFIED}</span>
       </div>
       <div className="form-head__body">
         {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-        <h1>{title}</h1>
+        <h1><T text={title}/></h1>
         {lede ? <p className="lede">{lede}</p> : null}
         {children}
       </div>

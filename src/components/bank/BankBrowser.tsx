@@ -1,5 +1,9 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
 
+
+import Link from "next/link";
+import { useAccount } from "@/components/account/AccountProvider";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDeferredValue, useState } from "react";
 import { displayOrder } from "@/lib/quiz";
@@ -28,6 +32,7 @@ const searchable = new Map(
 );
 
 export default function BankBrowser() {
+  const {user}=useAccount();
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -61,7 +66,7 @@ export default function BankBrowser() {
 
   // Small bank (~200 items): filtering on each render is cheap, and the React Compiler memoizes it.
   const terms = normalize(deferredQuery).split(/\s+/).filter(Boolean);
-  const results = questionBank.filter((q) => {
+  const results = (user?questionBank:["verbal-en","verbal-fil","numerical","analytical","clerical","general-info","program-simulation","databases"].map(subject=>questionBank.find(q=>q.subject===subject)!)).filter((q) => {
     const s = getSubject(q.subject);
     if (track && !s.tracks.includes(track as never)) return false;
     if (subject && q.subject !== subject) return false;
@@ -78,9 +83,10 @@ export default function BankBrowser() {
 
   return (
     <div className="stack">
+      {!user&&<p className="note"><T text="Public preview: 8 sample questions, without answers. "/><Link href="/account?next=%2Fbank"><T text="Sign in for the full question bank"/></Link><T text="."/></p>}
       <div className={styles.filters} role="search">
         <label className="field">
-          <span className="field-label">Search</span>
+          <span className="field-label"><T text="Search"/></span>
           <input
             className="input"
             type="search"
@@ -93,20 +99,20 @@ export default function BankBrowser() {
           />
         </label>
         <label className="field">
-          <span className="field-label">Track</span>
+          <span className="field-label"><T text="Track"/></span>
           <select className="select" value={track} onChange={(e) => setParam("track", e.target.value)}>
-            <option value="">All tracks</option>
+            <option value=""><T text="All tracks"/></option>
             {tracks.map((t) => (
               <option key={t.id} value={t.id}>
-                {t.name}
+                <T text={t.name}/>
               </option>
             ))}
           </select>
         </label>
         <label className="field">
-          <span className="field-label">Subject</span>
+          <span className="field-label"><T text="Subject"/></span>
           <select className="select" value={subject} onChange={(e) => setParam("subject", e.target.value)}>
-            <option value="">All subjects</option>
+            <option value=""><T text="All subjects"/></option>
             {subjectOptions.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.title}
@@ -116,9 +122,9 @@ export default function BankBrowser() {
         </label>
         {subject ? (
           <label className="field">
-            <span className="field-label">Skill</span>
+            <span className="field-label"><T text="Skill"/></span>
             <select className="select" value={skill} onChange={(e) => setParam("skill", e.target.value)}>
-              <option value="">All skills</option>
+              <option value=""><T text="All skills"/></option>
               {getSubject(subject).skills.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.label}
@@ -128,20 +134,19 @@ export default function BankBrowser() {
           </label>
         ) : null}
         <label className="field">
-          <span className="field-label">Difficulty</span>
+          <span className="field-label"><T text="Difficulty"/></span>
           <select className="select" value={difficulty} onChange={(e) => setParam("level", e.target.value)}>
-            <option value="">Any</option>
-            <option value="easy">Easy</option>
-            <option value="medium">Medium</option>
-            <option value="hard">Hard</option>
+            <option value=""><T text="Any"/></option>
+            <option value="easy"><T text="Easy"/></option>
+            <option value="medium"><T text="Medium"/></option>
+            <option value="hard"><T text="Hard"/></option>
           </select>
         </label>
       </div>
 
       <div className="row small" aria-live="polite">
         <span className="num">
-          {results.length} of {questionBank.length} items
-        </span>
+          {results.length}<T text=" of "/>{questionBank.length}<T text=" items "/></span>
         {filtersActive ? (
           <button
             type="button"
@@ -150,24 +155,22 @@ export default function BankBrowser() {
               setQuery("");
               router.replace(pathname, { scroll: false });
             }}
-          >
-            Reset filters
-          </button>
+          ><T text=" Reset filters "/></button>
         ) : null}
       </div>
 
       {results.length === 0 ? (
-        <p className="muted">No items match. Try fewer words or a different subject.</p>
+        <p className="muted"><T text="No items match. Try fewer words or a different subject."/></p>
       ) : (
         <div className={styles.ledgerWrap}>
           <div className={styles.ledgerHead} aria-hidden="true">
-            <span>Ln</span>
-            <span>Item</span>
-            <span>Subj.</span>
-            <span>Skill</span>
-            <span>Lvl</span>
-            <span>Prompt (open a line for answer and explanation)</span>
-            <span>Mark</span>
+            <span><T text="Ln"/></span>
+            <span><T text="Item"/></span>
+            <span><T text="Subj."/></span>
+            <span><T text="Skill"/></span>
+            <span><T text="Lvl"/></span>
+            <span><T text="Prompt (open a line for answer and explanation)"/></span>
+            <span><T text="Mark"/></span>
           </div>
           <ol className={styles.ledger}>
             {results.slice(0, limit).map((q, i) => {
@@ -183,7 +186,7 @@ export default function BankBrowser() {
                       <span className={styles.cSubj}>{getSubject(q.subject).short}</span>
                       <span className={styles.cSkill}>{skillLabel(q.subject, q.skill)}</span>
                       <span className={styles.cLvl} data-level={q.difficulty}>
-                        <span className="visually-hidden">Difficulty: </span>
+                        <span className="visually-hidden"><T text="Difficulty: "/></span>
                         {q.difficulty === "easy" ? "E" : q.difficulty === "medium" ? "M" : "H"}
                       </span>
                       <span className={styles.sumPrompt} lang={q.lang === "fil" ? "fil" : undefined}>
@@ -192,10 +195,9 @@ export default function BankBrowser() {
                     </summary>
                     <div className={styles.open}>
                       <QuestionBody q={q} />
-                      <ChoiceReview q={q} order={displayOrder(q)} />
-                      <Explanation q={q} />
-                      <div className="row small muted">
-                        Applies to: {getSubject(q.subject).tracks.map((t) => getTrack(t).name).join(", ")}
+                      {user&&<ChoiceReview q={q} order={displayOrder(q)} />}
+                      {user&&<Explanation q={q} />}
+                      <div className="row small muted"><T text=" Applies to: "/>{getSubject(q.subject).tracks.map((t) => getTrack(t).name).join(", ")}
                       </div>
                     </div>
                   </details>
@@ -204,9 +206,9 @@ export default function BankBrowser() {
                     className={styles.mark}
                     aria-pressed={marked}
                     aria-label={`${marked ? "Remove bookmark from" : "Bookmark"} item ${q.id}`}
-                    onClick={() => updateState((st) => toggleBookmark(st, q.id))}
+                    disabled={!user} onClick={() => updateState((st) => toggleBookmark(st, q.id))}
                   >
-                    {marked ? "Marked" : "Mark"}
+                    <T text={marked ? "Marked" : "Mark"}/>
                   </button>
                 </li>
               );
@@ -215,9 +217,7 @@ export default function BankBrowser() {
         </div>
       )}
       {results.length > limit ? (
-        <button type="button" className="btn btn--quiet" onClick={() => setLimit((l) => l + PAGE)}>
-          Show {Math.min(PAGE, results.length - limit)} more
-        </button>
+        <button type="button" className="btn btn--quiet" onClick={() => setLimit((l) => l + PAGE)}><T text=" Show "/>{Math.min(PAGE, results.length - limit)}<T text=" more "/></button>
       ) : null}
     </div>
   );

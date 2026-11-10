@@ -10,10 +10,10 @@ describe("sample runner",()=>{
     vi.stubGlobal("fetch",vi.fn().mockResolvedValue(new Response(JSON.stringify({status:{id:6,description:"Compilation Error"},compile_output:"bad syntax"}))));
     expect(await runCode("java","bad","",[],new AbortController().signal)).toMatchObject({accepted:false,diagnostics:"bad syntax"});
   });
-  it("never runs code on the Vercel server and sends bounded sandbox settings",async()=>{
+  it("uses the authenticated proxy and sends bounded external-sandbox settings",async()=>{
     const fetch=vi.fn().mockResolvedValue(new Response(JSON.stringify({status:{id:3,description:"Accepted"},stdout:"42\n"})));
     vi.stubGlobal("fetch",fetch);const result=await runCode("csharp","code","42",[],new AbortController().signal);
-    expect(result.accepted).toBe(true);expect(fetch.mock.calls[0][0]).toContain("https://ce.judge0.com/submissions");
+    expect(result.accepted).toBe(true);expect(fetch.mock.calls[0][0]).toBe("/api/runner");
     expect(JSON.parse(fetch.mock.calls[0][1].body)).toMatchObject({language_id:51,cpu_time_limit:3,wall_time_limit:8,memory_limit:128000});
   });
   it("rejects oversized sources before transmitting",async()=>{

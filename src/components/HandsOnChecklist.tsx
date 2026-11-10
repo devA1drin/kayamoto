@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/features/LanguageProvider";
+
 
 import { toggleHandsOnCheck } from "@/lib/storage";
 import { updateState, useHydrated, useStoredState } from "@/lib/store";
@@ -6,11 +8,11 @@ import { updateState, useHydrated, useStoredState } from "@/lib/store";
 export function HandsOnProgress({ taskId, total }: { taskId: string; total: number }) {
   const state = useStoredState();
   const hydrated = useHydrated();
-  if (!hydrated) return <span className="small muted">…</span>;
+  if (!hydrated) return <span className="small muted"><T text="…"/></span>;
   const done = (state.handsOn[taskId] ?? []).filter((i) => i < total).length;
   return (
     <span className="small muted num">
-      {done ? `${done} of ${total} self-checks ticked` : "Not started"}
+      <T text={done ? `${done} of ${total} self-checks ticked` : "Not started"}/>
     </span>
   );
 }
@@ -38,7 +40,7 @@ export default function HandsOnChecklist({ taskId, items }: { taskId: string; it
         ))}
       </ul>
       <p className="small muted num" aria-live="polite">
-        {hydrated ? `${done} of ${items.length} ticked · saved in this browser` : "Loading saved checks…"}
+        <T text={hydrated ? `${done} of ${items.length} ticked · saved in this browser` : "Loading saved checks…"}/>
       </p>
     </div>
   );

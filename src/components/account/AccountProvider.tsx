@@ -11,6 +11,9 @@ import { readCurrentState, setStorageScope, subscribeState, updateState } from "
 
 interface AccountContext {
   user: User | null;
+  ready: boolean;
+  username: string | null;
+  refreshProfile: () => Promise<void>;
   confirmation: { state: "confirmed" | "error"; message: string } | null;
   configured: boolean;
   status: string;
@@ -18,14 +21,17 @@ interface AccountContext {
   chooseMerge: (merge: boolean) => void;
   syncNow: () => Promise<void>;
 }
-const Context = createContext<AccountContext>({ user:null, confirmation:null, configured:false, status:"Guest mode", mergePending:false, chooseMerge:()=>{}, syncNow:async()=>{} });
+const Context = createContext<AccountContext>({ user:null, ready:false, username:null, refreshProfile:async()=>{}, confirmation:null, configured:false, status:"Sign in required for practice", mergePending:false, chooseMerge:()=>{}, syncNow:async()=>{} });
 export const useAccount = () => useContext(Context);
 
 export default function AccountProvider({ children }: { children: React.ReactNode }) {
+  const [ready,setReady]=useState(false);
+  const [username,setUsername]=useState<string|null>(null);
+  const refreshProfile=async()=>{const client=getSupabase();if(!client)return;const {data:{user}}=await client.auth.getUser();if(!user){setUsername(null);return;}const {data}=await client.from("profiles").select("username").eq("id",user.id).maybeSingle();if(active.current===user.id)setUsername(data?.username??null);};
   const [user,setUser]=useState<User|null>(null);
   const [confirmation,setConfirmation]=useState<AccountContext["confirmation"]>(null);
   const callback=useRef<Promise<AccountContext["confirmation"]> | null>(null);
-  const [status,setStatus]=useState("Guest mode · saved on this device");
+  const [status,setStatus]=useState("Sign in to start practice · public lessons are open");
   const [mergePending,setMergePending]=useState(false);
   const active=useRef<string|null|undefined>(undefined);
   const sync=useRef<() => Promise<void>>(async()=>{});
@@ -41,10 +47,11 @@ export default function AccountProvider({ children }: { children: React.ReactNod
       if(disposed || active.current===(next?.id ?? null)) return;
       const run=++generation; active.current=next?.id ?? null;
       unsubscribeStore?.(); clearTimeout(timer);
-      setUser(next); setMergePending(false);
+      setUser(next); setReady(true); setMergePending(false);
+      if(next)void refreshProfile();else setUsername(null);
       sync.current=async()=>{};
       setStorageScope(next?.id ?? null);
-      if(!next) { setStatus("Guest mode · saved on this device"); return; }
+      if(!next) { setStatus("Sign in to start practice · public lessons are open"); return; }
       guest.current=parseState(window.localStorage.getItem(STORAGE_KEY));
       setMergePending(hasProgress(guest.current) && !window.localStorage.getItem(`kaya:merge-choice:${next.id}`));
       setStatus("Loading account progress…");
@@ -116,5 +123,5 @@ export default function AccountProvider({ children }: { children: React.ReactNod
     setMergePending(false);
     void sync.current();
   }
-  return <Context value={{ user,confirmation,configured,status,mergePending,chooseMerge,syncNow:()=>sync.current() }}>{children}</Context>;
+  return <Context value={{ user,ready,username,refreshProfile,confirmation,configured,status,mergePending,chooseMerge,syncNow:()=>sync.current() }}>{children}</Context>;
 }

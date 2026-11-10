@@ -1,8 +1,12 @@
+
+import { T } from "@/components/features/LanguageProvider";
 import type { Metadata, Viewport } from "next";
 import { Archivo, JetBrains_Mono, Literata } from "next/font/google";
 import { Suspense } from "react";
 import SiteCounters, { SiteCountersProvider } from "@/components/SiteCounters";
 import AccountProvider from "@/components/account/AccountProvider";
+import LanguageProvider from "@/components/features/LanguageProvider";
+import OfflineStatus from "@/components/features/OfflineStatus";
 import Masthead, { MastheadFallback } from "@/components/Masthead";
 import "./globals.css";
 
@@ -25,6 +29,7 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase:new URL("https://kayamoto.vercel.app"),
   applicationName: "Kaya Mo ’To",
   openGraph: {
     title: "Kaya Mo ’To — CSE and DICT reviewer",
@@ -53,11 +58,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${serif.variable} ${mono.variable}`}>
       <body>
+        <LanguageProvider>
         <SiteCountersProvider>
         <AccountProvider>
-        <a className="skip-link" href="#main">
-          Skip to content
-        </a>
+        <OfflineStatus/>
+        <a className="skip-link" href="#main"><T text=" Skip to content "/></a>
         <div className="shell">
           <Suspense fallback={<MastheadFallback />}>
             <Masthead />
@@ -69,21 +74,17 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="site-footer-inner">
               <div>
                 <p>
-                  <strong>Kaya Mo ’To is an independent study aid.</strong> It is not affiliated with or endorsed
-                  by the Civil Service Commission or the Department of Information and Communications Technology.
-                  Practice items are original and are not actual examination questions.
-                </p>
-                <p>Guest progress stays in this browser. Signed-in accounts sync progress to Supabase. Code runs send source to Judge0 only with your consent.</p>
+                  <strong><T text="Kaya Mo ’To is an independent study aid."/></strong><T text=" It is not affiliated with or endorsed by the Civil Service Commission or the Department of Information and Communications Technology. Practice items are original and are not actual examination questions. "/></p>
+                <p><T text="Sign in before taking practice or exams. Accounts sync private progress to Supabase; existing guest work can be merged after sign-up. Code runs send source to Judge0 only with your consent."/></p>
                 <SiteCounters compact />
               </div>
-              <p className="control">
-                Exam facts: see Sources for dates and links. Confirm current rules with CSC or DICT before exam day.
-              </p>
+              <p className="control"><T text=" Exam facts: see Sources for dates and links. Confirm current rules with CSC or DICT before exam day. "/></p>
             </div>
           </footer>
         </div>
         </AccountProvider>
         </SiteCountersProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

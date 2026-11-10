@@ -1,3 +1,6 @@
+
+import { T } from "@/components/features/LanguageProvider";
+import LocalizedExplanation from "./features/LocalizedExplanation";
 import type { Question } from "@/content/types";
 import styles from "./Question.module.css";
 
@@ -50,7 +53,7 @@ export function ChoiceReview({
             <span className={styles.letter}>{LETTERS[pos]}</span>
             <span>{q.choices[orig]}</span>
             <span className={`${styles.mark} ${isCorrect ? styles.markGood : styles.markBad}`}>
-              {isCorrect && isPicked ? "Your answer · correct" : isCorrect ? "Correct answer" : isPicked ? "Your answer" : ""}
+              <T text={isCorrect && isPicked ? "Your answer · correct" : isCorrect ? "Correct answer" : isPicked ? "Your answer" : ""}/>
             </span>
           </li>
         );
@@ -62,8 +65,7 @@ export function ChoiceReview({
 export function Explanation({ q }: { q: Question }) {
   return (
     <div className={styles.explain}>
-      <strong>Why: </strong>
-      {q.explanation}
+      <LocalizedExplanation text={q.explanation} originalFil={q.lang==="fil"}/>
     </div>
   );
 }
