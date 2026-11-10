@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { mistakeIds } from "@/lib/quiz";
 import { useHydrated, useStoredState } from "@/lib/store";
 import styles from "./Masthead.module.css";
@@ -50,6 +50,7 @@ export function MastheadFallback() {
 
 function MastheadView({ pathname }: { pathname: string }) {
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const [openedAt, setOpenedAt] = useState(pathname);
   const state = useStoredState();
   const hydrated = useHydrated();
@@ -64,7 +65,10 @@ function MastheadView({ pathname }: { pathname: string }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        menuButton.current?.focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -87,6 +91,7 @@ function MastheadView({ pathname }: { pathname: string }) {
             <span className={styles.tagline}>Reviewer for the Career Service and DICT ICT Proficiency exams</span>
           </Link>
           <button
+            ref={menuButton}
             type="button"
             className={`btn btn--quiet btn--small ${styles.menuButton}`}
             aria-expanded={open}
@@ -104,6 +109,7 @@ function MastheadView({ pathname }: { pathname: string }) {
                 <li key={t.href} data-track={t.track}>
                   <Link
                     href={t.href}
+                    onClick={() => setOpen(false)}
                     className={`${styles.tab} ${active ? styles.tabOn : ""}`}
                     aria-current={active ? "page" : undefined}
                   >
@@ -123,6 +129,7 @@ function MastheadView({ pathname }: { pathname: string }) {
                 <li key={t.href}>
                   <Link
                     href={t.href}
+                    onClick={() => setOpen(false)}
                     className={`${styles.tool} ${active ? styles.toolOn : ""}`}
                     aria-current={active ? "page" : undefined}
                   >

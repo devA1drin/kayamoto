@@ -59,7 +59,8 @@
   font-style: italic;
   color: var(--ink-3);
 }
-.menuButton {
+/* Beat the shared .btn display rule regardless of CSS chunk order. */
+.mast .menuButton {
   display: none;
 }
 
@@ -157,7 +158,7 @@
   .top {
     padding: var(--space-3) 0;
   }
-  .menuButton {
+  .mast .menuButton {
     display: inline-flex;
   }
   .nav {

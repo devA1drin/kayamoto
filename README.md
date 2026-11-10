@@ -89,7 +89,7 @@ The sources are in `handson-solutions/<id>/` (`Main.java`, `Program.cs`, `sample
 
 ## Run locally
 
-Requires Node.js 20.9 or newer.
+Requires Node.js 22.x (the version pinned for production).
 
 ```bash
 npm install
@@ -107,11 +107,16 @@ npm run dev          # http://localhost:3000
 | `npm run typecheck` | Generate route types and run `tsc --noEmit` |
 | `npm test` | Vitest: content validation, generators, quiz logic, study mode, storage, hands-on coverage |
 | `npm run test:content` | Only the content and generator checks |
+| `npm run test:navigation` | Headless Chromium: all 13 links at 375px/1280px, menu toggle, same-page close and Escape/focus |
 | `npm run check` | Lint, typecheck and test |
+
+The optional browser regression requires Python's `playwright` package and Chrome (`python3 -m pip install playwright`, then `python3 -m playwright install chrome`). Start the production server, then run `BASE_URL=http://localhost:3000 npm run test:navigation`. `QA_OUTPUT` selects the screenshot/JSON directory. The browser uses a new guest context, never an existing signed-in profile.
+
+The responsive masthead deliberately outranks the shared `.btn` display rule: Menu is hidden above 900px, while the full navigation stays visible. On mobile, toggle/Escape/link clicks close it, including links to the current page. Escape returns focus to the toggle.
 
 ## Deploy to Vercel
 
-The project needs no environment variables, database or secrets.
+Guest mode needs no environment variables or database. Account sync requires the two public Supabase variables described below; no server secret is used.
 
 1. Push this folder to a Git repository.
 2. On Vercel, choose **Add New → Project** and import the repository. The framework preset is detected as Next.js. Keep the default build command (`next build`) and output.
@@ -180,7 +185,7 @@ When exam rules change, update `src/content/sources.ts`: the facts, the URLs, an
 - Per-option "why this is wrong" notes exist only for the first verbal (English) and numerical items; other items fall back to the general explanation.
 - The 3D tutor chunk is about 0.9 MB raw / 240 KB gzip. It loads only when a study-mode session shows the tutor.
 - Timed sets use wall-clock time, so the clock keeps running if you close the tab.
-- Progress does not move between browsers or devices except by the JSON download, and there is no import yet.
+- Guest progress stays in that browser; signed-in accounts can sync across devices. JSON export is available, but general JSON-file import is not.
 - Filing items follow one stated convention. Agencies may use their own records-management rules.
 - Under Cache Components, an unknown track, lesson or exercise URL shows the not-found page with `noindex`, but the HTTP status is 200 because the response is streamed.
 
