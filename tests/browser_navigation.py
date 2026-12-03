@@ -25,7 +25,8 @@ async def main():
             await page.goto(BASE, wait_until="domcontentloaded")
             button = page.locator('button[aria-controls="site-nav"]')
             nav = page.locator("#site-nav")
-            assert await nav.count() == 1, "Duplicate fallback/live mastheads"
+            # While streaming, the resolved masthead sits in a hidden holder until React swaps it in.
+            await expect(nav).to_have_count(1)
             assert await nav.locator("a").evaluate_all("links => links.map(a => a.getAttribute('href'))") == EXPECTED
             if width == 375:
                 await expect(button).to_be_visible()
