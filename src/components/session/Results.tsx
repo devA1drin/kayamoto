@@ -4,6 +4,7 @@ import { T } from "@/components/features/LanguageProvider";
 
 import Link from "next/link";
 import WeakDrill from "@/components/features/WeakDrill";
+import RoomSubmit from "@/components/rooms/RoomSubmit";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import QuestionBody, { ChoiceReview, Explanation, LETTERS } from "@/components/QuestionBody";
@@ -110,6 +111,7 @@ export default function Results({ session, bookmarks }: { session: Session; book
 
   return (
     <div className={styles.sheet} data-track={theme}>
+      {session.room ? <RoomSubmit session={session} /> : null}
       <header className={styles.scoreHead}>
         <div>
           <div className="form-head__control" style={{ padding: "8px 14px" }}>

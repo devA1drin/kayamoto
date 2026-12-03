@@ -16,7 +16,8 @@
     "test:auth-notice": "python3 tests/browser_auth_notice.py",
     "test:counters": "python3 tests/browser_counters.py",
     "test:buttons": "python3 tests/browser_buttons.py",
-    "test:news-mock": "python3 tests/browser_news_mock.py"
+    "test:news-mock": "python3 tests/browser_news_mock.py",
+    "test:display": "python3 tests/browser_display.py"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.1",

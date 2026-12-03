@@ -11,6 +11,14 @@
    ────────────────────────────────────────────────────────────────────── */
 
 :root {
+  --white-rgb: 255, 255, 255;
+  --warm-rgb: 255, 248, 242;
+  --hatch-rgb: 210, 220, 230;
+  --mix-base: #fff;
+  --on-ink: #fff;
+  --correct-bg: #e8f4ea;
+  --wrong-bg: #fbebe7;
+  --table-head: #e5eef0;
   --paper: #e6ebf3;
   --paper-2: #dbe2ed;
   --sheet: #fafcfe;
@@ -304,7 +312,7 @@ hr {
   left: -9999px;
   top: 0;
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
   padding: var(--space-2) var(--space-4);
   border-radius: 0 0 var(--radius) 0;
   z-index: 100;
@@ -443,10 +451,12 @@ hr {
 
 .stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
 }
 .stack-sm {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
 .row {
@@ -467,7 +477,7 @@ hr {
   padding: 0 var(--space-4);
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--radius);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-ink) 88%, #fff) 0%, var(--accent-ink) 100%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-ink) 88%, var(--mix-base)) 0%, var(--accent-ink) 100%);
   color: var(--accent-contrast);
   font: 600 0.9rem/1 var(--font-display);
   letter-spacing: 0.005em;
@@ -904,7 +914,7 @@ legend {
 .bubble--on {
   background: var(--ink);
   border-color: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
 }
 
 /* Form head: control strip + title block + optional side box. Pages vary it. */
@@ -1099,7 +1109,7 @@ legend {
 }
 .lang-controls button[aria-pressed="true"] {
   background: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
 }
 .translation-note {
   font-size: 0.8rem;
@@ -1147,8 +1157,132 @@ legend {
   }
 }
 
-/* Print stays plain paper: no gradients, glass, shadows or blur. */
+/* ── Display preferences: dark / auto glass theme ─────────────────────
+   data-scheme is the resolved theme (dark, or auto + a dark OS setting), set before first paint
+   by PREFS_BOOT_SCRIPT. Screen only: print always uses the light paper tokens. */
+@media screen {
+  :root[data-scheme="dark"] {
+    color-scheme: dark;
+    --paper: #0e1522;
+    --paper-2: #131c2c;
+    --sheet: #172133;
+    --ink: #e9eef6;
+    --ink-2: #c6cfdc;
+    --ink-3: #a3aec0;
+    --rule: rgba(214, 226, 245, 0.13);
+    --rule-strong: rgba(214, 226, 245, 0.28);
+    --line-blue: rgba(150, 180, 235, 0.16);
+    --accent: #a8c0ee;
+    --accent-ink: #bcd0f5;
+    --accent-wash: rgba(140, 170, 230, 0.15);
+    --accent-rule: rgba(160, 186, 236, 0.42);
+    --accent-contrast: #0e1522;
+    --stamp: #e8bd6c;
+    --stamp-wash: rgba(220, 170, 80, 0.17);
+    --good: #86dba2;
+    --good-wash: rgba(80, 190, 120, 0.17);
+    --bad: #ffa595;
+    --bad-wash: rgba(240, 110, 90, 0.17);
+    --focus: #93b9ff;
+    --code-bg: #0a1018;
+    --glass-1: rgba(24, 34, 52, 0.58);
+    --glass-2: rgba(26, 37, 56, 0.74);
+    --glass-3: rgba(22, 31, 48, 0.94);
+    --glass-edge: rgba(200, 216, 242, 0.13);
+    --glass-hi: rgba(255, 255, 255, 0.06);
+    --glass-shadow: inset 0 1px 0 var(--glass-hi), 0 1px 2px rgba(0, 0, 0, 0.3), 0 16px 36px -18px rgba(0, 0, 0, 0.7);
+    --glass-shadow-sm: inset 0 1px 0 var(--glass-hi), 0 6px 18px -12px rgba(0, 0, 0, 0.6);
+    --white-rgb: 30, 42, 64;
+    --warm-rgb: 44, 32, 28;
+    --hatch-rgb: 70, 84, 104;
+    --mix-base: #1a2436;
+    --on-ink: #0e1522;
+    --correct-bg: rgba(80, 190, 120, 0.2);
+    --wrong-bg: rgba(240, 110, 90, 0.2);
+    --table-head: #1c2a3a;
+    --sub-kicker: #f2b39a;
+  }
+  :root[data-scheme="dark"] [data-track="cse-pro"] { --accent: #a3bcf0; --accent-ink: #b8ccf6; --accent-wash: rgba(120, 155, 230, 0.16); --accent-rule: rgba(150, 180, 240, 0.42); --accent-contrast: #0e1522; --stamp: #e2c070; --glass-edge: rgba(150, 180, 240, 0.18); }
+  :root[data-scheme="dark"] [data-track="cse-sub"] { --accent: #f2a88a; --accent-ink: #f6b9a0; --accent-wash: rgba(230, 130, 90, 0.16); --accent-rule: rgba(240, 160, 130, 0.42); --accent-contrast: #1d0f0a; --stamp: #8fd3b0; --glass-edge: rgba(240, 160, 130, 0.18); }
+  :root[data-scheme="dark"] [data-track="dict"] { --accent: #84d6b9; --accent-ink: #9be0c6; --accent-wash: rgba(90, 200, 160, 0.15); --accent-rule: rgba(120, 214, 180, 0.42); --accent-contrast: #07140f; --stamp: #9fc3e0; --glass-edge: rgba(120, 214, 180, 0.18); }
+  :root[data-scheme="dark"] body::before { background: radial-gradient(52rem 34rem at 6% -6%, rgba(60, 95, 170, 0.42), transparent 62%), radial-gradient(44rem 32rem at 104% 8%, rgba(40, 120, 115, 0.3), transparent 60%), radial-gradient(48rem 34rem at 62% 108%, rgba(120, 90, 50, 0.3), transparent 62%), linear-gradient(180deg, #0f1625 0%, #0b111c 100%); }
+  :root[data-scheme="dark"] body:has(main > [data-track="cse-pro"])::before { background: radial-gradient(52rem 34rem at 6% -6%, rgba(55, 85, 170, 0.5), transparent 62%), radial-gradient(40rem 30rem at 100% 0%, rgba(90, 95, 160, 0.3), transparent 60%), linear-gradient(180deg, #0f1626 0%, #0b111d 100%); }
+  :root[data-scheme="dark"] body:has(main > [data-track="cse-sub"])::before { background: radial-gradient(50rem 34rem at 4% -6%, rgba(160, 75, 45, 0.42), transparent 62%), radial-gradient(40rem 30rem at 100% 4%, rgba(150, 110, 60, 0.28), transparent 60%), linear-gradient(180deg, #17120f 0%, #100c0a 100%); }
+  :root[data-scheme="dark"] body:has(main > [data-track="dict"])::before { background: radial-gradient(52rem 34rem at 4% -6%, rgba(40, 130, 105, 0.42), transparent 62%), radial-gradient(40rem 30rem at 100% 4%, rgba(50, 90, 140, 0.3), transparent 60%), linear-gradient(180deg, #0c1615 0%, #091010 100%); }
+  :root[data-scheme="dark"] .tag--ochre { color: #f0cd85; border-color: rgba(232, 189, 108, 0.45); }
+  :root[data-scheme="dark"] .translation-note { color: #e6cf8a; }
+  :root[data-scheme="dark"] input, :root[data-scheme="dark"] select, :root[data-scheme="dark"] textarea { color: var(--ink); background-color: var(--glass-3); border-color: var(--rule-strong); }
+  :root[data-scheme="dark"] ::placeholder { color: var(--ink-3); }
+}
+
+/* ── Reading comfort ───────────────────────────────────────────────── */
+:root[data-size="large"] { font-size: 112.5%; }
+:root[data-size="xlarge"] { font-size: 125%; }
+:root[data-size="large"] body { font-size: 18px; }
+:root[data-size="xlarge"] body { font-size: 20px; }
+:root[data-spacing="relaxed"] body { line-height: 1.85; }
+:root[data-spacing="relaxed"] :is(p, li, dd, td, label, blockquote) { line-height: 1.85 !important; }
+:root[data-spacing="relaxed"] :is(p, li) { margin-block-end: 0.6em; }
+:root[data-font="readable"] {
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
+  --font-serif: var(--font-atkinson), system-ui, sans-serif;
+}
+:root[data-font="readable"] body { letter-spacing: 0.02em; word-spacing: 0.08em; }
+
+/* ── Display menu (masthead strip) ─────────────────────────────────── */
+.strip-controls { display: flex; align-items: center; gap: 6px; }
+.display-controls { position: relative; }
+.display-toggle {
+  font: 600 0.72rem/1 var(--font-display);
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  padding: 0.38rem 0.7rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background: var(--glass-1);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.display-toggle[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+.display-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  width: min(320px, calc(100vw - 24px));
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-lg);
+  background: var(--glass-3);
+  box-shadow: var(--glass-shadow);
+  color: var(--ink);
+  text-align: left;
+}
+.display-group { border: 0; margin: 0; padding: 0; min-width: 0; }
+.display-group legend { font: 600 0.72rem/1.2 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; padding: 0; }
+.display-seg { display: flex; flex-wrap: wrap; gap: 4px; }
+.display-seg button {
+  flex: 1 1 auto;
+  min-height: 34px;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 0.82rem/1.1 var(--font-sans);
+  cursor: pointer;
+}
+.display-seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); font-weight: 700; }
+.display-note { margin: 0; font-size: 0.78rem; color: var(--ink-3); line-height: 1.45; }
+@media (max-width: 700px) {
+  .display-panel { position: fixed; left: 12px; right: 12px; top: 56px; width: auto; }
+}
+
 @media print {
+  :root { color-scheme: light; }
+  ::highlight(kaya-note) { background: #fff1a8; }
   body::before {
     display: none;
   }
@@ -1190,3 +1324,103 @@ legend {
     appearance: auto;
   }
 }
+
+/* ── Glossary tooltips ─────────────────────────────────────────────── */
+.term { position: relative; display: inline; }
+.term-btn {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: help;
+  text-decoration: underline dotted var(--accent-rule); text-decoration-thickness: 2px; text-underline-offset: 3px;
+}
+.term-btn:hover, .term-btn[aria-expanded="true"] { background: var(--accent-wash); border-radius: 3px; }
+.term-tip {
+  position: absolute; left: 0; top: calc(100% + 6px); z-index: 30;
+  width: max-content; max-width: min(320px, 80vw);
+  padding: 10px 12px; border-radius: var(--radius); border: 1px solid var(--glass-edge);
+  background: var(--glass-3); box-shadow: var(--glass-shadow); color: var(--ink);
+  font: 400 0.86rem/1.45 var(--font-sans); text-align: left; white-space: normal;
+  display: none;
+}
+.term-tip strong { display: block; margin-bottom: 2px; }
+.term-alt { display: block; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--rule); color: var(--ink-2); font-style: italic; }
+.term[data-open] .term-tip, .term-btn:focus-visible + .term-tip { display: block; }
+@media (hover: hover) { .term:hover .term-tip { display: block; } }
+.term[data-hushed] .term-tip { display: none; }
+@media print { .term-tip { display: none !important; } .term-btn { text-decoration: none; } }
+::highlight(kaya-note) { background-color: rgba(255, 212, 80, 0.5); color: inherit; }
+:root[data-scheme="dark"] ::highlight(kaya-note) { background-color: rgba(230, 180, 40, 0.42); }
+
+/* ── Lesson notes ──────────────────────────────────────────────────── */
+.notes-panel { margin-top: var(--space-6); padding: var(--space-5); border: 1px solid var(--glass-edge); border-radius: var(--radius-lg); background: var(--glass-2); box-shadow: var(--glass-shadow-sm); display: grid; gap: var(--space-3); }
+.notes-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); flex-wrap: wrap; }
+.notes-head h2 { font-size: 1.15rem; }
+.notes-label { font: 600 0.85rem/1.3 var(--font-sans); }
+.notes-text { width: 100%; min-height: 7rem; padding: 10px 12px; font: 400 1rem/1.55 var(--font-sans); color: var(--ink); background: var(--glass-3); border: 1px solid var(--rule-strong); border-radius: var(--radius); resize: vertical; }
+.notes-highlights { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.notes-highlights li { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 6px 8px; border-radius: var(--radius-sm); background: var(--glass-1); }
+.notes-highlights mark { background: rgba(255, 212, 80, 0.45); color: inherit; padding: 0 2px; border-radius: 2px; }
+@media print { .notes-panel .row, .notes-panel textarea { display: none; } }
+
+/* ── Printable one-page sheets ─────────────────────────────────────── */
+.print-actions { margin-bottom: var(--space-4); }
+.print-sheet { max-width: 980px; }
+.sheet-head { padding: var(--space-5); border: 1px solid var(--glass-edge); border-radius: var(--radius-lg); background: var(--glass-3); margin-bottom: var(--space-4); }
+.sheet-head h1 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 6px 0; }
+.sheet-summary { margin: 0; color: var(--ink-2); }
+.sheet-cols { columns: 2 320px; column-gap: var(--space-5); }
+.sheet-block { break-inside: avoid; margin: 0 0 var(--space-4); padding: var(--space-4); border: 1px solid var(--glass-edge); border-radius: var(--radius); background: var(--glass-3); }
+.sheet-block h2 { font-size: 1rem; margin-bottom: 6px; }
+.sheet-block ul, .sheet-block ol { margin: 0; padding-left: 1.15rem; }
+.sheet-block li { margin: 2px 0; }
+.sheet-traps { border-color: var(--bad-wash); }
+.sheet-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 6px; }
+.sheet-table th, .sheet-table td { border: 1px solid var(--rule); padding: 3px 6px; text-align: left; vertical-align: top; }
+.sheet-foot { margin-top: var(--space-4); color: var(--ink-3); }
+@media print {
+  @page { size: A4; margin: 10mm; }
+  .print-sheet { font-size: 9.5pt; line-height: 1.32; padding: 0 !important; }
+  .print-sheet .sheet-head, .print-sheet .sheet-block { border: 1px solid #bbb; background: #fff; box-shadow: none; padding: 6px 8px; margin-bottom: 6px; border-radius: 4px; }
+  .print-sheet .sheet-head h1 { font-size: 15pt; }
+  .print-sheet .sheet-block h2 { font-size: 10.5pt; }
+  .print-sheet .sheet-cols { columns: 2; column-gap: 8mm; }
+  .print-sheet .sheet-table { font-size: 8pt; }
+  .mistake-item { break-inside: avoid; }
+}
+.notes-preview { white-space: pre-wrap; margin: 0; }
+.mistake-list { list-style: decimal; padding-left: 1.4rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.mistake-item { min-width: 0; overflow-wrap: anywhere; }
+.analytics-tile { min-width: 0; }
+.analytics-tile .tag { white-space: normal; height: auto; line-height: 1.35; padding-block: 3px; }
+.glossary-area { margin-bottom: var(--space-4); }
+.glossary-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-3); margin: 0; }
+.glossary-list > div { padding: var(--space-3); border-radius: var(--radius); background: var(--glass-3); border: 1px solid var(--glass-edge); }
+.glossary-list dt { font-weight: 700; }
+.glossary-list dd { margin: 4px 0 0; }
+
+/* ── Spaced repetition card ────────────────────────────────────────── */
+.srs-count { margin: 0; display: flex; align-items: baseline; gap: 8px; }
+.srs-num { font: 700 2.4rem/1 var(--font-display); color: var(--accent-ink); }
+.srs-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 92px; margin: var(--space-3) 0; }
+.srs-bar { display: grid; grid-template-rows: 1fr auto auto; height: 100%; text-align: center; font-size: 0.72rem; color: var(--ink-3); }
+.srs-bar span { align-self: end; display: block; min-height: 3px; border-radius: 4px 4px 0 0; background: var(--accent); opacity: 0.75; }
+.srs-bar b { color: var(--ink); font-weight: 600; }
+
+/* ── Analytics ─────────────────────────────────────────────────────── */
+.analytics-tile { padding: var(--space-4); border-radius: var(--radius); border: 1px solid var(--glass-edge); background: var(--glass-3); }
+.analytics-tile p { margin: 4px 0; }
+.analytics-big { font: 700 2.2rem/1 var(--font-display); color: var(--accent-ink); }
+.spark { display: block; overflow: visible; }
+.spark-ref { stroke: var(--rule-strong); stroke-dasharray: 3 3; }
+.spark-line { fill: none; stroke: var(--accent); stroke-width: 2; }
+.spark-dot { fill: var(--accent); }
+.analytics-table td { vertical-align: middle; }
+
+/* ── Study rooms ───────────────────────────────────────────────────── */
+.room-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-content: start; min-width: 0; }
+.room-form > *, .room-form label > * { min-width: 0; max-width: 100%; }
+.room-form input, .room-form select { width: 100%; box-sizing: border-box; }
+.room-form label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-weight: 600; font-size: 0.9rem; }
+.room-form input, .room-form select { min-height: 40px; padding: 6px 10px; border-radius: var(--radius-sm); border: 1px solid var(--rule-strong); background: var(--glass-3); color: var(--ink); font: inherit; font-weight: 400; }
+.room-code-input { font-family: var(--font-mono) !important; letter-spacing: 0.25em; text-transform: uppercase; font-size: 1.2rem !important; }
+.room-code { font-family: var(--font-mono); letter-spacing: 0.12em; padding: 1px 8px; border-radius: 6px; background: var(--accent-wash); color: var(--accent-ink); font-size: 0.8em; }
+.room-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.room-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--glass-1); }

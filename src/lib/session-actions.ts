@@ -21,6 +21,8 @@ export interface StartOptions {
   kind?: "mock";
   /** Instant-feedback study mode (ignored for mocks). */
   study?: boolean;
+  /** Study-group room code (shared timed mock). */
+  room?: string;
 }
 
 /** Create a session, persist it, and return its id. */
@@ -37,6 +39,7 @@ export function startSession(o: StartOptions): string {
     kind: o.kind,
     study: o.study,
   });
-  updateState((s) => upsertSession(s, session));
+  const stored = o.room ? { ...session, room: o.room } : session;
+  updateState((s) => upsertSession(s, stored));
   return session.id;
 }

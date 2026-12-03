@@ -3,6 +3,7 @@ import { T } from "@/components/features/LanguageProvider";
 
 
 import { LanguageControls } from "./features/LanguageProvider";
+import DisplayControls from "./features/DisplayControls";
 import { useAccount } from "./account/AccountProvider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -31,6 +32,11 @@ const tools: NavItem[] = [
   { href: "/bank", label: "Question bank" },
   { href: "/review", label: "Review" },
   { href: "/history", label: "History" },
+  { href: "/analytics", label: "Analytics" },
+  { href: "/rooms", label: "Study rooms" },
+  { href: "/notes", label: "My notes" },
+  { href: "/print", label: "Print packs" },
+  { href: "/glossary", label: "Glossary" },
   { href: "/hands-on", label: "Hands-on" },
   { href: "/news", label: "News" },
   { href: "/daily", label: "Daily question" },
@@ -89,7 +95,7 @@ function MastheadView({ pathname }: { pathname: string }) {
         <div className={styles.inner}>
           <span className="control"><T text="Independent reviewer · not a CSC or DICT publication"/></span>
           <span className={`control ${styles.stripRight}`}><T text={user?`Signed in as @${username??"choose_username"}`:"Sign in to practice"}/></span>
-          <LanguageControls/>
+          <div className="strip-controls"><DisplayControls/><LanguageControls/></div>
         </div>
       </div>
       <div className={styles.inner}>

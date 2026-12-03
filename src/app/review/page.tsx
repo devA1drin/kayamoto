@@ -2,6 +2,8 @@
 import { T } from "@/components/features/LanguageProvider";
 import type { Metadata } from "next";
 import ReviewView from "@/components/ReviewView";
+import SpacedReview from "@/components/features/SpacedReview";
+import Link from "next/link";
 import { LAST_VERIFIED } from "@/content/sources";
 
 export const metadata: Metadata = {
@@ -23,6 +25,8 @@ export default function ReviewPage() {
         <p className="lede"><T text=" Mistakes are items whose latest submitted attempt was wrong; answer one correctly in a later set and it leaves this list. Bookmarks stay until you remove them. "/></p>
       </div>
       </header>
+      <SpacedReview />
+      <p className="row"><Link className="btn btn--quiet btn--small" href="/review/print"><T text="Print my mistakes"/></Link></p>
       <ReviewView />
     </div>
   );

@@ -10,7 +10,7 @@ from playwright.async_api import async_playwright, expect
 
 BASE = os.environ.get("BASE_URL", "http://127.0.0.1:3210").rstrip("/")
 OUT = Path(os.environ.get("QA_OUTPUT", "/workspace/cse-qa/navigation"))
-EXPECTED = ["/", "/tracks/cse-professional", "/tracks/cse-subprofessional", "/tracks/dict", "/practice", "/mock", "/bank", "/review", "/history", "/hands-on", "/news", "/daily", "/exam-day", "/leaderboard", "/sources", "/about", "/account"]
+EXPECTED = ["/", "/tracks/cse-professional", "/tracks/cse-subprofessional", "/tracks/dict", "/practice", "/mock", "/bank", "/review", "/history", "/analytics", "/rooms", "/notes", "/print", "/glossary", "/hands-on", "/news", "/daily", "/exam-day", "/leaderboard", "/sources", "/about", "/account"]
 
 async def main():
     OUT.mkdir(parents=True, exist_ok=True)
@@ -48,6 +48,7 @@ async def main():
             checked = []
             for href in EXPECTED:
                 await page.goto(BASE + "/", wait_until="domcontentloaded")
+                await expect(page.locator("#site-nav")).to_have_count(1)  # streamed fallback masthead swapped out
                 nav = page.locator("#site-nav")
                 button = page.locator('button[aria-controls="site-nav"]')
                 if width == 375:
@@ -56,7 +57,7 @@ async def main():
                 link = nav.locator(f'a[href="{href}"]')
                 await expect(link).to_be_visible()
                 await link.click()
-                destination="/account?next="+quote(href,safe="") if href in ["/practice","/mock","/review","/history"] else href
+                destination="/account?next="+quote(href,safe="") if href in ["/practice","/mock","/review","/history","/analytics","/rooms"] else href
                 await page.wait_for_url(BASE + destination)
                 await expect(page.locator("h1").first).to_be_visible()
                 if width == 375:

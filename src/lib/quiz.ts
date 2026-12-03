@@ -31,6 +31,8 @@ export interface Session {
   seed: number;
   /** "mock" for a full-length CSE mock; absent for ordinary practice sets (older saves have no kind). */
   kind?: "mock";
+  /** Study-group room code when this attempt belongs to a shared room mock. */
+  room?: string;
   /**
    * "study": instant feedback. Pressing Check locks an item and reveals its explanation.
    * Absent means exam mode (feedback only after submitting). Mocks are always exam mode.

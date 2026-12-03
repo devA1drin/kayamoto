@@ -6,7 +6,7 @@ import asyncio, os, sys
 from playwright.async_api import async_playwright
 
 BASE = os.environ.get("BASE_URL", "http://127.0.0.1:3210").rstrip("/")
-PAGES = ["/", "/tracks/cse-professional", "/tracks/cse-subprofessional", "/tracks/dict", "/news", "/account", "/bank", "/sources", "/exam-day", "/learn/numerical", "/leaderboard", "/hands-on", "/daily"]
+PAGES = ["/", "/tracks/cse-professional", "/tracks/cse-subprofessional", "/tracks/dict", "/news", "/account", "/bank", "/sources", "/exam-day", "/learn/numerical", "/leaderboard", "/hands-on", "/daily", "/glossary", "/print", "/print/verbal-en"]
 SKIP = ["create account", "sign in", "send", "magic link", "sign out", "delete", "clear", "share", "reset", "submit", "install", "print", "i-print"]
 STATE = "document.body.innerHTML.length+'|'+location.href+'|'+document.documentElement.lang+'|'+document.documentElement.dataset.theme+'|'+[...document.querySelectorAll('[aria-expanded],[aria-pressed],[aria-selected],[aria-checked]')].map(e=>e.getAttribute('aria-expanded')+e.getAttribute('aria-pressed')+e.getAttribute('aria-selected')+e.getAttribute('aria-checked')).join()"
 HIT = """el => { const r = el.getBoundingClientRect(); const x = r.left + Math.min(r.width/2, 12), y = r.top + r.height/2;

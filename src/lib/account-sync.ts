@@ -46,7 +46,13 @@ export async function writeLedgers(client: SupabaseClient, userId: string, state
     progress.size ? client.from("question_progress").upsert([...progress.values()], { onConflict: "user_id,question_id" }) : null,
     code.length ? client.from("hands_on_code").upsert(code, { onConflict: "user_id,exercise_id,language" }) : null,
   ].filter(Boolean);
-  const answers = await Promise.all(jobs);
+  const notes = Object.entries(state.notes ?? {}).map(([subject, n]) => ({ user_id: userId, subject, note: n.text, highlights: n.highlights, updated_at: new Date(n.updatedAt).toISOString() }));
+  const keep = notes.map(n => n.subject);
+  const noteJobs: PromiseLike<{ error: unknown }>[] = [
+    keep.length ? client.from("lesson_notes").delete().eq("user_id", userId).not("subject", "in", `(${keep.join(",")})`) : client.from("lesson_notes").delete().eq("user_id", userId),
+  ];
+  if (notes.length) noteJobs.push(client.from("lesson_notes").upsert(notes, { onConflict: "user_id,subject" }));
+  const answers = [...await Promise.all(jobs), ...await Promise.all(noteJobs)];
   const {data:participation}=await client.from("leaderboard_profiles").select("user_id").eq("user_id",userId).maybeSingle();
   if(participation){const scores=state.sessions.filter(s=>s.submittedAt!==null).map(s=>{const score=scoreSession(s);return {user_id:userId,attempt_id:s.id,correct:score.correct,total:score.total,kind:s.kind==="mock"?"mock":"practice",completed_at:new Date(s.submittedAt!).toISOString()};});if(scores.length){const {error}=await client.from("practice_scores").upsert(scores,{onConflict:"user_id,attempt_id"});if(error)throw error;}}
   const failure = answers.find(r => r?.error)?.error;

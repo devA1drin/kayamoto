@@ -3,6 +3,7 @@ import { T } from "@/components/features/LanguageProvider";
 import Link from "next/link";
 import WeakDrill from "@/components/features/WeakDrill";
 import DailyQuestion from "@/components/features/DailyQuestion";
+import SpacedReview from "@/components/features/SpacedReview";
 import { Suspense } from "react";
 import NewsStrip from "@/components/news/NewsStrip";
 import SiteCounters from "@/components/SiteCounters";
@@ -55,7 +56,7 @@ export default function DeskPage() {
 
       <SiteCounters />
       <ResumeBanner />
-      <div className="feature-grid"><DailyQuestion compact/><WeakDrill compact/></div>
+      <div className="feature-grid"><DailyQuestion compact/><SpacedReview compact/><WeakDrill compact/></div>
 
       <section aria-labelledby="booklets-h" className={styles.booklets}>
         <h2 id="booklets-h" className="visually-hidden"><T text=" Choose an exam "/></h2>

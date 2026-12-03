@@ -1,7 +1,8 @@
 
 import { T } from "@/components/features/LanguageProvider";
 import type { Metadata, Viewport } from "next";
-import { Archivo, JetBrains_Mono, Literata } from "next/font/google";
+import { Archivo, Atkinson_Hyperlegible, JetBrains_Mono, Literata } from "next/font/google";
+import { PREFS_BOOT_SCRIPT } from "@/lib/prefs";
 import { Suspense } from "react";
 import SiteCounters, { SiteCountersProvider } from "@/components/SiteCounters";
 import AccountProvider from "@/components/account/AccountProvider";
@@ -21,6 +22,12 @@ const serif = Literata({
   variable: "--font-literata",
   display: "swap",
   style: ["normal", "italic"],
+});
+const readable = Atkinson_Hyperlegible({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "700"],
+  variable: "--font-atkinson",
+  display: "swap",
 });
 const mono = JetBrains_Mono({
   subsets: ["latin"],
@@ -56,7 +63,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${serif.variable} ${mono.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${display.variable} ${serif.variable} ${mono.variable} ${readable.variable}`} data-theme="light" data-scheme="light" data-size="normal" data-spacing="normal" data-font="default" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PREFS_BOOT_SCRIPT }} />
+      </head>
       <body>
         <LanguageProvider>
         <SiteCountersProvider>

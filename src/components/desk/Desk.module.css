@@ -121,7 +121,7 @@
   position: absolute;
   inset: 0 0 auto 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  background: linear-gradient(90deg, transparent, rgba(var(--white-rgb), 0.7), transparent);
 }
 .proTop {
   display: flex;
@@ -231,7 +231,7 @@
   margin-top: 0;
   background:
     radial-gradient(22rem 12rem at 100% 0%, rgba(240, 160, 110, 0.22), transparent 60%),
-    rgba(255, 250, 246, 0.7);
+    rgba(var(--warm-rgb), 0.7);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
   border: 1px solid rgba(162, 61, 31, 0.22);
@@ -268,7 +268,7 @@
   font: 650 0.68rem/28px var(--font-display);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #84301a;
+  color: var(--sub-kicker, #84301a);
 }
 .subTitle {
   font-size: 1.5rem;

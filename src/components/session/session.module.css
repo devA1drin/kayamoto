@@ -13,7 +13,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-3) var(--space-4);
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(var(--white-rgb), 0.82);
   -webkit-backdrop-filter: var(--blur-mast);
   backdrop-filter: var(--blur-mast);
   border: 1px solid var(--glass-edge);
@@ -66,7 +66,7 @@
   max-width: 780px;
   padding: var(--space-5) var(--space-6);
   /* Reading surface: near-opaque glass, light blur, calm and highly legible. */
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(var(--white-rgb), 0.82);
   -webkit-backdrop-filter: var(--blur-soft);
   backdrop-filter: var(--blur-soft);
   border: 1px solid var(--glass-edge);
@@ -116,7 +116,7 @@
   padding: 10px var(--space-3);
   border: 1px solid var(--rule);
   border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(var(--white-rgb), 0.92);
   cursor: pointer;
   font-family: var(--font-serif);
   transition: border-color 0.15s ease, background 0.15s ease;
@@ -130,7 +130,7 @@
 }
 .choiceSet:disabled .choiceOpt:hover {
   border-color: var(--rule);
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(var(--white-rgb), 0.92);
 }
 .choiceOpt:has(input:focus-visible) {
   outline: 2px solid var(--focus);
@@ -150,16 +150,16 @@
 }
 .choiceOn {
   border-color: var(--accent-ink);
-  background: color-mix(in srgb, var(--accent-ink) 9%, #fff);
+  background: color-mix(in srgb, var(--accent-ink) 9%, var(--mix-base));
 }
 .choiceOn .bubble {
   background: var(--ink);
   border-color: var(--ink);
-  color: #fff;
+  color: var(--on-ink);
 }
 .choiceRight {
   border-color: var(--good);
-  background: #e8f4ea;
+  background: var(--correct-bg);
 }
 .choiceRight .bubble {
   border-color: var(--good);
@@ -167,7 +167,7 @@
 }
 .choiceWrong {
   border-color: var(--bad);
-  background: #fbebe7;
+  background: var(--wrong-bg);
 }
 .choiceWrong .bubble {
   background: var(--bad);
@@ -204,11 +204,11 @@
 }
 .fbRight {
   border-color: var(--good);
-  background: #e8f4ea;
+  background: var(--correct-bg);
 }
 .fbWrong {
   border-color: var(--bad);
-  background: #fbebe7;
+  background: var(--wrong-bg);
 }
 .fbVerdict {
   display: flex;
@@ -285,7 +285,7 @@
   min-height: 30px;
   border: 1.25px solid var(--ink-3);
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(var(--white-rgb), 0.9);
   color: var(--ink-2);
   font: 500 0.7rem/1 var(--font-mono);
   cursor: pointer;
@@ -487,7 +487,7 @@
   display: grid;
   gap: var(--space-4);
   padding: var(--space-5);
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(var(--white-rgb), 0.82);
   border: 1px solid var(--glass-edge);
   border-left: 4px solid var(--rule-strong);
   border-radius: var(--radius-lg);

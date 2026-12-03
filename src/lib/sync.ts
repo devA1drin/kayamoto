@@ -17,10 +17,12 @@ export function mergeProgress(local: StoredState, remote: StoredState): StoredSt
     const previous = codeDrafts[key];
     if (!previous || draft.updatedAt > previous.updatedAt || (draft.updatedAt === previous.updatedAt && draft.code > previous.code)) codeDrafts[key] = draft;
   }
-  return prune({ ...local, dailyDays:[...new Set([...local.dailyDays,...remote.dailyDays])].sort(), sessions: [...sessions.values()].sort((a,b) => b.startedAt-a.startedAt || a.id.localeCompare(b.id)), bookmarks: [...new Set([...local.bookmarks,...remote.bookmarks])].sort(), handsOn, codeDrafts });
+  const notes = { ...remote.notes };
+  for (const [key, note] of Object.entries(local.notes)) if (!notes[key] || note.updatedAt >= notes[key].updatedAt) notes[key] = note;
+  return prune({ ...local, dailyDays:[...new Set([...local.dailyDays,...remote.dailyDays])].sort(), sessions: [...sessions.values()].sort((a,b) => b.startedAt-a.startedAt || a.id.localeCompare(b.id)), bookmarks: [...new Set([...local.bookmarks,...remote.bookmarks])].sort(), handsOn, codeDrafts, notes });
 }
 export function decodeCloudState(data: unknown): StoredState { return parseState(JSON.stringify(data ?? emptyState())); }
-export function hasProgress(state: StoredState): boolean { return !!(state.sessions.length || state.bookmarks.length || Object.keys(state.handsOn).length || Object.keys(state.codeDrafts).length); }
+export function hasProgress(state: StoredState): boolean { return !!(state.sessions.length || state.bookmarks.length || Object.keys(state.handsOn).length || Object.keys(state.codeDrafts).length || Object.keys(state.notes).length); }
 export function scopeKey(userId: string | null): string { return userId ? `civil-and-code:v1:account:${userId}` : "civil-and-code:v1"; }
 
 /** Three-way sync preserves intentional removals (unbookmarks/unticked checks) while
@@ -48,5 +50,11 @@ export function reconcileProgress(local: StoredState, remote: StoredState, base:
     if(next) codeDrafts[key]=next;
   }
   const dailyDays=[...new Set([...local.dailyDays,...remote.dailyDays,...base.dailyDays])].filter(day=>select(local.dailyDays.includes(day),remote.dailyDays.includes(day),base.dailyDays.includes(day))).sort();
-  return prune({ version:1, dailyDays, sessions:[...sessions.values()], bookmarks,handsOn,codeDrafts,settings:select(local.settings,remote.settings,base.settings) });
+  const notes: StoredState["notes"] = {};
+  for (const key of new Set([...Object.keys(local.notes),...Object.keys(remote.notes),...Object.keys(base.notes)])) {
+    const a=local.notes[key],b=remote.notes[key],c=base.notes[key];
+    const next = a && b && !equal(a,c) && !equal(b,c) ? (a.updatedAt >= b.updatedAt ? a : b) : select(a,b,c);
+    if(next) notes[key]=next;
+  }
+  return prune({ version:1, notes, dailyDays, sessions:[...sessions.values()], bookmarks,handsOn,codeDrafts,settings:select(local.settings,remote.settings,base.settings) });
 }

@@ -266,7 +266,7 @@
 .scroller {
   overflow-x: auto;
   contain: paint; /* keeps the sticky header cells from widening the page on phones */
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(var(--white-rgb), 0.78);
   border: 1px solid var(--glass-edge);
   border-radius: var(--radius);
 }
@@ -294,7 +294,7 @@
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-2);
-  background: #e5eef0;
+  background: var(--table-head);
   border-bottom: 1px solid var(--accent-rule);
 }
 .matrix tbody tr:hover {
@@ -459,7 +459,7 @@
   border-collapse: separate;
   border-spacing: 0;
   font-size: 0.9rem;
-  background: rgba(255, 255, 255, 0.82);
+  background: rgba(var(--white-rgb), 0.82);
   border: 1px solid var(--glass-edge);
   border-radius: var(--radius);
   overflow: hidden;

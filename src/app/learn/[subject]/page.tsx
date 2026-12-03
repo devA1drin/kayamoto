@@ -10,6 +10,9 @@ import QuickStart from "@/components/QuickStart";
 import { lessonFor } from "@/content/lessons";
 import { findSubject, getTrack, subjects } from "@/content/taxonomy";
 import { countBySkill, questionsForSubject } from "@/lib/bank";
+import Glossed from "@/components/glossary/Glossed";
+import LessonNotes from "@/components/notes/LessonNotes";
+import { glossaryAreasFor } from "@/content/glossary";
 import styles from "./lesson.module.css";
 
 export function generateStaticParams() {
@@ -30,6 +33,8 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
   const skillCounts = countBySkill(subject.id);
   const total = questionsForSubject(subject.id).length;
   const isFil = subject.id === "verbal-fil";
+  const used = new Set<string>();
+  const areas = glossaryAreasFor(subject.id);
 
   const theme = subject.tracks.includes("dict")
     ? "dict"
@@ -58,7 +63,7 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
       </header>
 
       <div className={styles.body}>
-        <article className={styles.article} lang={isFil ? "fil" : undefined}>
+        <article className={styles.article} lang={isFil ? "fil" : undefined} data-note-scope={subject.id}>
           {lesson ? (
             <>
               {lesson.sections.map((sec, n) => (
@@ -68,7 +73,7 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
                       <span className="sec-no"><T text="§"/>{n + 1}</span> {sec.heading}
                     </h2>
                     {sec.paragraphs?.map((p) => (
-                      <p key={p.slice(0, 40)}>{p}</p>
+                      <p key={p.slice(0, 40)}><Glossed text={p} used={used} areas={areas}/></p>
                     ))}
                     {sec.table ? (
                       <div className="table-wrap">
@@ -100,7 +105,7 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
                       <p className={styles.marginLabel}>{label.note}</p>
                       <ul>
                         {sec.points.map((p) => (
-                          <li key={p}>{p}</li>
+                          <li key={p}><Glossed text={p} used={used} areas={areas}/></li>
                         ))}
                       </ul>
                     </aside>
@@ -142,7 +147,7 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
                     </h2>
                     <ul className={styles.traps}>
                       {lesson.pitfalls.map((p) => (
-                        <li key={p}>{p}</li>
+                        <li key={p}><Glossed text={p} used={used} areas={areas}/></li>
                       ))}
                     </ul>
                   </div>
@@ -155,6 +160,7 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
           <div className={styles.cite}>
             <Cite ids={subject.sourceIds} prefix="Coverage source" />
           </div>
+          <LessonNotes subject={subject.id} title={subject.title}/>
         </article>
 
         <aside className={styles.rail} aria-label="Practise this subject">
@@ -185,6 +191,8 @@ async function LessonPageContent({ params }: { params: PageProps<"/learn/[subjec
                 </QuickStart>
               ))}
               <Link className="btn btn--quiet btn--small" href={`/bank?subject=${subject.id}`}><T text=" Browse these items "/></Link>
+              <Link className="btn btn--quiet btn--small" href={`/print/${subject.id}`}><T text="Printable one-page sheet"/></Link>
+              <Link className="btn btn--quiet btn--small" href="/glossary"><T text="Taglish glossary"/></Link>
             </div>
           </div>
         </aside>

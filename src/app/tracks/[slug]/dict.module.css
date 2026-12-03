@@ -185,7 +185,7 @@
   top: -14px;
   font: 500 0.7rem/1 var(--font-mono);
   color: var(--ink-3);
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(var(--white-rgb), 0.9);
   border-radius: 999px;
   padding: 2px 6px;
 }
@@ -222,7 +222,7 @@
   box-shadow: var(--glass-shadow-sm);
 }
 .supp {
-  background: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.66) 0 8px, rgba(210, 220, 230, 0.5) 8px 9px);
+  background: repeating-linear-gradient(-45deg, rgba(var(--white-rgb), 0.66) 0 8px, rgba(var(--hatch-rgb), 0.5) 8px 9px);
 }
 .topicHead {
   display: flex;

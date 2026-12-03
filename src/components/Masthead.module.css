@@ -9,7 +9,7 @@
   z-index: 20;
 }
 .strip {
-  background: rgba(255, 255, 255, 0.34);
+  background: rgba(var(--white-rgb), 0.34);
   border-bottom: 1px solid var(--rule);
   color: var(--ink-3);
 }
@@ -134,12 +134,12 @@
 }
 .tool:hover {
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.7);
+  background: rgba(var(--white-rgb), 0.7);
   text-decoration: none;
 }
 .toolOn {
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(var(--white-rgb), 0.85);
   box-shadow: inset 0 0 0 1px var(--glass-edge);
   font-weight: 650;
 }
@@ -179,7 +179,7 @@
     gap: var(--space-4);
     margin-bottom: var(--space-3);
     padding: var(--space-3);
-    background: rgba(255, 255, 255, 0.72);
+    background: rgba(var(--white-rgb), 0.72);
     -webkit-backdrop-filter: var(--blur-mast);
     backdrop-filter: var(--blur-mast);
     border: 1px solid var(--glass-edge);

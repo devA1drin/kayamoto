@@ -21,7 +21,18 @@ export interface StoredState {
   /** Display preferences. Older saves have none; defaults apply. */
   settings: Settings;
   codeDrafts: Record<string, CodeDraft>;
+  /** Private lesson notes and highlighted passages, keyed by subject id. */
+  notes: Record<string, LessonNote>;
 }
+
+export interface LessonNote {
+  text: string;
+  /** Exact passages the learner highlighted (each ≤ 500 characters). */
+  highlights: string[];
+  updatedAt: number;
+}
+export const MAX_NOTE_CHARS = 20000;
+export const MAX_HIGHLIGHTS = 50;
 
 export type RunLanguage = "java" | "csharp" | "python" | "javascript";
 export interface CodeDraft {
@@ -53,6 +64,7 @@ export const emptyState = (): StoredState => ({
   handsOn: {},
   settings: defaultSettings(),
   codeDrafts: {},
+  notes: {},
 });
 
 function sanitizeSettings(raw: unknown): Settings {
@@ -124,6 +136,7 @@ function sanitizeSession(raw: unknown): Session | null {
     submittedAt: isNum(s.submittedAt) ? s.submittedAt : null,
     seed: isNum(s.seed) ? s.seed : 0,
     ...(s.kind === "mock" ? { kind: "mock" as const } : {}),
+    ...(typeof s.room === "string" && /^[A-HJ-NP-Z2-9]{6}$/.test(s.room) ? { room: s.room } : {}),
     ...(s.mode === "study" && s.kind !== "mock"
       ? {
           mode: "study" as const,
@@ -173,7 +186,17 @@ export function parseState(raw: string | null): StoredState {
       codeDrafts[key] = { code: v.code, updatedAt: v.updatedAt, passed: v.passed === true };
     }
   }
-  return { version: 1, dailyDays:[...new Set((Array.isArray(d.dailyDays)?d.dailyDays:[]).filter((v):v is string=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)))].sort().slice(-5000), sessions: uniqueSessions, bookmarks, handsOn, settings: sanitizeSettings(d.settings), codeDrafts };
+  const notes: Record<string, LessonNote> = {};
+  if (d.notes && typeof d.notes === "object") {
+    for (const [key, value] of Object.entries(d.notes as Record<string, unknown>)) {
+      if (!findSubject(key) || !value || typeof value !== "object") continue;
+      const v = value as Record<string, unknown>;
+      if (typeof v.text !== "string" || !isNum(v.updatedAt)) continue;
+      const highlights = Array.isArray(v.highlights) ? [...new Set(v.highlights.filter((h): h is string => typeof h === "string" && h.trim().length > 0 && h.length <= 500))].slice(0, MAX_HIGHLIGHTS) : [];
+      notes[key] = { text: v.text.slice(0, MAX_NOTE_CHARS), highlights, updatedAt: v.updatedAt };
+    }
+  }
+  return { notes, version: 1, dailyDays:[...new Set((Array.isArray(d.dailyDays)?d.dailyDays:[]).filter((v):v is string=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)))].sort().slice(-5000), sessions: uniqueSessions, bookmarks, handsOn, settings: sanitizeSettings(d.settings), codeDrafts };
 }
 
 /** Keep every open session plus the most recent submitted ones. */
@@ -235,4 +258,17 @@ export function toggleHandsOnCheck(state: StoredState, taskId: string, index: nu
   const current = state.handsOn[taskId] ?? [];
   const next = current.includes(index) ? current.filter((i) => i !== index) : [...current, index].sort((a, b) => a - b);
   return { ...state, handsOn: { ...state.handsOn, [taskId]: next } };
+}
+
+export function saveNote(state: StoredState, subject: string, patch: Partial<Omit<LessonNote, "updatedAt">>, now = Date.now()): StoredState {
+  const old = state.notes[subject] ?? { text: "", highlights: [], updatedAt: 0 };
+  const next: LessonNote = {
+    text: (patch.text ?? old.text).slice(0, MAX_NOTE_CHARS),
+    highlights: [...new Set((patch.highlights ?? old.highlights).map((h) => h.trim()).filter((h) => h && h.length <= 500))].slice(0, MAX_HIGHLIGHTS),
+    updatedAt: now,
+  };
+  const notes = { ...state.notes };
+  if (!next.text.trim() && !next.highlights.length) delete notes[subject];
+  else notes[subject] = next;
+  return { ...state, notes };
 }
