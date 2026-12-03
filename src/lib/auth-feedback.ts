@@ -1,3 +1,11 @@
+/** True when Supabase Auth could not be reached at all (network failure, paused project, DNS), not a credential problem. */
+export function authServiceUnreachable(error: unknown): boolean {
+  const value = error && typeof error === "object" ? error as Record<string, unknown> : {};
+  const text = `${typeof value.name === "string" ? value.name : ""} ${typeof value.message === "string" ? value.message : ""}`.toLowerCase();
+  return /authretryablefetcherror|fetch failed|failed to fetch|load failed|networkerror|network request failed|econnrefused|enotfound/.test(text) || (value.status === 0 && /fetch|network/.test(text));
+}
+export const SERVICE_UNAVAILABLE_MESSAGE = "The study-account service is not reachable right now. Lessons still work; please try signing in again in a few minutes.";
+
 export type AuthAction = "send" | "signin" | "callback" | "signout" | "delete";
 
 /** Only allowlisted, human-written copy reaches the page; never echo API/SMTP details. */
@@ -11,7 +19,7 @@ export function authErrorMessage(error: unknown, action: AuthAction = "send"): s
   if (/user already registered|user_already_exists|email_exists/.test(text)) {
     return "An account already exists for this email. Please sign in instead, or use a magic link.";
   }
-  if ((status >= 500 && status <= 599) || /time.?out|timed out|error sending (confirmation|magic.?link|email)|failed to fetch|network/.test(text)) {
+  if ((status >= 500 && status <= 599) || /time.?out|timed out|error sending (confirmation|magic.?link|email)|failed to fetch|fetch failed|load failed|network/.test(text)) {
     return action === "send"
       ? "We couldn't send the confirmation email right now. Please try again in a few minutes."
       : action === "callback"

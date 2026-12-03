@@ -49,3 +49,17 @@ describe("email cooldown", () => {
     expect(cooldownSeconds(61000, 99999)).toBe(0);
   });
 });
+
+import { authServiceUnreachable } from "../src/lib/auth-feedback";
+describe("auth service reachability", () => {
+  it("treats network/paused-project failures as unreachable, not signed out", () => {
+    expect(authServiceUnreachable({ name: "AuthRetryableFetchError", message: "fetch failed", status: 0 })).toBe(true);
+    expect(authServiceUnreachable(new TypeError("Failed to fetch"))).toBe(true);
+    expect(authServiceUnreachable(new TypeError("Load failed"))).toBe(true);
+  });
+  it("does not flag ordinary missing-session or credential errors", () => {
+    expect(authServiceUnreachable({ name: "AuthSessionMissingError", message: "Auth session missing!", status: 400 })).toBe(false);
+    expect(authServiceUnreachable({ message: "Invalid login credentials", status: 400 })).toBe(false);
+    expect(authServiceUnreachable(null)).toBe(false);
+  });
+});

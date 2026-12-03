@@ -284,6 +284,8 @@ export const filipino:Record<string,string>={
   "YOUR STUDY ACCOUNT": "ANG IYONG ACCOUNT SA PAG-AARAL",
   "Create an account or sign in to answer questions and keep your study progress. Lessons, news and exam-day guides remain open to everyone. We’ll return you to your requested page after sign-in.": "Gumawa ng account o mag-sign in upang sumagot at maitala ang iyong progreso. Bukas sa lahat ang mga aralin, balita at gabay sa araw ng pagsusulit. Ibabalik ka namin sa pinili mong pahina pagkatapos mag-sign in.",
   "ACCOUNT FILE · EMAIL CHECK": "TALAAN NG ACCOUNT · PAGKUMPIRMA NG EMAIL",
+  "Sign-in service unreachable": "Hindi maabot ang serbisyo ng pag-sign in",
+  "The study-account service is not reachable right now. Lessons still work; please try signing in again in a few minutes.": "Hindi maabot ngayon ang serbisyo ng study account. Gumagana pa rin ang mga aralin; pakisubukang mag-sign in muli pagkalipas ng ilang minuto.",
   "Account connection pending": "Hindi pa makakonekta ang account",
   "Public lessons remain open. Sign-in is temporarily unavailable; practice and code runs stay locked. Please try again later.": "Bukas pa rin ang mga pampublikong aralin. Pansamantalang hindi makapag-sign in; hindi muna maaaring magsanay o magpatakbo ng code. Subukan muli mamaya.",
   "Your private account cache is separate from other accounts on this device. Existing guest work is preserved until you choose whether to merge it.": "Hiwalay ang pribadong kopya ng iyong account sa ibang account sa device na ito. Mananatili ang dati mong pagsasanay hanggang piliin mong isama ito o panatilihing hiwalay.",

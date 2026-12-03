@@ -15,6 +15,7 @@
     "test:navigation": "python3 tests/browser_navigation.py",
     "test:auth-notice": "python3 tests/browser_auth_notice.py",
     "test:counters": "python3 tests/browser_counters.py",
+    "test:buttons": "python3 tests/browser_buttons.py",
     "test:news-mock": "python3 tests/browser_news_mock.py"
   },
   "dependencies": {
