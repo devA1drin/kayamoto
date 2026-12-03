@@ -7,7 +7,7 @@
   gap: var(--space-3);
   max-width: 820px;
   padding-bottom: var(--space-5);
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule-strong);
 }
 .title {
   font-family: var(--font-serif);
@@ -32,6 +32,12 @@
   display: grid;
   gap: var(--space-7);
   font: 400 1.06rem/1.75 var(--font-serif);
+  padding: var(--space-6);
+  /* Long-form reading surface: near-opaque, no blur. */
+  background: rgba(255, 255, 255, 0.74);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow-sm);
 }
 /* Each section: body column + a margin-note column */
 .section {
@@ -76,8 +82,10 @@
 .example {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-4) 0 var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-5);
   border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--accent-wash);
 }
 .exNo {
   font: 600 0.7rem/1 var(--font-mono);
@@ -130,8 +138,12 @@
   display: grid;
   gap: var(--space-3);
   padding: var(--space-4);
-  border: 1.5px solid var(--ink);
-  background: var(--sheet);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-lg);
+  background: var(--glass-2);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--glass-shadow);
 }
 .skillTable td {
   font-size: 0.8rem;
@@ -149,11 +161,15 @@
     gap: var(--space-3);
   }
   .margin {
-    background: var(--sheet);
+    background: var(--glass-3);
+    border-radius: var(--radius);
     padding: var(--space-3) var(--space-4);
   }
 }
 @media (max-width: 900px) {
+  .article {
+    padding: var(--space-4);
+  }
   .body {
     grid-template-columns: 1fr;
   }

@@ -7,21 +7,26 @@
   gap: var(--space-2) var(--space-4);
   align-items: start;
   padding: var(--space-3) var(--space-4);
-  border: 1.5px solid var(--ink);
-  background:
-    linear-gradient(var(--sheet), var(--sheet)) padding-box;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-lg);
+  background: var(--glass-2);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow: var(--glass-shadow);
 }
 .tutor[data-mood="correct"] {
   border-color: var(--good);
+  box-shadow: var(--glass-shadow), 0 0 0 1px var(--good);
 }
 .tutor[data-mood="wrong"] {
   border-color: var(--bad);
+  box-shadow: var(--glass-shadow), 0 0 0 1px var(--bad);
 }
 .stage {
   grid-area: stage;
   width: 150px;
   height: 170px;
-  border-right: 1px dashed var(--rule-strong);
+  border-right: 1px solid var(--rule);
   padding-right: var(--space-2);
 }
 .still {
@@ -33,20 +38,22 @@
   position: relative;
   min-height: 92px;
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--ink-2);
-  background: #fff;
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+  background: var(--glass-3);
+  box-shadow: var(--glass-shadow-sm);
   font: 400 0.95rem/1.55 var(--font-serif);
 }
 .bubble::before {
   content: "";
   position: absolute;
-  left: -9px;
+  left: -7px;
   top: 22px;
-  width: 14px;
-  height: 14px;
-  background: #fff;
-  border-left: 1px solid var(--ink-2);
-  border-bottom: 1px solid var(--ink-2);
+  width: 12px;
+  height: 12px;
+  background: var(--glass-3);
+  border-left: 1px solid var(--glass-edge);
+  border-bottom: 1px solid var(--glass-edge);
   transform: rotate(45deg);
 }
 .waiting {

@@ -1,57 +1,76 @@
 /* ──────────────────────────────────────────────────────────────────────
-   Kaya Mo ’To — "Booklet & Form" system
-   The vernacular of Philippine exam paperwork: ruled form fields, boxed
-   section numbers, control numbers, answer-sheet bubbles. Paper and print
-   effects are CSS only. Each track re-skins the same system through
-   [data-track] variables: Professional (ink-blue booklet), Subprofessional
-   (brick index cards), DICT (slate blueprint, mono-forward).
+   Kaya Mo ’To — "Frosted Glass" system
+   Restrained glassmorphism: a quiet layered-gradient backdrop, frosted
+   translucent surfaces (backdrop-filter blur + saturate), hairline edges
+   and soft shadows. Reading surfaces (questions, passages, choices) stay
+   near-opaque for legibility. Each track tints the same system through
+   [data-track] variables: Professional (ink-blue), Subprofessional
+   (terracotta), DICT (deep-green terminal).
+   Fallbacks: @supports (no backdrop-filter), prefers-reduced-transparency,
+   forced-colors and print all collapse glass to solid translucent paper.
    ────────────────────────────────────────────────────────────────────── */
 
 :root {
-  --paper: #f2eee3;
-  --paper-2: #e9e3d4;
-  --sheet: #fbf9f3;
-  --ink: #17202d;
-  --ink-2: #3c4454;
-  --ink-3: #5c6371;
-  --rule: #d8d0bd;
-  --rule-strong: #b6ab93;
-  --line-blue: #c3d0dd;
+  --paper: #e6ebf3;
+  --paper-2: #dbe2ed;
+  --sheet: #fafcfe;
+  --ink: #101826;
+  --ink-2: #2f394b;
+  --ink-3: #4a5465;
+  --rule: rgba(16, 24, 38, 0.11);
+  --rule-strong: rgba(16, 24, 38, 0.24);
+  --line-blue: rgba(70, 100, 150, 0.16);
 
-  /* Default accent (shared pages): carbon ink + stamp ochre */
-  --accent: #17202d;
-  --accent-ink: #17202d;
-  --accent-wash: #e6e1d3;
-  --accent-rule: #9d927a;
-  --accent-contrast: #fbf9f3;
-  --stamp: #8a5410;
-  --stamp-wash: #f1e4cc;
+  /* Default accent (shared pages): slate ink + amber */
+  --accent: #26364f;
+  --accent-ink: #26364f;
+  --accent-wash: rgba(38, 54, 79, 0.09);
+  --accent-rule: rgba(38, 54, 79, 0.34);
+  --accent-contrast: #f8fafc;
+  --stamp: #85500c;
+  --stamp-wash: rgba(214, 150, 40, 0.16);
 
-  --good: #2b633a;
-  --good-wash: #e1ecdf;
-  --bad: #9a2f22;
-  --bad-wash: #f5e1dc;
+  --good: #1d6a3a;
+  --good-wash: rgba(46, 150, 80, 0.13);
+  --bad: #a02a1c;
+  --bad-wash: rgba(200, 60, 40, 0.11);
   --focus: #1a56c4;
 
-  --code-bg: #1d272c;
-  --code-ink: #dce6e2;
-  --code-dim: #8fa39c;
+  --code-bg: #141d27;
+  --code-ink: #dce6ee;
+  --code-dim: #a9bac6;
+
+  /* Glass surfaces */
+  --glass-1: rgba(255, 255, 255, 0.5); /* quiet: lists, side notes */
+  --glass-2: rgba(255, 255, 255, 0.66); /* standard cards and panels */
+  --glass-3: rgba(255, 255, 255, 0.86); /* reading surfaces, inputs */
+  --glass-edge: rgba(16, 24, 38, 0.09);
+  --glass-hi: rgba(255, 255, 255, 0.78);
+  --glass-shadow:
+    inset 0 1px 0 var(--glass-hi), 0 1px 2px rgba(16, 24, 38, 0.05),
+    0 14px 34px -18px rgba(28, 46, 84, 0.34);
+  --glass-shadow-sm: inset 0 1px 0 var(--glass-hi), 0 6px 18px -12px rgba(28, 46, 84, 0.3);
+  --blur: blur(18px) saturate(165%);
+  --blur-soft: blur(10px) saturate(140%);
+  --blur-mast: blur(18px) saturate(165%); /* masthead, sticky bars, sheets */
 
   /* Legacy aliases used by older modules */
-  --surface: var(--sheet);
+  --surface: var(--glass-2);
   --teal: var(--accent);
   --teal-ink: var(--accent-ink);
   --teal-wash: var(--accent-wash);
   --ochre: var(--stamp);
   --ochre-wash: var(--stamp-wash);
 
-  --font-display: var(--font-archivo), "Arial Narrow", system-ui, sans-serif;
+  --font-display: var(--font-archivo), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-sans: var(--font-archivo), system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-serif: var(--font-literata), Georgia, "Times New Roman", serif;
   --font-mono: var(--font-jetbrains), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   --content-max: 1180px;
-  --radius: 2px;
+  --radius: 10px;
+  --radius-sm: 7px;
+  --radius-lg: 18px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -66,31 +85,67 @@
 /* ── Track themes ──────────────────────────────────────────────────── */
 
 [data-track="cse-pro"] {
-  --accent: #1d3461;
-  --accent-ink: #1d3461;
-  --accent-wash: #e4e9f2;
-  --accent-rule: #8d9cba;
-  --accent-contrast: #f6f4ec;
-  --stamp: #7c6224;
-  --stamp-wash: #efe6cf;
+  --accent: #223f78;
+  --accent-ink: #223f78;
+  --accent-wash: rgba(34, 63, 120, 0.1);
+  --accent-rule: rgba(34, 63, 120, 0.36);
+  --accent-contrast: #f6f8fc;
+  --stamp: #765a1a;
+  --stamp-wash: rgba(190, 150, 50, 0.17);
+  --glass-edge: rgba(34, 63, 120, 0.14);
 }
 [data-track="cse-sub"] {
-  --accent: #9a3a1f;
-  --accent-ink: #84301a;
-  --accent-wash: #f5e4dc;
-  --accent-rule: #d3a08e;
-  --accent-contrast: #fdf7f2;
-  --stamp: #2f5a45;
-  --stamp-wash: #e0ebe3;
+  --accent: #a23d1f;
+  --accent-ink: #8a321a;
+  --accent-wash: rgba(190, 80, 40, 0.1);
+  --accent-rule: rgba(162, 61, 31, 0.36);
+  --accent-contrast: #fff8f3;
+  --stamp: #2b5a44;
+  --stamp-wash: rgba(50, 130, 90, 0.14);
+  --glass-edge: rgba(162, 61, 31, 0.15);
 }
 [data-track="dict"] {
-  --accent: #1f6b55;
-  --accent-ink: #185846;
-  --accent-wash: #dfece6;
-  --accent-rule: #8fbcab;
-  --accent-contrast: #f2f7f4;
-  --stamp: #36556b;
-  --stamp-wash: #e1e8ee;
+  --accent: #1c6b55;
+  --accent-ink: #165644;
+  --accent-wash: rgba(30, 140, 105, 0.1);
+  --accent-rule: rgba(28, 107, 85, 0.38);
+  --accent-contrast: #f2f9f6;
+  --stamp: #34546b;
+  --stamp-wash: rgba(60, 110, 150, 0.13);
+  --glass-edge: rgba(28, 107, 85, 0.16);
+}
+
+/* Fallbacks: no backdrop-filter, user asks for less transparency, or forced colors.
+   Surfaces turn into solid, slightly translucent paper and blur is dropped. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-1: rgba(248, 250, 253, 0.94);
+    --glass-2: rgba(250, 252, 254, 0.97);
+    --glass-3: #ffffff;
+    --blur: none;
+    --blur-soft: none;
+    --blur-mast: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-1: #f4f7fb;
+    --glass-2: #f9fbfd;
+    --glass-3: #ffffff;
+    --blur: none;
+    --blur-soft: none;
+    --blur-mast: none;
+  }
+  body::before {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  :root {
+    --blur: none;
+    --blur-soft: none;
+    --blur-mast: none;
+  }
 }
 
 *,
@@ -107,17 +162,47 @@ html {
 body {
   margin: 0;
   background-color: var(--paper);
-  /* Paper tooth: two offset fine dot screens, no image files. */
-  background-image:
-    radial-gradient(rgba(60, 50, 30, 0.05) 0.6px, transparent 0.8px),
-    radial-gradient(rgba(60, 50, 30, 0.035) 0.6px, transparent 0.8px);
-  background-size: 5px 5px, 7px 7px;
-  background-position: 0 0, 2px 3px;
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  position: relative;
+}
+
+/* Layered backdrop: three low-chroma washes over a cool grey base. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(52rem 34rem at 6% -6%, rgba(110, 150, 215, 0.51), transparent 62%),
+    radial-gradient(44rem 32rem at 104% 8%, rgba(120, 195, 185, 0.36), transparent 60%),
+    radial-gradient(48rem 34rem at 62% 108%, rgba(232, 205, 165, 0.45), transparent 62%),
+    linear-gradient(180deg, #eef2f8 0%, #e3e9f2 100%);
+}
+body:has(main > [data-track="cse-pro"])::before {
+  background:
+    radial-gradient(52rem 34rem at 6% -6%, rgba(70, 110, 195, 0.54), transparent 62%),
+    radial-gradient(40rem 30rem at 100% 0%, rgba(150, 160, 215, 0.39), transparent 60%),
+    radial-gradient(48rem 34rem at 60% 108%, rgba(214, 196, 150, 0.39), transparent 62%),
+    linear-gradient(180deg, #edf1f9 0%, #e1e8f3 100%);
+}
+body:has(main > [data-track="cse-sub"])::before {
+  background:
+    radial-gradient(50rem 34rem at 4% -6%, rgba(232, 150, 110, 0.45), transparent 62%),
+    radial-gradient(40rem 30rem at 100% 4%, rgba(236, 196, 140, 0.39), transparent 60%),
+    radial-gradient(48rem 34rem at 62% 108%, rgba(150, 190, 165, 0.33), transparent 62%),
+    linear-gradient(180deg, #f6f0ea 0%, #ece4dc 100%);
+}
+body:has(main > [data-track="dict"])::before {
+  background:
+    radial-gradient(52rem 34rem at 4% -6%, rgba(80, 175, 150, 0.45), transparent 62%),
+    radial-gradient(40rem 30rem at 100% 4%, rgba(100, 150, 200, 0.36), transparent 60%),
+    radial-gradient(48rem 34rem at 62% 108%, rgba(170, 205, 190, 0.39), transparent 62%),
+    linear-gradient(180deg, #ebf3f2 0%, #dfe9eb 100%);
 }
 
 h1,
@@ -128,19 +213,20 @@ h4 {
   font-weight: 700;
   line-height: 1.12;
   margin: 0;
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
   text-wrap: balance;
   font-stretch: 100%;
 }
 
 h1 {
   font-size: clamp(1.9rem, 1.35rem + 2vw, 2.9rem);
-  font-stretch: 112%;
-  letter-spacing: -0.015em;
+  font-weight: 750;
+  letter-spacing: -0.028em;
+  line-height: 1.06;
 }
 h2 {
-  font-size: 1.35rem;
-  font-stretch: 108%;
+  font-size: 1.3rem;
+  letter-spacing: -0.016em;
 }
 h3 {
   font-size: 1.06rem;
@@ -175,11 +261,11 @@ kbd {
 kbd {
   display: inline-block;
   min-width: 1.5em;
-  padding: 0 4px;
+  padding: 0 5px;
   border: 1px solid var(--rule-strong);
   border-bottom-width: 2px;
-  border-radius: 2px;
-  background: var(--sheet);
+  border-radius: 5px;
+  background: var(--glass-3);
   text-align: center;
   line-height: 1.4;
 }
@@ -202,7 +288,7 @@ hr {
 }
 
 ::selection {
-  background: var(--stamp-wash);
+  background: rgba(70, 120, 210, 0.25);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -218,14 +304,15 @@ hr {
   left: -9999px;
   top: 0;
   background: var(--ink);
-  color: var(--paper);
+  color: #fff;
   padding: var(--space-2) var(--space-4);
+  border-radius: 0 0 var(--radius) 0;
   z-index: 100;
 }
 .skip-link:focus {
   left: var(--space-3);
   top: var(--space-3);
-  color: var(--paper);
+  color: #fff;
 }
 
 .shell {
@@ -264,9 +351,8 @@ hr {
 .eyebrow {
   font-family: var(--font-display);
   font-size: 0.72rem;
-  font-weight: 600;
-  font-stretch: 90%;
-  letter-spacing: 0.12em;
+  font-weight: 650;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--ink-3);
 }
@@ -275,15 +361,15 @@ hr {
 .control {
   font-family: var(--font-mono);
   font-size: 0.7rem;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   color: var(--ink-3);
   text-transform: uppercase;
 }
 
 .lede {
   font-family: var(--font-serif);
-  font-size: 1.09rem;
-  line-height: 1.6;
+  font-size: 1.1rem;
+  line-height: 1.62;
   color: var(--ink-2);
   max-width: 62ch;
 }
@@ -315,7 +401,7 @@ hr {
   gap: var(--space-3);
   padding-bottom: var(--space-5);
   margin-bottom: var(--space-6);
-  border-bottom: 3px double var(--ink);
+  border-bottom: 1px solid var(--rule-strong);
 }
 
 /* Boxed section number, like a stamped "Part II" on a test booklet. */
@@ -324,9 +410,11 @@ hr {
   place-items: center;
   min-width: 2.1em;
   height: 2.1em;
-  padding: 0 0.4em;
-  border: 2px solid currentColor;
-  font: 700 0.8rem/1 var(--font-mono);
+  padding: 0 0.45em;
+  border: 1px solid var(--accent-rule);
+  border-radius: 8px;
+  background: var(--accent-wash);
+  font: 700 0.78rem/1 var(--font-mono);
   color: var(--accent-ink);
   letter-spacing: 0;
 }
@@ -344,7 +432,7 @@ hr {
   gap: var(--space-4);
   margin-bottom: var(--space-4);
   padding-bottom: var(--space-2);
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule-strong);
   flex-wrap: wrap;
 }
 .section-head h2 {
@@ -377,25 +465,29 @@ hr {
   gap: var(--space-2);
   min-height: 40px;
   padding: 0 var(--space-4);
-  border: 1.5px solid var(--accent-ink);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: var(--radius);
-  background: var(--accent-ink);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent-ink) 88%, #fff) 0%, var(--accent-ink) 100%);
   color: var(--accent-contrast);
   font: 600 0.9rem/1 var(--font-display);
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 2px 2px 0 rgba(23, 32, 45, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 2px rgba(16, 24, 38, 0.2),
+    0 8px 16px -10px rgba(16, 24, 38, 0.5);
+  transition: filter 0.15s ease, transform 0.15s ease;
 }
 .btn:hover {
   color: var(--accent-contrast);
-  filter: brightness(1.15);
+  filter: brightness(1.12);
   text-decoration: none;
 }
 .btn:active {
-  box-shadow: none;
-  transform: translate(1px, 1px);
+  transform: translateY(1px);
+  filter: brightness(0.96);
 }
 .btn:disabled {
   opacity: 0.45;
@@ -403,15 +495,16 @@ hr {
   box-shadow: none;
 }
 .btn--quiet {
-  background: var(--sheet);
+  background: var(--glass-3);
   color: var(--ink);
-  border-color: var(--ink-2);
-  box-shadow: none;
+  border: 1px solid var(--rule-strong);
+  box-shadow: var(--glass-shadow-sm);
 }
 .btn--quiet:hover {
-  background: var(--accent-wash);
+  background: #fff;
   color: var(--ink);
   filter: none;
+  border-color: var(--accent-rule);
 }
 .btn--quiet[aria-pressed="true"] {
   background: var(--accent-wash);
@@ -419,8 +512,8 @@ hr {
   color: var(--accent-ink);
 }
 .btn--danger {
-  background: transparent;
-  border-color: var(--bad);
+  background: var(--glass-3);
+  border: 1px solid var(--bad);
   color: var(--bad);
   box-shadow: none;
 }
@@ -459,14 +552,14 @@ hr {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 1px 6px;
+  padding: 2px 9px;
   border: 1px solid var(--rule-strong);
-  border-radius: 0;
-  font: 600 0.7rem/1.5 var(--font-display);
-  letter-spacing: 0.05em;
+  border-radius: 999px;
+  font: 600 0.68rem/1.5 var(--font-display);
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ink-2);
-  background: var(--sheet);
+  background: var(--glass-3);
   white-space: nowrap;
 }
 .tag--teal {
@@ -475,17 +568,17 @@ hr {
   color: var(--accent-ink);
 }
 .tag--ochre {
-  border-color: #cfae75;
+  border-color: rgba(160, 110, 30, 0.45);
   background: var(--stamp-wash);
-  color: #6a420c;
+  color: #5f3a08;
 }
 .tag--good {
-  border-color: #a8c8a3;
+  border-color: rgba(40, 130, 70, 0.4);
   background: var(--good-wash);
   color: var(--good);
 }
 .tag--bad {
-  border-color: #dcaea4;
+  border-color: rgba(190, 60, 40, 0.4);
   background: var(--bad-wash);
   color: var(--bad);
 }
@@ -493,23 +586,26 @@ hr {
 /* Rubber-stamp label: double border, slight tilt. Used sparingly. */
 .stamp {
   display: inline-block;
-  padding: 3px 8px;
-  border: 2px solid currentColor;
-  outline: 1px solid currentColor;
-  outline-offset: 2px;
-  font: 700 0.7rem/1.2 var(--font-mono);
-  letter-spacing: 0.1em;
+  padding: 3px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: var(--glass-3);
+  font: 700 0.68rem/1.3 var(--font-mono);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--stamp);
-  transform: rotate(-2deg);
   white-space: nowrap;
 }
 
 .note {
   position: relative;
-  border: 1px solid var(--rule-strong);
-  border-left: 4px solid var(--stamp);
-  background: var(--sheet);
+  border: 1px solid var(--glass-edge);
+  border-left: 3px solid var(--stamp);
+  border-radius: var(--radius);
+  background: var(--glass-2);
+  -webkit-backdrop-filter: var(--blur-soft);
+  backdrop-filter: var(--blur-soft);
+  box-shadow: var(--glass-shadow-sm);
   padding: var(--space-3) var(--space-4);
   font-size: 0.9375rem;
   color: var(--ink-2);
@@ -524,8 +620,12 @@ hr {
 /* ── Panels, tables, lists ─────────────────────────────────────────── */
 
 .panel {
-  background: var(--sheet);
-  border: 1px solid var(--ink-2);
+  background: var(--glass-2);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
   padding: var(--space-5);
 }
 
@@ -533,7 +633,7 @@ hr {
   list-style: none;
   padding: 0;
   margin: 0;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--rule-strong);
 }
 .ruled-list > li {
   border-bottom: 1px solid var(--rule);
@@ -549,11 +649,11 @@ hr {
   font-size: 0.9375rem;
 }
 .data-table thead th {
-  font: 600 0.7rem/1.3 var(--font-display);
-  letter-spacing: 0.1em;
+  font: 650 0.68rem/1.3 var(--font-display);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-3);
-  border-bottom: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--rule-strong);
 }
 .data-table tbody th {
   font-weight: 500;
@@ -585,7 +685,9 @@ hr {
   margin: 0;
   padding: var(--space-4);
   background: var(--code-bg);
-  border: 1px solid #0f1518;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius);
+  box-shadow: var(--glass-shadow-sm);
   overflow-x: auto;
   font-size: 0.86rem;
   line-height: 1.6;
@@ -600,19 +702,19 @@ hr {
   gap: 4px;
 }
 .field-label {
-  font: 600 0.7rem/1.3 var(--font-display);
-  letter-spacing: 0.1em;
+  font: 650 0.7rem/1.3 var(--font-display);
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--ink-2);
 }
 .input,
 .select {
-  min-height: 40px;
+  min-height: 42px;
   padding: 0 var(--space-3);
-  border: 0;
-  border-bottom: 1.5px solid var(--ink);
-  border-radius: 0;
-  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  background: var(--glass-3);
+  box-shadow: inset 0 1px 2px rgba(16, 24, 38, 0.06);
   color: var(--ink);
   font: inherit;
   font-size: 0.9375rem;
@@ -623,7 +725,7 @@ hr {
 }
 .input:focus-visible,
 .select:focus-visible {
-  outline-offset: 0;
+  outline-offset: 1px;
   background: #fff;
 }
 fieldset {
@@ -655,7 +757,12 @@ legend {
   width: fit-content;
   max-width: 100%;
   flex-wrap: wrap;
-  border: 1.5px solid var(--ink);
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 12px;
+  background: var(--glass-1);
+  box-shadow: inset 0 1px 2px rgba(16, 24, 38, 0.06);
 }
 .segmented label {
   position: relative;
@@ -669,10 +776,12 @@ legend {
 }
 .segmented label > span {
   display: block;
-  padding: 7px 13px;
-  font: 500 0.85rem/1.3 var(--font-display);
-  border-right: 1px solid var(--rule-strong);
-  background: var(--sheet);
+  padding: 7px 14px;
+  border-radius: 9px;
+  font: 550 0.85rem/1.3 var(--font-display);
+  color: var(--ink-2);
+  background: transparent;
+  transition: background 0.15s ease;
 }
 .segmented label:last-child > span {
   border-right: 0;
@@ -680,10 +789,11 @@ legend {
 .segmented input:checked + span {
   background: var(--accent-ink);
   color: var(--accent-contrast);
+  box-shadow: 0 1px 2px rgba(16, 24, 38, 0.25);
 }
 .segmented input:focus-visible + span {
   outline: 2px solid var(--focus);
-  outline-offset: -3px;
+  outline-offset: 1px;
 }
 .segmented input:disabled + span {
   color: var(--ink-3);
@@ -694,16 +804,20 @@ legend {
 /* ── Dialog ────────────────────────────────────────────────────────── */
 
 .dialog {
-  border: 1.5px solid var(--ink);
-  border-radius: 0;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 22px;
   padding: var(--space-5);
   max-width: min(440px, calc(100vw - 32px));
-  background: var(--sheet);
+  background: var(--glass-3);
+  -webkit-backdrop-filter: var(--blur-mast);
+  backdrop-filter: var(--blur-mast);
   color: var(--ink);
-  box-shadow: 6px 6px 0 rgba(23, 32, 45, 0.25);
+  box-shadow: inset 0 1px 0 #fff, 0 30px 70px -20px rgba(16, 24, 38, 0.5);
 }
 .dialog::backdrop {
-  background: rgba(23, 32, 45, 0.4);
+  background: rgba(20, 30, 50, 0.42);
+  -webkit-backdrop-filter: var(--blur-soft);
+  backdrop-filter: var(--blur-soft);
 }
 .dialog h2 {
   font-size: 1.15rem;
@@ -732,18 +846,23 @@ legend {
 
 .meter {
   height: 8px;
-  background: var(--sheet);
-  border: 1px solid var(--rule-strong);
+  background: rgba(16, 24, 38, 0.08);
+  border-radius: 999px;
+  overflow: hidden;
 }
 .meter > span {
   display: block;
   height: 100%;
+  border-radius: 999px;
   background: var(--accent);
 }
 
 .site-footer {
-  border-top: 3px double var(--ink);
-  background: var(--paper-2);
+  margin-top: var(--space-6);
+  border-top: 1px solid var(--glass-edge);
+  background: var(--glass-1);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
 }
 .site-footer-inner {
   max-width: var(--content-max);
@@ -776,16 +895,16 @@ legend {
   place-items: center;
   width: 20px;
   height: 20px;
-  border: 1.25px solid var(--ink-2);
+  border: 1.25px solid var(--ink-3);
   border-radius: 50%;
   font: 600 0.62rem/1 var(--font-mono);
   color: var(--ink-2);
-  background: var(--sheet);
+  background: var(--glass-3);
 }
 .bubble--on {
   background: var(--ink);
   border-color: var(--ink);
-  color: var(--sheet);
+  color: #fff;
 }
 
 /* Form head: control strip + title block + optional side box. Pages vary it. */
@@ -800,13 +919,13 @@ legend {
   gap: var(--space-3);
   flex-wrap: wrap;
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
 }
 .form-head__body {
   display: grid;
   gap: var(--space-3);
   padding-bottom: var(--space-5);
-  border-bottom: 3px double var(--ink);
+  border-bottom: 1px solid var(--rule-strong);
 }
 
 /* ── Filing tabs (index-card drawer) ──────────────────────────────── */
@@ -814,52 +933,44 @@ legend {
 .filing-tabs {
   display: flex;
   gap: 6px;
-  padding-left: var(--space-4);
   flex-wrap: wrap;
 }
 .filing-tab {
   display: inline-flex;
   align-items: baseline;
   gap: 8px;
-  padding: 9px 16px 8px;
-  border: 1px solid #cdbfa6;
-  border-bottom: 0;
-  border-radius: 6px 6px 0 0;
-  background: #efe5d6;
+  padding: 9px 16px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background: var(--glass-1);
   color: var(--ink-2);
   font: 600 0.9rem/1.2 var(--font-display);
   cursor: pointer;
-  position: relative;
-  top: 1px;
+  transition: background 0.15s ease;
 }
 .filing-tab:hover {
-  background: #f7efe4;
+  background: var(--glass-3);
   color: var(--ink);
 }
 .filing-tab[aria-selected="true"] {
-  background: #fffdf8;
+  background: var(--glass-3);
   color: var(--ink);
-  border-color: var(--accent);
-  border-top: 3px solid var(--accent);
-  z-index: 1;
+  border-color: var(--accent-rule);
+  box-shadow: var(--glass-shadow-sm), inset 0 -2px 0 var(--accent);
 }
 .filing-tab__code {
   font: 600 0.7rem/1 var(--font-mono);
   color: var(--accent-ink);
 }
 .filing-panel {
-  background-color: #fffdf8;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 31px,
-    var(--line-blue) 31px,
-    var(--line-blue) 32px
-  );
-  background-position: 0 64px;
-  border: 1px solid var(--accent);
+  margin-top: var(--space-3);
+  background: var(--glass-2);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-lg);
   padding: var(--space-5) var(--space-6) var(--space-6);
-  box-shadow: 3px 3px 0 rgba(23, 32, 45, 0.1);
+  box-shadow: var(--glass-shadow);
 }
 .filing-panel:focus-visible {
   outline-offset: 3px;
@@ -877,5 +988,205 @@ legend {
   }
 }
 
-/* Study-file additions retain the printed booklet system. */
-.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2rem;margin:1.6rem 0}.feature-card{border:1px solid var(--ink,#192634);background:var(--paper,#f7f3e9);padding:1.4rem;margin:1rem 0;box-shadow:3px 3px 0 #ddd5c4}.feature-card h2{font-family:var(--font-serif);margin-bottom:.7rem}.feature-card p{margin:.6rem 0}.feature-card label{display:block;margin:.8rem 0}.feature-card input:not([type=checkbox]):not([type=radio]){display:block;max-width:100%;width:28rem;border:1px solid #777;padding:.55rem;background:#fffdf7}.feature-card button,.feature-card .btn{margin:.35rem .4rem .35rem 0}.daily-choice{padding:.6rem;border-bottom:1px solid #cfc8b8;display:flex!important;gap:.6rem}.checklist{list-style:none;padding:0}.checklist li{border-bottom:1px solid #cfc8b8;padding:.7rem 0}.checklist label{display:flex;gap:.8rem;align-items:flex-start}.checklist input{margin-top:.3rem;min-width:1rem}.offline-banner,.profile-banner{padding:.75rem;background:#e9ddbb;border-bottom:2px solid #192634;text-align:center}.install-btn{position:fixed;right:1rem;bottom:1rem;z-index:15}.lang-controls{display:flex;gap:.25rem;align-items:center}.lang-controls button{color:inherit;font:inherit;padding:.25rem .4rem;border:1px solid currentColor;background:transparent;cursor:pointer}.lang-controls button[aria-pressed=true]{background:#f2eee3;color:#192634}.translation-note{font-size:.8rem;color:#5a4d2b}.feature-card fieldset{border:1px solid #bbb;padding:1rem}@media(max-width:700px){.feature-grid{grid-template-columns:1fr}.feature-card{padding:1rem}}@media print{header,footer,.no-print,.offline-banner,.profile-banner,.install-btn,.lang-controls{display:none!important}.feature-card{box-shadow:none;break-inside:avoid}.page{max-width:none}a{color:#000}a[href]::after{content:" (" attr(href) ")";font-size:8pt;overflow-wrap:anywhere}.checklist input{appearance:auto}}
+/* Study-file additions: account, daily, checklist, banners. */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+  margin: 1.6rem 0;
+}
+.feature-card {
+  background: var(--glass-2);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
+  padding: 1.4rem;
+  margin: 1rem 0;
+}
+.feature-card h2 {
+  font-family: var(--font-serif);
+  margin-bottom: 0.7rem;
+}
+.feature-card p {
+  margin: 0.6rem 0;
+}
+.feature-card label {
+  display: block;
+  margin: 0.8rem 0;
+}
+.feature-card input:not([type="checkbox"]):not([type="radio"]) {
+  display: block;
+  max-width: 100%;
+  width: 28rem;
+  min-height: 42px;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  padding: 0.55rem 0.75rem;
+  background: var(--glass-3);
+  box-shadow: inset 0 1px 2px rgba(16, 24, 38, 0.06);
+  font: inherit;
+  color: var(--ink);
+}
+.feature-card button,
+.feature-card .btn {
+  margin: 0.35rem 0.4rem 0.35rem 0;
+}
+.daily-choice {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius);
+  background: var(--glass-3);
+  display: flex !important;
+  gap: 0.6rem;
+}
+.daily-choice + .daily-choice {
+  margin-top: 6px;
+}
+.checklist {
+  list-style: none;
+  padding: 0;
+}
+.checklist li {
+  border-bottom: 1px solid var(--rule);
+  padding: 0.7rem 0;
+}
+.checklist label {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+}
+.checklist input {
+  margin-top: 0.3rem;
+  min-width: 1rem;
+  accent-color: var(--accent-ink);
+}
+.offline-banner,
+.profile-banner {
+  padding: 0.65rem 0.75rem;
+  background: rgba(250, 232, 180, 0.78);
+  -webkit-backdrop-filter: var(--blur-soft);
+  backdrop-filter: var(--blur-soft);
+  border-bottom: 1px solid rgba(140, 100, 20, 0.28);
+  color: #3a2a06;
+  text-align: center;
+}
+.install-btn {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 15;
+}
+.lang-controls {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 999px;
+  background: var(--glass-1);
+}
+.lang-controls button {
+  color: var(--ink-2);
+  font: 600 0.72rem/1 var(--font-display);
+  letter-spacing: 0.04em;
+  padding: 0.3rem 0.65rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+}
+.lang-controls button[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.translation-note {
+  font-size: 0.8rem;
+  color: #55460f;
+}
+.feature-card fieldset {
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+@media (max-width: 700px) {
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+  .feature-card {
+    padding: 1rem;
+  }
+}
+
+/* Code editor: keep the dark pane, round it to match the glass cards. */
+.cm-editor {
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Phones: only the masthead, its menu sheet, sticky bars and dialogs stay frosted.
+   Cards drop their blur (a flat backdrop gains little from it) and use a firmer
+   tint instead, which keeps scrolling smooth and text contrast higher. */
+@media (max-width: 700px) {
+  :root {
+    --blur: none;
+    --blur-soft: none;
+    --glass-1: rgba(255, 255, 255, 0.66);
+    --glass-2: rgba(255, 255, 255, 0.8);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Print stays plain paper: no gradients, glass, shadows or blur. */
+@media print {
+  body::before {
+    display: none;
+  }
+  body {
+    background: #fff !important;
+  }
+  *,
+  *::before,
+  *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  header,
+  footer,
+  .no-print,
+  .offline-banner,
+  .profile-banner,
+  .install-btn,
+  .lang-controls {
+    display: none !important;
+  }
+  .feature-card {
+    box-shadow: none;
+    background: #fff;
+    break-inside: avoid;
+  }
+  .page {
+    max-width: none;
+  }
+  a {
+    color: #000;
+  }
+  a[href]::after {
+    content: " (" attr(href) ")";
+    font-size: 8pt;
+    overflow-wrap: anywhere;
+  }
+  .checklist input {
+    appearance: auto;
+  }
+}

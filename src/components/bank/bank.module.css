@@ -4,9 +4,12 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   padding: var(--space-4);
-  background: var(--sheet);
-  border: 1px solid var(--rule-strong);
-  border-top: 4px solid var(--ink);
+  background: var(--glass-2);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
 }
 .filters > * {
   flex: 1 1 150px;
@@ -16,8 +19,12 @@
 }
 
 .ledgerWrap {
-  border: 1.5px solid var(--ink);
-  background: #fbf8ee;
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  /* Long list: translucent only, no blur, to keep scrolling smooth. */
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: var(--glass-shadow);
 }
 .ledgerHead,
 .item {
@@ -30,12 +37,12 @@
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--ink-2);
-  background: var(--paper-2);
-  border-bottom: 1.5px solid var(--ink);
+  background: rgba(16, 24, 38, 0.06);
+  border-bottom: 1px solid var(--rule-strong);
 }
 .ledgerHead > span {
   padding: 7px 8px;
-  border-right: 1px solid var(--rule-strong);
+  border-right: 1px solid var(--rule);
 }
 .ledgerHead > span:last-child {
   border-right: 0;
@@ -50,7 +57,7 @@
   border-bottom: 1px solid var(--line-blue);
 }
 .item:nth-child(5n) {
-  border-bottom-color: #9fb3c8;
+  border-bottom-color: var(--rule);
 }
 .item[data-marked] {
   background: linear-gradient(90deg, var(--stamp-wash), transparent 60%);
@@ -59,7 +66,7 @@
   padding: 8px 8px;
   font: 0.72rem/1.5 var(--font-mono);
   color: var(--ink-3);
-  border-right: 2px solid #c98a7c; /* red margin rule */
+  border-right: 1px solid var(--rule);
   align-self: stretch;
 }
 .details {
@@ -130,7 +137,7 @@
   color: var(--ink-3);
 }
 details[open] > .summary {
-  background: var(--paper-2);
+  background: rgba(16, 24, 38, 0.05);
 }
 details[open] > .summary .sumPrompt {
   white-space: normal;
@@ -142,8 +149,8 @@ details[open] > .summary .sumPrompt::before {
   display: grid;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-4) var(--space-5);
-  background: var(--sheet);
-  border-top: 1px dashed var(--rule-strong);
+  background: rgba(255, 255, 255, 0.6);
+  border-top: 1px solid var(--rule);
 }
 .mark {
   align-self: stretch;

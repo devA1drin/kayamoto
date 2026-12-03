@@ -5,12 +5,13 @@
 .passage {
   margin: 0;
   padding: var(--space-4) var(--space-5);
-  border: 1px solid var(--rule-strong);
-  border-left: 4px double var(--ink-2);
-  background: #fffdf7;
+  border: 1px solid var(--glass-edge);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.88);
   font-family: var(--font-serif);
   font-size: 1.02rem;
-  line-height: 1.65;
+  line-height: 1.7;
   color: var(--ink);
 }
 .passageLabel {
@@ -41,9 +42,10 @@
   grid-template-columns: 26px minmax(0, 1fr) auto;
   gap: var(--space-3);
   align-items: center;
-  padding: 8px var(--space-3);
+  padding: 9px var(--space-3);
   border: 1px solid var(--rule);
-  background: #fff;
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.9);
   font-family: var(--font-serif);
 }
 .letter {
@@ -66,12 +68,12 @@
   color: #fff;
 }
 .correct {
-  border-color: #9cc19a;
-  background: var(--good-wash);
+  border-color: rgba(40, 130, 70, 0.55);
+  background: #e8f4ea;
 }
 .picked {
-  border-color: #dba79d;
-  background: var(--bad-wash);
+  border-color: rgba(190, 60, 40, 0.5);
+  background: #fbebe7;
 }
 .mark {
   font: 600 0.7rem/1.9 var(--font-display);
