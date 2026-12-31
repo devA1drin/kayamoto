@@ -1424,3 +1424,6 @@ legend {
 .room-code { font-family: var(--font-mono); letter-spacing: 0.12em; padding: 1px 8px; border-radius: 6px; background: var(--accent-wash); color: var(--accent-ink); font-size: 0.8em; }
 .room-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .room-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--glass-1); }
+
+/* Footer disclaimer (moved out of the masthead utility bar). */
+.footer-disclaimer { margin: 0 0 6px; color: var(--ink-3); }

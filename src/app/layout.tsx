@@ -83,6 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <footer className="site-footer">
             <div className="site-footer-inner">
               <div>
+                <p className="control footer-disclaimer"><T text="Independent reviewer · not a CSC or DICT publication"/></p>
                 <p>
                   <strong><T text="Kaya Mo ’To is an independent study aid."/></strong><T text=" It is not affiliated with or endorsed by the Civil Service Commission or the Department of Information and Communications Technology. Practice items are original and are not actual examination questions. "/></p>
                 <p><T text="Sign in before taking practice or exams. Accounts sync private progress to Supabase; existing guest work can be merged after sign-up. Code runs send source to Judge0 only with your consent."/></p>
