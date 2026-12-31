@@ -31,6 +31,7 @@ pub fn Footer() -> impl IntoView {
         <footer class="site-footer no-print">
             <div class="site-footer-inner">
                 <div>
+                    <p class="small footer-disclaimer">{move || ctx.tr("Independent reviewer · not a CSC or DICT publication")}</p>
                     <p class="small">
                         <strong>"Kaya Mo ’To"</strong>" — "{move || ctx.tr("Independent study aid. It is not affiliated with or endorsed by the Civil Service Commission or the Department of Information and Communications Technology. Practice items are original and are not actual examination questions.")}
                     </p>

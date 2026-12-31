@@ -14,6 +14,8 @@ pub fn Protected(children: ChildrenFn) -> impl IntoView {
         if !ctx.auth_ready.get() { return; }
         if ctx.user.get().is_none() {
             let path = loc.pathname.get();
+            // Already on the sign-in page (e.g. after this effect redirected): keep the original ?next=.
+            if path.starts_with("/account") { return; }
             let encoded = js_sys::encode_uri_component(&path).as_string().unwrap_or_else(|| "/".into());
             let dest = if ctx.service_unreachable.get() {
                 format!("/account?next={encoded}&service=unavailable")

@@ -30,7 +30,9 @@ async def main():
    result['mock'].append({'width':width,'signed_out_redirect':True,'authenticated_timer_geometry':'previous release verified; requires a real signed-in account for this release'})
    await page.screenshot(path=str(OUT/f'mock-{width}.png'),full_page=True)
   await page.set_viewport_size({'width':375,'height':844});await page.goto(BASE+'/news?agency=dict',wait_until='domcontentloaded');await expect(page.get_by_role('button',name='DICT',exact=True)).to_have_attribute('aria-pressed','true')
-  await page.locator('button[aria-controls="site-nav"]').click();await expect(page.locator('#site-nav a[href="/news"]')).to_be_visible();await page.locator('#site-nav a[href="/news"]').click();await expect(page.locator('#site-nav')).to_be_hidden()
+  await page.locator('button[aria-controls="site-drawer"]').click();res=page.locator('button[aria-controls="drawer-resources"]')
+  if await res.get_attribute('aria-expanded')!='true': await res.click()
+  await expect(page.locator('#site-drawer a[href="/news"]')).to_be_visible();await page.locator('#site-drawer a[href="/news"]').click();await expect(page.locator('#site-drawer')).to_be_hidden()
   assert not errors,errors
   result['console_errors']=errors;result['counts']=report['counts'];result['sources']=report['sources'];result['checkedAt']=report['checkedAt'];result['newest']=report['items'][:3]
   (OUT/'news-mock-results.json').write_text(json.dumps(result,indent=2));print(json.dumps(result,indent=2));await b.close()

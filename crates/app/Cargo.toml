@@ -16,7 +16,7 @@ wasm-bindgen-futures = "0.4"
 js-sys = "0.3"
 base64 = "0.22"
 web-sys = { version = "0.3", features = [
-  "Window", "Document",
+  "Window", "Document", "NodeList",
   "HtmlDocument", "Element", "HtmlElement", "HtmlInputElement",
   "HtmlSelectElement", "HtmlTextAreaElement", "HtmlDialogElement",
   "Storage", "Location", "History", "Navigator", "Clipboard",
