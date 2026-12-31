@@ -46,3 +46,6 @@ supabase/.temp/
 # Python browser-QA bytecode
 __pycache__/
 *.py[cod]
+
+# Rust build artifacts
+/target/

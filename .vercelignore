@@ -1,0 +1,7 @@
+/target
+/.git
+/tests
+/scripts
+/handson-solutions
+*.zip
+.env*

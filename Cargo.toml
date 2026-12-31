@@ -1,0 +1,50 @@
+[workspace]
+resolver = "2"
+members = [".", "crates/shared", "crates/app"]
+
+[package]
+name = "kayamoto-api"
+version = "0.2.0"
+edition = "2024"
+
+[dependencies]
+kayamoto-shared = { path = "crates/shared" }
+vercel_runtime = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+http = "1"
+http-body-util = "0.1"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+url = "2"
+
+[[bin]]
+name = "news"
+path = "api/news.rs"
+
+[[bin]]
+name = "cron_news"
+path = "api/cron_news.rs"
+
+[[bin]]
+name = "daily"
+path = "api/daily.rs"
+
+[[bin]]
+name = "runner"
+path = "api/runner.rs"
+
+[[bin]]
+name = "auth_check"
+path = "api/auth_check.rs"
+
+[[bin]]
+name = "guard"
+path = "api/guard.rs"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+opt-level = "z"

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-scroll-behavior="smooth" data-theme="light" data-scheme="light" data-size="normal" data-spacing="normal" data-font="default" data-parallax="on">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#e6ebf3" />
+  <meta name="description" content="Independent study desk for the Philippine Civil Service Examination (Professional & Subprofessional) and DICT ICT Proficiency exams — rebuilt in Rust and Leptos." />
+  <title>Kaya Mo ’To — CSE &amp; DICT Reviewer</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/app-0ee7f5409956168b.css" integrity="sha384-rla4aQ4ZnPxsCfWZ2sfRE8WD6So4AMJc038opsegt/XOhh9t26fp7E7HFb/sR7uA"/>
+  
+  
+  
+  
+  
+  <script>
+    try{
+      var p=JSON.parse(localStorage.getItem("kaya:display")||"{}"),d=document.documentElement;
+      d.dataset.theme=p.theme==="dark"||p.theme==="auto"?p.theme:"light";
+      d.dataset.scheme=p.theme==="dark"||(p.theme==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+      d.dataset.size=p.size==="large"||p.size==="xlarge"?p.size:"normal";
+      d.dataset.spacing=p.spacing==="relaxed"?"relaxed":"normal";
+      d.dataset.font=p.font==="readable"?"readable":"default";
+      d.dataset.parallax=p.parallax==="off"?"off":"on";
+    }catch(e){}
+  </script>
+<link rel="modulepreload" href="/kayamoto-app-b0db953d1c6c9b0a.js" crossorigin="anonymous" integrity="sha384-IG9d6BUdfAyWRhbEhKkdqItkEKG3URbO9i/n4aV5xEYwmjhhX0+kAYFRgYQYQupz"><link rel="modulepreload" href="/snippets/kayamoto-app-1582755e012d3570/inline0.js" crossorigin="anonymous" integrity="sha384-CpK8sr2lpo+r/NIrez0Tg7Sq4HTzptA2/Jx80Tf3RMR3pfyJq8XKrS6X/bQyRGuN"><link rel="modulepreload" href="/snippets/kayamoto-app-1582755e012d3570/inline2.js" crossorigin="anonymous" integrity="sha384-a+mWSKTMZNYunr4VUB3RRoo/+rFX4s0szGj2aHNlbDyc9VmolJojR/5aVCNHpCNr"><link rel="modulepreload" href="/snippets/kayamoto-app-1582755e012d3570/inline1.js" crossorigin="anonymous" integrity="sha384-sZOFXV3rnoEriYPgrdUJ/Ci1fZXgD0XjYHG/JNcT8Uf61ovjf4X96nfpJiX2AEoj"><link rel="preload" href="/kayamoto-app-22e9a241623e2632_bg.wasm" crossorigin="anonymous" integrity="sha384-IPFO5Q4i/BxLG1Ujy8qnnkCW6sx067ZDeHhm2rNIoq/awfmFfRT53VqMfMEjgHAA" as="fetch" type="application/wasm"></head>
+<body>
+  <noscript><p style="padding:2rem;font-family:system-ui">Kaya Mo ’To runs in WebAssembly (Rust/Leptos). Please enable JavaScript.</p></noscript>
+
+<script type="module">
+import init, * as bindings from '/kayamoto-app-b0db953d1c6c9b0a.js';
+
+window.wasmBindings = bindings;
+
+let wasm;
+try {
+
+    wasm = await init({ module_or_path: '/kayamoto-app-22e9a241623e2632_bg.wasm' });
+} catch (error) {
+    dispatchEvent(new CustomEvent("TrunkApplicationStartupFailed", {detail: {error}}));
+    throw error;
+}
+
+
+dispatchEvent(new CustomEvent("TrunkApplicationStarted", {detail: {wasm}}));
+
+</script></body>
+</html>

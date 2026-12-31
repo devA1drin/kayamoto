@@ -1,1 +1,66 @@
-{"crons":[{"path":"/api/cron/news","schedule":"0 1 * * *"}]}
+{
+  "outputDirectory": "dist",
+  "crons": [
+    {
+      "path": "/api/cron/news",
+      "schedule": "0 1 * * *"
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/cron/news",
+      "destination": "/api/cron_news"
+    },
+    {
+      "source": "/api/auth/check",
+      "destination": "/api/auth_check"
+    },
+    {
+      "source": "/practice",
+      "destination": "/api/guard?next=%2Fpractice"
+    },
+    {
+      "source": "/mock",
+      "destination": "/api/guard?next=%2Fmock"
+    },
+    {
+      "source": "/drill",
+      "destination": "/api/guard?next=%2Fdrill"
+    },
+    {
+      "source": "/review",
+      "destination": "/api/guard?next=%2Freview"
+    },
+    {
+      "source": "/review/print",
+      "destination": "/api/guard?next=%2Freview%2Fprint"
+    },
+    {
+      "source": "/history",
+      "destination": "/api/guard?next=%2Fhistory"
+    },
+    {
+      "source": "/analytics",
+      "destination": "/api/guard?next=%2Fanalytics"
+    },
+    {
+      "source": "/rooms",
+      "destination": "/api/guard?next=%2Frooms"
+    },
+    {
+      "source": "/rooms/:code",
+      "destination": "/api/guard?next=%2Frooms%2F:code"
+    },
+    {
+      "source": "/session/:id",
+      "destination": "/api/guard?next=%2Fsession%2F:id"
+    },
+    {
+      "source": "/((?!api/|islands/|icons/|manifest\\.json|icon\\.svg|sw\\.js|.*\\.wasm|.*\\.js|.*\\.css).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "framework": null,
+  "buildCommand": "",
+  "installCommand": ""
+}
