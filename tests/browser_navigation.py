@@ -29,6 +29,7 @@ async def ready(page):
     # While streaming, the resolved masthead sits in a hidden holder until React swaps it in.
     await expect(page.locator("header #site-nav")).to_have_count(1)
     await expect(page.locator('header button[aria-controls="site-drawer"]')).to_have_count(1)
+    await expect(page.locator("#site-drawer")).to_have_count(1)  # rendered after the app hydrates
 
 async def open_destination(page, href, mobile):
     if mobile:
