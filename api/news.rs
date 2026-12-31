@@ -14,5 +14,6 @@ async fn handler(_req: Request) -> Result<Response<ResponseBody>, Error> {
         .status(StatusCode::OK)
         .header("Content-Type", "application/json")
         .header("Cache-Control", "public, s-maxage=10800, stale-while-revalidate=3600")
+        .header("Vercel-CDN-Cache-Control", "public, s-maxage=10800, stale-while-revalidate=3600")
         .body(ResponseBody::from(body))?)
 }

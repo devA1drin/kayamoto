@@ -131,7 +131,7 @@ pub fn HandsOnDetailPage() -> impl IntoView {
     let ctx = use_ctx();
     let params = use_params_map();
     let show_sol = RwSignal::new(false);
-    let sol_lang = RwSignal::new("python".to_string());
+    let sol_lang = RwSignal::new("java".to_string());
 
     view! {
         {move || {
@@ -140,8 +140,29 @@ pub fn HandsOnDetailPage() -> impl IntoView {
                 return view! { <div class="page"><h1>"Brief not found"</h1><A href="/hands-on" attr:class="btn">"All briefs"</A></div> }.into_any();
             };
             let sol = handson_solutions().get(&task.id);
-            let default_stdin = sol.and_then(|s| s.stdin.clone()).unwrap_or_default();
+            let sample_input = sol.map(|s| s.sample_input.clone()).unwrap_or_default();
+            let sample_output = sol.map(|s| s.sample_output.clone()).unwrap_or_default();
+            let fixtures: Vec<(String, String)> = sol.map(|s| s.fixtures.iter().map(|f| (f.name.clone(), f.content.clone())).collect()).unwrap_or_default();
+            let expected_files = sol.map(|s| s.expected_files.clone()).unwrap_or_default();
+            let fixture_files = sol.map(|s| s.fixtures.clone()).unwrap_or_default();
+            let schema = sol.and_then(|s| s.schema.clone());
+            let database = task.database.clone();
+            let is_db = database.is_some();
             let tid_c = task.id.clone();
+            let strs = |v: &serde_json::Value| -> Vec<String> {
+                v.as_array().map(|a| a.iter().filter_map(|x| x.as_str().map(|s| s.to_string())).collect()).unwrap_or_default()
+            };
+            let input_spec = strs(&task.input_spec);
+            let output_spec = strs(&task.output_spec);
+            let outline = strs(&task.outline);
+            let notes = strs(&task.notes);
+            let hints = task.hints.clone();
+            let areas = handson_data().areas.clone();
+            let covers = task.covers.clone();
+            let covered: Vec<_> = areas.iter().filter(|a| covers.get(&a.id).is_some()).cloned().collect();
+            let primary = task.area.clone();
+            let total_points: usize = task.rubric.iter().map(|r| r.points).sum();
+            let capstone = task.difficulty == "capstone";
 
             view! {
                 <div class="page" data-track="dict">
@@ -155,26 +176,101 @@ pub fn HandsOnDetailPage() -> impl IntoView {
                     />
                     <div class="stack px-steady">
                         <section class="feature-card">
-                            <h2>{ctx.tr("Requirements")}</h2>
-                            <ul>{task.requirements.iter().map(|r| view! { <li>{r.clone()}</li> }).collect_view()}</ul>
-                            {(!task.edge_cases.is_empty()).then(|| view! {
-                                <h3>{ctx.tr("Edge cases to handle")}</h3>
-                                <ul>{task.edge_cases.iter().map(|e| view! { <li>{e.clone()}</li> }).collect_view()}</ul>
-                            })}
-                        </section>
-
-                        <HandsOnIde task_id=task.id.clone() default_stdin=default_stdin />
-
-                        <section class="feature-card">
-                            <h2>{ctx.tr("Self-check rubric")}</h2>
+                            <h2>{ctx.tr("Coverage")}</h2>
                             <div class="table-wrap">
                                 <table class="data-table">
-                                    <thead><tr><th>"Criterion"</th><th class="num">"Pts"</th><th>"Look for"</th></tr></thead>
+                                    <thead><tr><th>{ctx.tr("Area")}</th><th>{ctx.tr("Sub-skills practised")}</th><th>{ctx.tr("Role")}</th></tr></thead>
                                     <tbody>
-                                        {task.rubric.iter().map(|r| view! {
-                                            <tr><td>{r.criterion.clone()}</td><td class="num">{r.points}</td><td class="small">{r.look_for.clone()}</td></tr>
+                                        {covered.iter().map(|a| {
+                                            let subs = covers.get(&a.id).and_then(|v| v.as_array()).map(|arr| arr.iter().filter_map(|x| x.as_str()).collect::<Vec<_>>().join(", ")).unwrap_or_default();
+                                            let role = if primary.as_deref() == Some(a.id.as_str()) { "Primary" } else { "Also" };
+                                            view! { <tr><td>{format!("{:02} {}", a.no, a.title)}</td><td class="small">{subs}</td><td>{ctx.tr(role)}</td></tr> }
                                         }).collect_view()}
                                     </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <HandsOnIde task_id=task.id.clone() sample_input=sample_input.clone() sample_output=sample_output.clone() fixtures=fixtures database=is_db />
+
+                        <section class="feature-card">
+                            <h2>{ctx.tr("Requirements")}</h2>
+                            <ol>{task.requirements.iter().map(|r| view! { <li>{r.clone()}</li> }).collect_view()}</ol>
+                        </section>
+
+                        <section class="feature-card">
+                            <h2>{ctx.tr("Input and output")}</h2>
+                            <div class="feature-grid">
+                                <div><h3 class="small">{ctx.tr("Input")}</h3><ul>{input_spec.into_iter().map(|x| view! { <li>{x}</li> }).collect_view()}</ul></div>
+                                <div><h3 class="small">{ctx.tr("Output")}</h3><ul>{output_spec.into_iter().map(|x| view! { <li>{x}</li> }).collect_view()}</ul></div>
+                                <div><h3 class="small">{ctx.tr("Sample input · stdin")}</h3><pre class="ide-output" tabindex="0">{sample_input}</pre></div>
+                                <div><h3 class="small">{ctx.tr("Expected output · stdout")}</h3><pre class="ide-output" tabindex="0">{sample_output}</pre></div>
+                            </div>
+                            {fixture_files.into_iter().map(|f| view! {
+                                <div><h3 class="small">{format!("{} · {}", ctx.tr("Given file"), f.name)}</h3><pre class="ide-output" tabindex="0">{f.content}</pre></div>
+                            }).collect_view()}
+                            {expected_files.into_iter().map(|f| view! {
+                                <div><h3 class="small">{format!("{} · {}", ctx.tr("File after the sample run"), f.name)}</h3><pre class="ide-output" tabindex="0">{f.content}</pre></div>
+                            }).collect_view()}
+                            <p class="small muted">{ctx.tr("Match the sample exactly first, then write at least two test inputs of your own.")}</p>
+                        </section>
+
+                        {(!task.edge_cases.is_empty()).then(|| view! {
+                            <section class="feature-card">
+                                <h2>{ctx.tr("Edge cases to test")}</h2>
+                                <ul>{task.edge_cases.iter().map(|e| view! { <li>{e.clone()}</li> }).collect_view()}</ul>
+                            </section>
+                        })}
+
+                        {database.map(|db| view! {
+                            <section class="feature-card">
+                                <h2>{ctx.tr("Database")}</h2>
+                                <p><strong>{ctx.tr("Engine:")}</strong>" "{db.engine}{ctx.tr(". An embedded database needs no server, which suits a timed sitting. ")}</p>
+                                <ul>{db.notes.into_iter().map(|n| view! { <li>{n}</li> }).collect_view()}</ul>
+                                {match schema {
+                                    Some(sc) => view! { <div><h3 class="small">"schema.sql"</h3><pre class="ide-output" tabindex="0">{sc}</pre></div> }.into_any(),
+                                    None => view! { <p class="small muted">{ctx.tr("The table definitions are in the requirements above and in the reference solution.")}</p> }.into_any(),
+                                }}
+                            </section>
+                        })}
+
+                        <section class="feature-card">
+                            <h2>{ctx.tr("Starter outline and hints")}</h2>
+                            <div class="feature-grid">
+                                <div>
+                                    <h3 class="small">{if capstone { ctx.tr("Suggested six-hour plan") } else { ctx.tr("Outline") }}</h3>
+                                    <ol>{outline.into_iter().map(|x| view! { <li><code>{x}</code></li> }).collect_view()}</ol>
+                                </div>
+                                <div>
+                                    <h3 class="small">{ctx.tr("Hints")}</h3>
+                                    {hints.into_iter().enumerate().map(|(i, h)| view! {
+                                        <details><summary>{format!("{}{}", ctx.tr("Hint "), i + 1)}</summary><p>{h}</p></details>
+                                    }).collect_view()}
+                                </div>
+                            </div>
+                            {(!notes.is_empty()).then(|| view! { <ul class="small muted">{notes.into_iter().map(|n| view! { <li>{n}</li> }).collect_view()}</ul> })}
+                        </section>
+
+                        <section class="feature-card">
+                            <h2>{ctx.tr("Practice rubric")}</h2>
+                            <p class="small muted">{ctx.tr("Self-assessed · rubric is ours, not DICT's")}</p>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead><tr><th>{ctx.tr("Criterion")}</th><th>{ctx.tr("Sub-skills")}</th><th>{ctx.tr("Look for")}</th><th class="num">{ctx.tr("Pts")}</th></tr></thead>
+                                    <tbody>
+                                        {task.rubric.iter().map(|r| {
+                                            let skills = r.skills.iter().map(|s| s.split_once(':').map(|(_, k)| k.to_string()).unwrap_or_else(|| s.clone())).collect::<Vec<_>>();
+                                            view! {
+                                                <tr>
+                                                    <td>{r.criterion.clone()}</td>
+                                                    <td>{skills.into_iter().map(|k| view! { <span class="tag">{k}</span>" " }).collect_view()}</td>
+                                                    <td class="small">{r.look_for.clone()}</td>
+                                                    <td class="num">{r.points}</td>
+                                                </tr>
+                                            }
+                                        }).collect_view()}
+                                    </tbody>
+                                    <tfoot><tr><td colspan="3"><strong>{ctx.tr("Total")}</strong></td><td class="num">{total_points}</td></tr></tfoot>
                                 </table>
                             </div>
                             <ul class="checklist" style="margin-top:1rem">
@@ -204,10 +300,8 @@ pub fn HandsOnDetailPage() -> impl IntoView {
                         </section>
 
                         {sol.map(|s| {
-                            let py = s.python.clone();
                             let jv = s.java.clone();
                             let cs = s.csharp.clone();
-                            let js = s.javascript.clone();
                             view! {
                                 <section class="feature-card">
                                     <div class="row" style="justify-content:space-between;align-items:center">
@@ -218,17 +312,15 @@ pub fn HandsOnDetailPage() -> impl IntoView {
                                     </div>
                                     {move || show_sol.get().then(|| {
                                         let code = match sol_lang.get().as_str() {
-                                            "java" => jv.clone().unwrap_or_default(),
                                             "csharp" => cs.clone().unwrap_or_default(),
-                                            "javascript" => js.clone().unwrap_or_default(),
-                                            _ => py.clone().unwrap_or_default(),
+                                            _ => jv.clone().unwrap_or_default(),
                                         };
                                         view! {
                                             <div class="row" style="margin:0.5rem 0">
-                                                {["python","java","csharp","javascript"].into_iter().map(|l| view! {
+                                                {["java","csharp"].into_iter().map(|l| view! {
                                                     <button type="button" class="btn btn--quiet btn--small"
                                                         aria-pressed=move || if sol_lang.get() == l { "true" } else { "false" }
-                                                        on:click=move |_| sol_lang.set(l.into())>{l}</button>
+                                                        on:click=move |_| sol_lang.set(l.into())>{if l == "java" { "Java" } else { "C#" }}</button>
                                                 }).collect_view()}
                                             </div>
                                             <pre class="ide-output">{code}</pre>

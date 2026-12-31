@@ -157,6 +157,8 @@ pub struct RubricRow {
     pub points: usize,
     #[serde(rename = "lookFor")]
     pub look_for: String,
+    #[serde(default)]
+    pub skills: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -199,6 +201,21 @@ pub struct HandsOnTask {
     pub hints: Vec<String>,
     #[serde(default)]
     pub notes: serde_json::Value,
+    #[serde(default)]
+    pub database: Option<HandsOnDatabase>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct HandsOnDatabase {
+    pub engine: String,
+    #[serde(default)]
+    pub notes: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct HandsOnFile {
+    pub name: String,
+    pub content: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -227,6 +244,16 @@ pub struct HandsOnSolution {
     pub files: Option<HashMap<String, String>>,
     #[serde(default)]
     pub stdin: Option<String>,
+    #[serde(rename = "sampleInput", default)]
+    pub sample_input: String,
+    #[serde(rename = "sampleOutput", default)]
+    pub sample_output: String,
+    #[serde(default)]
+    pub fixtures: Vec<HandsOnFile>,
+    #[serde(rename = "expectedFiles", default)]
+    pub expected_files: Vec<HandsOnFile>,
+    #[serde(default)]
+    pub schema: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

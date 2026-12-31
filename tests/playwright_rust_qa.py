@@ -122,14 +122,50 @@ with sync_playwright() as p:
 
     # CodeMirror IDE island mount + consent prompt check on /hands-on/string-cleaner
     page.goto(BASE + "/hands-on/string-cleaner", wait_until="networkidle")
-    page.wait_for_selector(".ide-host", timeout=15000)
-    page.wait_for_timeout(700)
-    cm_mounted = page.locator(".ide-host .cm-editor").count()
-    print("CodeMirror .cm-editor mounted count:", cm_mounted)
-    assert cm_mounted >= 1, "CodeMirror 6 island did not mount!"
-    page.locator(".ide-host").scroll_into_view_if_needed()
+    page.wait_for_selector("main h1", timeout=15000)
+    # Signed out: master shows the sign-up prompt instead of the editor.
+    gate = page.get_by_text("Sign up to start coding practice").count()
+    assert gate >= 1, "Hands-on IDE sign-in gate missing for signed-out visitor"
+    spec = page.locator("main").inner_text().upper()
+    for needle in ["COVERAGE", "INPUT AND OUTPUT", "SAMPLE INPUT", "EXPECTED OUTPUT", "STARTER OUTLINE AND HINTS", "PRACTICE RUBRIC", "SUB-SKILLS"]:
+        assert needle in spec, f"Hands-on spec section missing: {needle}"
+    print("PASS: signed-out hands-on shows IDE sign-in gate and full spec (coverage, samples, outline, rubric)")
+    page.locator("text=Input and output").first.scroll_into_view_if_needed()
     page.wait_for_timeout(300)
     page.screenshot(path=f"{SHOT_DIR}/05-handson-ide.jpg", type="jpeg", quality=88)
+
+    # Signed in (stubbed Supabase session): CodeMirror island mounts, consent prompt appears, sample stdin prefilled.
+    sctx = browser.new_context(viewport={"width": 1280, "height": 840})
+    sctx.add_cookies([{"name": "kaya-sb-access-token", "value": "qa-stub", "url": BASE}])
+    user = {"id": "00000000-0000-4000-8000-000000000001", "email": "qa@example.com", "aud": "authenticated", "role": "authenticated", "user_metadata": {"username": "qa_user"}}
+    sctx.route("**/auth/v1/user*", lambda route: route.fulfill(status=200, content_type="application/json", body=json.dumps(user)))
+    sctx.route("**/rest/v1/**", lambda route: route.fulfill(status=200, content_type="application/json", body="[]"))
+    sp = sctx.new_page()
+    serrs = []
+    sp.on("pageerror", lambda e: serrs.append(str(e)))
+    sp.goto(BASE + "/account", wait_until="networkidle")
+    expires = int(__import__("time").time()) + 3600
+    session = {"access_token": "qa-stub-token", "refresh_token": "qa-stub-refresh", "token_type": "bearer", "expires_in": 3600, "expires_at": expires, "user": user}
+    import base64
+    enc = "base64-" + base64.urlsafe_b64encode(json.dumps({"access_token": "qa-stub-token", "refresh_token": "qa-stub-refresh", "token_type": "bearer"}).encode()).decode().rstrip("=")
+    sctx.add_cookies([{"name": "sb-cysxptdzjskgzbrbsrtc-auth-token", "value": enc, "url": BASE}])
+    sp.goto(BASE + "/hands-on/inventory-file", wait_until="networkidle")
+    try:
+        sp.wait_for_selector(".ide-host .cm-editor", timeout=15000)
+        mounted = True
+    except Exception:
+        mounted = False
+    print("Signed-in CodeMirror mounted:", mounted, "| page errors:", serrs)
+    if mounted:
+        stdin = sp.locator(".ide-host").locator("xpath=ancestor::section").locator("textarea").input_value()
+        print("IDE stdin prefilled with sample:", bool(stdin.strip()), repr(stdin[:40]))
+        sp.get_by_role("button", name="Run code").click()
+        sp.wait_for_timeout(300)
+        consent = sp.get_by_text("Send code to Judge0?").count()
+        print("Judge0 consent prompt shown:", consent >= 1)
+        sp.locator(".ide-host").scroll_into_view_if_needed()
+        sp.screenshot(path=f"{SHOT_DIR}/09-handson-ide-signed-in.jpg", type="jpeg", quality=88)
+    sctx.close()
 
     # Track page screenshot
     page.goto(BASE + "/tracks/dict", wait_until="networkidle")

@@ -23,6 +23,9 @@ pub struct CodeDraft {
     pub code: String,
     #[serde(rename = "updatedAt", default)]
     pub updated_at: f64,
+    /// Master parity: stdout matched the exercise's sample output on the last run.
+    #[serde(default)]
+    pub passed: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

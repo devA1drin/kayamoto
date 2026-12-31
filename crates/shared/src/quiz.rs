@@ -107,43 +107,46 @@ pub fn mock_time_sec(track: &str) -> u64 {
 }
 
 pub fn select_mock_questions(track: &str, seed: u32) -> Vec<String> {
+    // Master parity: exactly the blueprint count per subject, hand-written items only
+    // (no generated drills), no repeats. Items are grouped by part in blueprint order,
+    // and items that share a passage or code/table stay together.
     let mut rng = Rng::new(seed);
     let mut out = Vec::new();
     for (sub, need) in mock_blueprint(track) {
-        let mut pool: Vec<String> = questions_for_track(track, &[sub.to_string()]).into_iter().map(|q| q.id.clone()).collect();
-        if sub == "numerical" && pool.len() < need {
-            pool.extend(generate_set(seed ^ 0x4d0c, need - pool.len() + 20).into_iter().map(|q| q.id));
-        }
+        let pool = questions_for_track(track, &[sub.to_string()]);
         let shuffled = rng.shuffle(&pool);
-        out.extend(shuffled.into_iter().take(need));
-    }
-    // Fill any shortfall up to 150 / 145 with generated numerical drills so full mocks always hit official item counts!
-    let target = match track { "cse-pro" => 150, "cse-sub" => 145, _ => out.len() };
-    if out.len() < target {
-        let existing: HashSet<String> = out.iter().cloned().collect();
-        for q in generate_set(seed ^ 0x55aa, target - out.len() + 30) {
-            if !existing.contains(&q.id) && out.len() < target {
-                out.push(q.id);
-            }
+        let picked: Vec<&Question> = shuffled.into_iter().take(need).collect();
+        let key = |q: &Question| -> String {
+            q.passage.clone().or_else(|| q.code.clone()).unwrap_or_else(|| q.id.clone())
+        };
+        let mut first_seen: HashMap<String, usize> = HashMap::new();
+        for (i, q) in picked.iter().enumerate() {
+            first_seen.entry(key(q)).or_insert(i);
         }
+        let mut ordered: Vec<(usize, &Question)> = picked.iter().enumerate().map(|(i, q)| (i, *q)).collect();
+        ordered.sort_by_key(|(i, q)| (first_seen[&key(q)], *i));
+        out.extend(ordered.into_iter().map(|(_, q)| q.id.clone()));
     }
     out
 }
 
+/// Master `choice-order.ts`: choices that refer to their position ("(A) …", "None of these",
+/// "No error", "Cannot be determined") must stay in printed order; all others are shuffled.
 pub fn keeps_order(choices: &[String]) -> bool {
+    const PREFIXES: [&str; 8] = [
+        "none of", "no error", "walang mali", "all of the", "both ", "cannot be determined", "hindi binanggit", "",
+    ];
     choices.iter().any(|c| {
-        let low = c.trim().to_lowercase();
-        low.contains("all of the above")
-            || low.contains("none of the above")
-            || low.contains("both a and b")
-            || low.contains("no error")
-            || low.contains("walang mali")
+        let t = c.trim().to_lowercase();
+        let b = t.as_bytes();
+        let lettered = b.len() >= 3 && b[0] == b'(' && (b'a'..=b'e').contains(&b[1]) && b[2] == b')';
+        lettered || PREFIXES[..7].iter().any(|p| t.starts_with(p))
     })
 }
 
 pub fn choice_order(q: &Question, rng: &mut Rng) -> Vec<usize> {
     let idxs: Vec<usize> = (0..q.choices.len()).collect();
-    if keeps_order(&q.choices) { idxs } else { rng.shuffle(&idxs) }
+    if keeps_order(&q.choices) || crate::generators::is_generated_id(&q.id) { idxs } else { rng.shuffle(&idxs) }
 }
 
 pub fn create_session(
